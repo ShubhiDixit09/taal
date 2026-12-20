@@ -1,7 +1,7 @@
 // TAAL Live Interface Engine
 // Connects every metric, animation, and form directly to the real Python + SQLite math backend.
 (function () {
-  const VALID_TABS = ['overview', 'dpi', 'cascade', 'twin', 'systems', 'places', 'validation', 'data'];
+  const VALID_TABS = ['overview', 'dpi', 'cascade', 'twin', 'systems', 'places', 'validation', 'data', 'problem', 'math'];
   const VALID_THEMES = ['nic-classic', 'forest-civic', 'royal-plum', 'midnight-gov'];
   const THEME_STORAGE_KEY = 'taal_theme_v3';
   const FONT_SCALE_KEY = 'taal_font_scale';
@@ -169,7 +169,7 @@
   }
 
   // ---------------- Tab Navigation ----------------
-  const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+  const navTabs = Array.from(document.querySelectorAll('.nav-tab, .nav-side-btn'));
   const viewSections = Array.from(document.querySelectorAll('.view-section'));
   const navLinks = document.getElementById('navLinks');
   const menuToggle = document.getElementById('menuToggle');
@@ -488,6 +488,16 @@
 
     // View 5: OLS Regression & Scorecard
     setText('scorecardPlaceTag', c.name);
+    // Live formula pills inside "How Math Works"
+    setText('mathDataBadge', isReal ? `Live ${formatSourceLabel(d.data_source)}` : 'Model Baseline');
+    setText('mLiveDpi', `Live R(t): ${kw.r.toFixed(3)} (${d.mode})`);
+    setText('mLivePsi', `Live Ψ: ${k24.mean_time}  |  1−R: ${kw.circular_variance.toFixed(3)}`);
+    setText('mLiveQueue', `Live Peak Q: ${Math.round(q.peak_queue)}  |  Wait: ${q.peak_wait_min} min`);
+    setText('mLiveCap', `Live Gain: +${eff.gain_pct.toFixed(1)}% (${eff.baseline_visitors} → ${eff.polyrhythm_visitors})`);
+    setText('mLiveTherm', `Live Safe Limit: ${Math.round(th.derated_kva)} kVA @ ${th.ambient_temp_c}°C`);
+    if (reg && reg.sufficient_data) {
+      setText('mLiveOls', `Live ΔR²: +${reg.delta_r2.toFixed(3)} (${reg.rmse_reduction_pct.toFixed(1)}% lower RMSE)`);
+    }
     if (reg && reg.sufficient_data) {
       setText('regSourceTag', reg.source === 'ingested_windows' ? `Real Windows (n=${reg.n_windows})` : `Simulated Check (n=${reg.n_windows})`);
       setText('regAR2', `R² = ${reg.model_a.r2.toFixed(3)}`);
@@ -1014,6 +1024,102 @@
 
     requestAnimationFrame(drawKuramoto);
   }
+
+  // ---------------- Creative Page Demos: Problem Bars, DPI Playground, HHI Bars ----------------
+  function renderProblemBars(mode) {
+    const wrap = document.getElementById('intervalBars');
+    const cap = document.getElementById('intervalCaption');
+    if (!wrap) return;
+    const vals = mode === 'spread' ? [750, 750, 750, 750, 750, 750, 750, 750] : [0, 0, 0, 6000, 0, 0, 0, 0];
+    const maxV = 6000;
+    wrap.innerHTML = vals
+      .map((v, i) => {
+        const pct = v > 0 ? Math.max(4, Math.round((v / maxV) * 100)) : 2;
+        return `
+          <div class="ibar-col">
+            <span class="ibar-val">${v > 0 ? v.toLocaleString() : '0'}</span>
+            <div class="ibar-fill ${mode === 'spread' ? 'calm' : ''}" style="height: ${pct}%;"></div>
+            <span class="ibar-label">T${i + 1}</span>
+          </div>
+        `;
+      })
+      .join('');
+    if (cap) {
+      cap.innerHTML = mode === 'spread'
+        ? '<strong>Distributed:</strong> Same <strong>6,000</strong> visitors spread evenly across 8 intervals (<strong>750 per interval</strong>). Peak drops by <strong>87.5%</strong>—gates, Metro, and e-rickshaws breathe!'
+        : '<strong>Synchronized:</strong> All <strong>6,000</strong> visitors hit interval 4 at once (peak = 6,000 in one window). Gates, Metro, and e-rickshaw stands drown immediately.';
+    }
+    document.getElementById('probSyncBtn')?.classList.toggle('active', mode !== 'spread');
+    document.getElementById('probSpreadBtn')?.classList.toggle('active', mode === 'spread');
+  }
+  document.getElementById('probSyncBtn')?.addEventListener('click', () => renderProblemBars('sync'));
+  document.getElementById('probSpreadBtn')?.addEventListener('click', () => renderProblemBars('spread'));
+  renderProblemBars('sync');
+
+  function updateMiniDpi(alignPct) {
+    const dotsEl = document.getElementById('miniDots');
+    const vecEl = document.getElementById('miniVec');
+    const rValEl = document.getElementById('miniRVal');
+    const rLabEl = document.getElementById('miniRLabel');
+    const alEl = document.getElementById('miniAlignLabel');
+    if (!dotsEl || !vecEl) return;
+
+    const a = alignPct / 100;
+    const spreadArc = (1 - a) * Math.PI * 2;
+    const n = 20;
+    let sumC = 0, sumS = 0;
+    let svgDots = '';
+    for (let i = 0; i < n; i++) {
+      const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
+      const theta = frac * spreadArc; // centered at 0 rad (right side)
+      sumC += Math.cos(theta);
+      sumS += Math.sin(theta);
+      const x = 90 + 72 * Math.cos(theta);
+      const y = 90 + 72 * Math.sin(theta);
+      svgDots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="var(--success)" stroke="var(--bg-surface)" stroke-width="1" />`;
+    }
+    dotsEl.innerHTML = svgDots;
+    const mc = sumC / n, ms = sumS / n;
+    const r = Math.min(1, Math.sqrt(mc * mc + ms * ms));
+    const vx = 90 + r * 66 * (mc / (r || 1));
+    const vy = 90 + r * 66 * (ms / (r || 1));
+    vecEl.setAttribute('x2', (r < 0.02 ? 90 : vx).toFixed(1));
+    vecEl.setAttribute('y2', (r < 0.02 ? 90 : vy).toFixed(1));
+    vecEl.setAttribute('stroke', r > 0.7 ? 'var(--danger)' : (r > 0.4 ? 'var(--warning)' : 'var(--success)'));
+
+    if (rValEl) rValEl.textContent = r.toFixed(2);
+    if (alEl) alEl.textContent = `Alignment: ${alignPct}%`;
+    if (rLabEl) rLabEl.textContent = r > 0.7 ? 'High alignment (surge risk)' : (r > 0.4 ? 'Moderate spread' : 'Well dispersed (calm)');
+  }
+  document.getElementById('miniDpiSlider')?.addEventListener('input', (e) => updateMiniDpi(Number(e.target.value)));
+  updateMiniDpi(75);
+
+  function renderHerdBars(skewed) {
+    const wrap = document.getElementById('herdDemoBars');
+    const cap = document.getElementById('herdCaption');
+    if (!wrap) return;
+    const shares = skewed ? [0.85, 0.05, 0.05, 0.05] : [0.25, 0.25, 0.25, 0.25];
+    const hhi = shares.reduce((acc, s) => acc + s * s, 0);
+    wrap.innerHTML = shares
+      .map((s, idx) => `
+        <div class="herd-row">
+          <span>Option ${idx + 1}</span>
+          <div class="herd-track"><div class="herd-fill ${skewed ? 'skew' : ''}" style="width: ${Math.round(s * 100)}%;"></div></div>
+          <span>${Math.round(s * 100)}%</span>
+        </div>
+      `)
+      .join('');
+    if (cap) {
+      cap.innerHTML = skewed
+        ? `<strong>H = ${hhi.toFixed(3)}</strong> — Concentration spike! Pushing 85% onto Option 1 creates a brand-new jam (above the 0.38 limit).`
+        : `<strong>H = ${hhi.toFixed(3)}</strong> — Distributed evenly across 4 options (0.25² × 4 = 0.25). Safe, no recommendation herding.`;
+    }
+    document.getElementById('herdBalancedBtn')?.classList.toggle('active', !skewed);
+    document.getElementById('herdSkewBtn')?.classList.toggle('active', skewed);
+  }
+  document.getElementById('herdBalancedBtn')?.addEventListener('click', () => renderHerdBars(false));
+  document.getElementById('herdSkewBtn')?.addEventListener('click', () => renderHerdBars(true));
+  renderHerdBars(false);
 
   // ---------------- Local Assistant Bridge ----------------
   window.TAAL_API = {
