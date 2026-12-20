@@ -1,520 +1,628 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sandstone">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TAAL: Turning Delhi's Unison into Polyrhythm</title>
+  <title>TAAL — Turning Delhi's Unison into Polyrhythm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="header">
-      <div class="brand">
-        <div class="logo-icon">🪘</div>
+  <!-- Sticky Accessible Navigation Bar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#overview" class="brand" data-nav="overview">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div class="brand-text">
+          <span class="brand-name">TAAL</span>
+          <span class="brand-sub">Old Delhi Pilot</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary sections" role="tablist">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="cascade">Cascade &amp; Twin</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="systems">Transit &amp; Energy</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">Visitors &amp; Mohalla</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="validation">Validation</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="theme-picker" role="group" aria-label="Color theme selector">
+          <span class="theme-picker-label">Theme</span>
+          <button class="theme-swatch-btn swatch-sandstone active" data-theme-set="sandstone" title="Sandstone Light" aria-label="Sandstone light theme" aria-pressed="true"></button>
+          <button class="theme-swatch-btn swatch-yamuna" data-theme-set="yamuna" title="Yamuna Night" aria-label="Yamuna dark theme" aria-pressed="false"></button>
+          <button class="theme-swatch-btn swatch-charbagh" data-theme-set="charbagh" title="Charbagh Sage" aria-label="Charbagh sage light theme" aria-pressed="false"></button>
+          <button class="theme-swatch-btn swatch-haveli" data-theme-set="haveli" title="Indigo Haveli" aria-label="Indigo Haveli dark theme" aria-pressed="false"></button>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="view-section active" role="tabpanel" aria-label="Overview">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU</div>
+          <h1>Turning Delhi's unison into polyrhythm.</h1>
+          <p>
+            Destinations stress out from <strong>synchronized decisions</strong>, not total headcount.
+            10,000 visitors spread across 8 hours are easier to serve than 4,000 leaving in 20 minutes.
+          </p>
+          <div class="hero-meta">
+            <span class="pill pill-accent">Chandni Chowk – Red Fort</span>
+            <span class="pill pill-teal">DPDP Act 2023 · Aggregate Only</span>
+            <span class="pill pill-success">Resident Shield Active</span>
+          </div>
+        </div>
+
+        <div class="mode-panel">
+          <span class="mode-label">Simulation Mode</span>
+          <div class="segmented-control" role="group" aria-label="Operating mode">
+            <button id="btnUnison" class="btn-segment active" aria-pressed="true">Unison</button>
+            <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
+          </div>
+          <p class="mode-note" id="modeNote">Showing lockstep exit surge after 21:00 show end.</p>
+        </div>
+      </div>
+
+      <!-- Concise KPI Strip -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Kuramoto DPI R(t)</span>
+          <span class="kpi-value" id="valDpi">0.80</span>
+          <span class="kpi-sub" id="capDpi">Lockstep unison</span>
+          <div class="progress-track"><div id="barDpi" class="bar-fill alert" style="width: 80%;"></div></div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Peak Gate Wait</span>
+          <span class="kpi-value" id="valGate">8.4 min</span>
+          <span class="kpi-sub" id="capGate">Lahore Gate bottleneck</span>
+          <div class="progress-track"><div id="barGate" class="bar-fill alert" style="width: 70%;"></div></div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">11kV Feeder Load</span>
+          <span class="kpi-value" id="valFeeder">100.1%</span>
+          <span class="kpi-sub" id="capFeeder">1,001 kVA · Overloaded</span>
+          <div class="progress-track"><div id="barFeeder" class="bar-fill alert" style="width: 100%;"></div></div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Effective Capacity</span>
+          <span class="kpi-value" id="valCapacity">Baseline</span>
+          <span class="kpi-sub" id="capCapacity">Threshold breached</span>
+          <div class="progress-track"><div id="barCapacity" class="bar-fill warning" style="width: 55%;"></div></div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Resident Shield</span>
+          <span class="kpi-value text-success" id="valShield">Veto ON</span>
+          <span class="kpi-sub" id="capShield">Δ Resident burden = 0</span>
+          <div class="progress-track"><div id="barShield" class="bar-fill success" style="width: 100%;"></div></div>
+        </article>
+      </div>
+
+      <!-- Kuramoto Phase Clock + Quick Section Navigation -->
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Decision-Phase Index R(t)</h2>
+              <p class="panel-desc">Visitor exit phases θⱼ mapped on a 24-hour clock. A shorter center vector means calmer, staggered demand.</p>
+            </div>
+            <span class="tag">Live Dial</span>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="kuramotoCanvas" width="440" height="350" aria-label="Kuramoto phase coherence dial"></canvas>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot dot-w1"></i> Wave 1</span>
+            <span class="legend-item"><i class="dot dot-w2"></i> Wave 2</span>
+            <span class="legend-item"><i class="dot dot-w3"></i> Wave 3</span>
+            <span class="legend-item"><i class="dot dot-w4"></i> Wave 4</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Explore TAAL</h2>
+              <p class="panel-desc">Jump into any layer without scrolling through everything at once.</p>
+            </div>
+            <span class="tag">4 Views</span>
+          </div>
+
+          <div class="explore-grid">
+            <button class="explore-card" data-jump="cascade">
+              <div class="explore-title">Cascade &amp; Twin <span class="explore-arrow">→</span></div>
+              <p class="explore-desc">90-minute lag chain from Red Fort show end to feeder peak, plus the corridor schematic.</p>
+            </button>
+
+            <button class="explore-card" data-jump="systems">
+              <div class="explore-title">Transit &amp; Energy <span class="explore-arrow">→</span></div>
+              <p class="explore-desc">DMRC Yellow vs. Violet line splitting, 46°C transformer derating, and battery swap VPP.</p>
+            </button>
+
+            <button class="explore-card" data-jump="community">
+              <div class="explore-title">Visitors &amp; Mohalla <span class="explore-arrow">→</span></div>
+              <p class="explore-desc">Twin Moments menu, shaded katra cool corridors, and local Old Delhi merchant boosters.</p>
+            </button>
+
+            <button class="explore-card" data-jump="validation">
+              <div class="explore-title">Validation <span class="explore-arrow">→</span></div>
+              <p class="explore-desc">Canonical invariants scorecard and comparison against existing crowd &amp; tolling systems.</p>
+            </button>
+          </div>
+
+          <div class="callout">
+            <strong>Core promise:</strong> Spread demand without herding everyone to one spot, spoiling trips, or pushing crowds into residential mohallas.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CASCADE & TWIN ==================== -->
+    <section id="view-cascade" class="view-section" role="tabpanel" aria-label="Cascade and Twin">
+      <div class="section-intro">
         <div>
-          <h1>TAAL: Turning Delhi's Unison into Polyrhythm</h1>
-          <p class="subtitle">Delhi Technological University · Local Community Level Innovation · Chandni Chowk Corridor</p>
+          <div class="eyebrow">Measure &amp; Simulate</div>
+          <h1>Cascade &amp; Corridor Twin</h1>
+          <p>How one synchronized exit ripples across transport and power systems—giving DISCOMs a 90-minute warning window.</p>
         </div>
       </div>
-      <div class="header-badges">
-        <span class="badge badge-accent">Core Thesis: Phase Coherence R(t)</span>
-        <span class="badge badge-dpdp">DPDP Act 2023 Compliant</span>
-        <span class="badge badge-shield">Resident Shield Active</span>
-      </div>
-    </header>
 
-    <!-- Executive Hypothesis Banner -->
-    <section class="hypothesis-banner">
-      <div class="banner-content">
-        <div class="quote-mark">“</div>
-        <p><strong>Hypothesis:</strong> Urban stress is driven by the <em>phase coherence</em> of decisions, not the headcount. 10,000 people spread across 8 hours is easier on the system than 4,000 people in 20 minutes.</p>
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Cascade Lag Map</h2>
+            <span class="tag">90m Lookahead</span>
+          </div>
+          <p class="panel-desc">Propagation delay from venue release to 11kV transformer stress.</p>
+
+          <div class="cascade-list">
+            <div class="cascade-item">
+              <span class="time-chip">T + 0 min</span>
+              <div class="cascade-body">
+                <h3>Show Ends</h3>
+                <p>Red Fort Sound &amp; Light releases ~3,500 visitors</p>
+              </div>
+            </div>
+            <div class="cascade-link">↓ +8 min lag</div>
+            <div class="cascade-item">
+              <span class="time-chip">T + 8 min</span>
+              <div class="cascade-body">
+                <h3>Gate Crush</h3>
+                <p>Lahore Gate &amp; Chatta Chowk bottleneck</p>
+              </div>
+            </div>
+            <div class="cascade-link">↓ +12 min lag</div>
+            <div class="cascade-item">
+              <span class="time-chip">T + 20 min</span>
+              <div class="cascade-body">
+                <h3>Transit Queue</h3>
+                <p>Chandni Chowk Metro &amp; e-rickshaw stand</p>
+              </div>
+            </div>
+            <div class="cascade-link">↓ +30 min lag</div>
+            <div class="cascade-item">
+              <span class="time-chip">T + 50 min</span>
+              <div class="cascade-body">
+                <h3>EV Charger Spike</h3>
+                <p>300+ e-rickshaws plug in simultaneously</p>
+              </div>
+            </div>
+            <div class="cascade-link">↓ +40 min lag</div>
+            <div class="cascade-item">
+              <span class="time-chip peak">T + 90 min</span>
+              <div class="cascade-body peak">
+                <h3>11kV Feeder Peak</h3>
+                <p>Transformer load peaks — DISCOM alert triggered</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Chandni Chowk Corridor Twin</h2>
+            <span class="tag">10k Agents</span>
+          </div>
+          <p class="panel-desc">Live snapshot responds to the Unison / Polyrhythm switch on Overview.</p>
+
+          <div class="corridor-grid">
+            <div class="node-card">
+              <span class="node-role">Monument</span>
+              <div class="node-name">Red Fort Grounds</div>
+              <div class="node-stat" id="mapRedFort">Capacity: 5,000</div>
+            </div>
+
+            <div class="node-card">
+              <span class="node-role">Chokepoint</span>
+              <div class="node-name">Lahore Gate</div>
+              <div class="node-stat" id="mapGate">Wait: 8.4m</div>
+            </div>
+
+            <div class="node-card">
+              <span class="node-role">Transit</span>
+              <div class="node-name">Chandni Chowk Metro</div>
+              <div class="node-stat" id="mapMetro">Platform: 0.48 p/m²</div>
+            </div>
+
+            <div class="node-card protected">
+              <span class="node-role">Protected Lane</span>
+              <div class="node-name">Ballimaran Mohalla</div>
+              <span class="veto-chip">SHIELD VETO</span>
+            </div>
+
+            <div class="node-card protected">
+              <span class="node-role">Protected Lane</span>
+              <div class="node-name">Dariba Kalan</div>
+              <span class="veto-chip">MAX 53 dB</span>
+            </div>
+
+            <div class="node-card grid-node">
+              <span class="node-role">Grid Node</span>
+              <div class="node-name">11kV Feeder &amp; BESS</div>
+              <div class="node-stat" id="mapBattery">BESS: Standby</div>
+            </div>
+          </div>
+
+          <div class="callout success">
+            <strong>Zero cost-shifting:</strong> Residential lanes stay hard-locked by Resident Shield auto-veto whenever noise or crowd thresholds are exceeded.
+          </div>
+        </article>
       </div>
-      <div class="mode-toggle-card">
-        <span class="label">Operating Mode:</span>
-        <div class="segmented-control">
-          <button id="btnUnison" class="btn-segment active">Unison (Status Quo)</button>
-          <button id="btnPolyrhythm" class="btn-segment">TAAL Polyrhythm</button>
+    </section>
+
+    <!-- ==================== VIEW 3: TRANSIT & ENERGY ==================== -->
+    <section id="view-systems" class="view-section" role="tabpanel" aria-label="Transit and Energy">
+      <div class="section-intro">
+        <div>
+          <div class="eyebrow">Coupled Infrastructure</div>
+          <h1>Transit &amp; Energy Systems</h1>
+          <p>Coordinating Metro line headways with Delhi summer transformer physics and distributed battery-swap depots.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>DMRC Dual-Station Splitter</h2>
+            <span class="tag">Headway Sync</span>
+          </div>
+          <p class="panel-desc">Balances Red Fort exit waves between Yellow and Violet lines using live crowding and Phase Credits.</p>
+
+          <div class="compare-2">
+            <div class="station-card crowded">
+              <h3>Chandni Chowk (Yellow)</h3>
+              <p class="station-stat">Density: <strong>2.8 p/m²</strong></p>
+              <p class="station-stat">Wait: <strong>8.5 min</strong> · 750 m walk</p>
+              <span class="station-badge badge-danger">Overcrowded</span>
+            </div>
+
+            <div class="station-card clear">
+              <h3>Lal Qila (Violet)</h3>
+              <p class="station-stat">Density: <strong>0.7 p/m²</strong></p>
+              <p class="station-stat">Wait: <strong>1.0 min</strong> · 380 m walk</p>
+              <span class="station-badge badge-success">+40 Phase Credits</span>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>Active directive:</strong> Route 85% of Red Fort exits to Lal Qila (Violet Line) — shorter walk, air-conditioned concourse, and local trader credits.
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Transformer Thermal &amp; Swap VPP</h2>
+            <span class="tag">IEEE C57.91</span>
+          </div>
+          <p class="panel-desc">Models 11kV derating at 46°C Delhi ambient heat paired with e-rickshaw battery swap depots.</p>
+
+          <div class="thermal-metrics">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Ambient Heat</div>
+              <div class="mini-stat-value">46.0°C</div>
+              <div class="mini-stat-sub">Peak summer forcing</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Derated Capacity</div>
+              <div class="mini-stat-value text-danger">760 kVA</div>
+              <div class="mini-stat-sub">-24% from 1,000 kVA</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">VPP Load Shaved</div>
+              <div class="mini-stat-value text-success">-365 kW</div>
+              <div class="mini-stat-sub">146 swap docks curtailed</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Swap Turnaround</div>
+              <div class="mini-stat-value">90 sec</div>
+              <div class="mini-stat-sub">No idle charger queue</div>
+            </div>
+          </div>
+
+          <div class="callout success">
+            <strong>VPP Active:</strong> Mori Gate, Kashmere Gate &amp; Asaf Ali depots absorb solar by day and pause grid draw during the 21:00 surge.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: VISITORS & MOHALLA ==================== -->
+    <section id="view-community" class="view-section" role="tabpanel" aria-label="Visitors and Mohalla">
+      <div class="section-intro">
+        <div>
+          <div class="eyebrow">People &amp; Local Economy</div>
+          <h1>Visitors &amp; Mohalla</h1>
+          <p>Equal-quality alternatives, shaded heritage routes, and afternoon incentives backed by Old Delhi family shops.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Polyrhythm Menu</h2>
+            <span class="tag">EDS ≥ 0.82</span>
+          </div>
+          <p class="panel-desc">Lottery-allocated alternatives with a diversity floor so no single spot gets flooded.</p>
+
+          <div class="card-stack">
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Sunder Nursery Heritage Park</h3>
+                <span class="score-chip score-green">EDS 0.95</span>
+              </div>
+              <p>Mughal water canals, shaded lawns, zero gate queues.</p>
+              <div class="item-meta"><span>4.8 ★</span><span>130 min</span><span class="text-accent">Quota 29%</span></div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Humayun's Tomb Gardens</h3>
+                <span class="score-chip score-green">EDS 0.95</span>
+              </div>
+              <p>Charbagh twilight walk with illuminated sandstone arches.</p>
+              <div class="item-meta"><span>4.7 ★</span><span>105 min</span><span class="text-accent">Quota 23%</span></div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Purana Qila &amp; Lake</h3>
+                <span class="score-chip score-green">EDS 0.88</span>
+              </div>
+              <p>Ancient ramparts and evening breeze by the lake.</p>
+              <div class="item-meta"><span>4.5 ★</span><span>90 min</span><span class="text-accent">Quota 15%</span></div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Lodhi Garden Domes</h3>
+                <span class="score-chip score-green">EDS 0.88</span>
+              </div>
+              <p>15th-century architecture across quiet, breezy parkland.</p>
+              <div class="item-meta"><span>4.7 ★</span><span>85 min</span><span class="text-accent">Quota 22%</span></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="card-stack" style="gap: 22px;">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Cool-Corridor Routing</h2>
+              <span class="tag">-5.6°C Passive</span>
+            </div>
+            <p class="panel-desc">Prefers covered katras over exposed asphalt during extreme Delhi heat.</p>
+
+            <div class="card-stack">
+              <div class="route-card open">
+                <h3>Netaji Subhash Marg (Open)</h3>
+                <div class="route-temp text-danger">48.5°C <span>perceived</span></div>
+                <p>0% shade with radiant asphalt heat. High heatstroke risk.</p>
+              </div>
+              <div class="route-card cool">
+                <h3>Chatta Chowk &amp; Dariba Katra (Shaded)</h3>
+                <div class="route-temp text-teal">39.4°C <span>perceived (-5.6°C)</span></div>
+                <p>Vaulted heritage arcades with passive ventilation and misting.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Mohalla Merchant Boosters</h2>
+              <span class="tag">Local Credits</span>
+            </div>
+            <p class="panel-desc">Family-owned shops sponsor afternoon credit bonuses to smooth peak hours.</p>
+
+            <div class="card-stack">
+              <div class="item-card">
+                <div class="item-card-top">
+                  <h3>Pt. Gaya Prasad Shiv Charan</h3>
+                  <span class="score-chip score-gold">+40 Cr</span>
+                </div>
+                <p>Paranthe Wali Gali · Free Rabri Lassi (14:30–17:00)</p>
+              </div>
+              <div class="item-card">
+                <div class="item-card-top">
+                  <h3>Mehlawat Spices (Khari Baoli)</h3>
+                  <span class="score-chip score-gold">+50 Cr</span>
+                </div>
+                <p>Spice Market · Free saffron sample pouch (13:00–16:00)</p>
+              </div>
+              <div class="item-card">
+                <div class="item-card-top">
+                  <h3>Gulab Singh Johrimal</h3>
+                  <span class="score-chip score-gold">+35 Cr</span>
+                </div>
+                <p>Dariba Kalan · Complimentary Ruh Gulab vial (15:00–18:00)</p>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Key Telemetry Gauges -->
-    <section class="telemetry-grid">
-      <div class="telemetry-card">
-        <div class="card-header">Kuramoto DPI R(t)</div>
-        <div class="card-value" id="valDpi">0.80</div>
-        <div class="card-caption" id="capDpi">High Coherence (Lockstep Unison)</div>
-        <div class="progress-bar"><div id="barDpi" class="bar-fill alert" style="width: 80%;"></div></div>
+    <!-- ==================== VIEW 5: VALIDATION ==================== -->
+    <section id="view-validation" class="view-section" role="tabpanel" aria-label="Validation">
+      <div class="section-intro">
+        <div>
+          <div class="eyebrow">Evidence &amp; Benchmarks</div>
+          <h1>Validation &amp; Prior Art</h1>
+          <p>Current simulation invariants compared against baseline unison and existing crowd/energy tools. Field counts will calibrate these further in Days 1–30.</p>
+        </div>
       </div>
-      <div class="telemetry-card">
-        <div class="card-header">Peak Gate Wait Time</div>
-        <div class="card-value" id="valGate">8.4 min</div>
-        <div class="card-caption" id="capGate">Lahore Gate Chokepoint</div>
-        <div class="progress-bar"><div id="barGate" class="bar-fill warning" style="width: 70%;"></div></div>
-      </div>
-      <div class="telemetry-card">
-        <div class="card-header">11kV Feeder Loading</div>
-        <div class="card-value" id="valFeeder">100.1%</div>
-        <div class="card-caption" id="capFeeder">Transformer Overloaded (1,001 kVA)</div>
-        <div class="progress-bar"><div id="barFeeder" class="bar-fill alert" style="width: 100%;"></div></div>
-      </div>
-      <div class="telemetry-card">
-        <div class="card-header">Effective Capacity</div>
-        <div class="card-value" id="valCapacity">Baseline</div>
-        <div class="card-caption" id="capCapacity">Throughput without Overload</div>
-        <div class="progress-bar"><div id="barCapacity" class="bar-fill success" style="width: 55%;"></div></div>
-      </div>
-      <div class="telemetry-card">
-        <div class="card-header">Resident Shield Status</div>
-        <div class="card-value success-text" id="valShield">Auto-Veto ON</div>
-        <div class="card-caption" id="capShield">Δ Resident Burden = 0.0</div>
-        <div class="progress-bar"><div id="barShield" class="bar-fill success" style="width: 100%;"></div></div>
-      </div>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Canonical Metrics Scorecard</h2>
+          <span class="tag">Twin Simulation</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Purpose</th>
+                <th>Unison Baseline</th>
+                <th>TAAL Polyrhythm</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DPI Reduction</strong></td>
+                <td>Synchrony broken at pacemakers</td>
+                <td>R = 0.80</td>
+                <td>R = 0.01</td>
+                <td><span class="status-pass">Passed (-0.79)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Peak Gate Wait</strong></td>
+                <td>Queue stress at Lahore Gate</td>
+                <td>8.4 min</td>
+                <td>0.0 min</td>
+                <td><span class="status-pass">Passed (-100%)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Feeder Loading</strong></td>
+                <td>11kV transformer headroom</td>
+                <td>100.1%</td>
+                <td>50.5%</td>
+                <td><span class="status-pass">Passed (Safe)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Effective Capacity</strong></td>
+                <td>Throughput before stress limit</td>
+                <td>100% baseline</td>
+                <td>168.4%</td>
+                <td><span class="status-pass">Passed (+68.4%)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Resident Delta</strong></td>
+                <td>Zero spillover into mohallas</td>
+                <td>+45% spill</td>
+                <td>Δ ≤ 0</td>
+                <td><span class="status-pass">Passed (Veto)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Trip Satisfaction</strong></td>
+                <td>No spoiled visitor experiences</td>
+                <td>0.99</td>
+                <td>1.00</td>
+                <td><span class="status-pass">Passed (+1.2%)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Suggestion Entropy</strong></td>
+                <td>No herding onto new peaks</td>
+                <td>HHI = 1.00</td>
+                <td>HHI = 0.224</td>
+                <td><span class="status-pass">Passed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Prior-Art Comparison Matrix</h2>
+          <span class="tag">Differentiation</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Measures</th>
+                <th>Coupling</th>
+                <th>Anti-Herding</th>
+                <th>Resident Shield</th>
+                <th>Energy &amp; Climate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Google Maps / Waze</strong></td>
+                <td>Volume &amp; GPS speed</td>
+                <td>Roads only</td>
+                <td>None</td>
+                <td>Spills into lanes</td>
+                <td>No grid awareness</td>
+              </tr>
+              <tr>
+                <td><strong>ERP 2.0 / Surge Pricing</strong></td>
+                <td>Occupancy volume</td>
+                <td>Tolls only</td>
+                <td>Price gating</td>
+                <td>None</td>
+                <td>No EV coupling</td>
+              </tr>
+              <tr>
+                <td><strong>Timed Entry / Virtual Queue</strong></td>
+                <td>Hourly quotas</td>
+                <td>Single gate</td>
+                <td>Exit rushes persist</td>
+                <td>Afterthought</td>
+                <td>No transformer data</td>
+              </tr>
+              <tr>
+                <td><strong>EV Smart Charging</strong></td>
+                <td>TOU tariffs</td>
+                <td>Chargers only</td>
+                <td>Clusters at cheap hours</td>
+                <td>None</td>
+                <td>No visitor pacemakers</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>TAAL</strong></td>
+                <td>Phase Coherence R(t)</td>
+                <td>Transit → EV → Grid</td>
+                <td>Lottery + diversity floor</td>
+                <td>Hard auto-veto</td>
+                <td>IEEE C57.91 + Swap VPP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
     </section>
+  </main>
 
-    <!-- Main Visual Split: Kuramoto Phase Dial & Cascade Lag Map -->
-    <div class="grid-2col">
-      <!-- Kuramoto Phase Circle -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>1. Kuramoto Decision-Phase Index (DPI)</h2>
-          <span class="tag">Feature 1</span>
-        </div>
-        <p class="panel-desc">Visualizing visitor decision phases $\theta_j \in [0, 2\pi)$ on a 24-hour periodic clock. The center vector length represents the Kuramoto order parameter $R(t)$.</p>
-        <div class="canvas-wrap">
-          <canvas id="kuramotoCanvas" width="460" height="380"></canvas>
-        </div>
-        <div class="canvas-legend">
-          <span><i class="dot dot-unison"></i> Unison Cluster (Show End 21:00)</span>
-          <span><i class="dot dot-wave1"></i> Wave 1</span>
-          <span><i class="dot dot-wave2"></i> Wave 2</span>
-          <span><i class="dot dot-wave3"></i> Wave 3</span>
-          <span><i class="dot dot-wave4"></i> Wave 4</span>
-        </div>
-      </div>
-
-      <!-- Cascade Lag Map -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>2. Cascade Lag Map (DISCOM 90m Warning)</h2>
-          <span class="tag">Feature 3</span>
-        </div>
-        <p class="panel-desc">Cross-system Directed Acyclic Graph tracking propagation delays. Alerts power DISCOMs 90 minutes before peak feeder transformer load.</p>
-        
-        <div class="cascade-flow">
-          <div class="cascade-step">
-            <div class="step-badge">T + 0 min</div>
-            <div class="step-card">
-              <h4>Show Ends</h4>
-              <p>Red Fort Grounds (3,500 visitors release)</p>
-            </div>
-          </div>
-          <div class="arrow-down">↓ +8 min</div>
-          <div class="cascade-step">
-            <div class="step-badge">T + 8 min</div>
-            <div class="step-card">
-              <h4>Gate Crush</h4>
-              <p>Lahore Gate & Chatta Chowk bottleneck</p>
-            </div>
-          </div>
-          <div class="arrow-down">↓ +12 min (+20m total)</div>
-          <div class="cascade-step">
-            <div class="step-badge">T + 20 min</div>
-            <div class="step-card">
-              <h4>Transit Queue</h4>
-              <p>Chandni Chowk Metro & E-Rickshaw Stand</p>
-            </div>
-          </div>
-          <div class="arrow-down">↓ +30 min (+50m total)</div>
-          <div class="cascade-step">
-            <div class="step-badge">T + 50 min</div>
-            <div class="step-card">
-              <h4>EV Charger Spike</h4>
-              <p>300+ rickshaws plug into fast chargers</p>
-            </div>
-          </div>
-          <div class="arrow-down">↓ +40 min (+90m total)</div>
-          <div class="cascade-step">
-            <div class="step-badge alert-badge">T + 90 min</div>
-            <div class="step-card highlight-card">
-              <h4>11kV Feeder Peak</h4>
-              <p>Transformer reaches peak kVA load (DISCOM alert triggered!)</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Corridor Map & Twin Moments -->
-    <div class="grid-2col">
-      <!-- Corridor Digital Twin Map -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>3. Chandni Chowk - Red Fort Corridor Twin</h2>
-          <span class="tag">Feature 7</span>
-        </div>
-        <p class="panel-desc">Simulating 10,000+ autonomous agents, battery swap relays, and residential mohalla alleys.</p>
-        <div class="corridor-map">
-          <div class="map-node node-monument" style="top: 25%; left: 15%;">
-            <div class="node-icon">🏰</div>
-            <div class="node-title">Red Fort Grounds</div>
-            <div class="node-meta" id="mapRedFort">Capacity: 5000</div>
-          </div>
-          <div class="map-node node-gate" style="top: 25%; left: 45%;">
-            <div class="node-icon">🚪</div>
-            <div class="node-title">Lahore Gate</div>
-            <div class="node-meta" id="mapGate">Wait: 8.4m</div>
-          </div>
-          <div class="map-node node-transit" style="top: 25%; left: 75%;">
-            <div class="node-icon">🚇</div>
-            <div class="node-title">Chandni Chowk Metro</div>
-            <div class="node-meta" id="mapMetro">Platform: 0.48 p/m²</div>
-          </div>
-          <div class="map-node node-resident" style="top: 65%; left: 20%;">
-            <div class="node-icon">🏘️</div>
-            <div class="node-title">Ballimaran Mohalla</div>
-            <div class="node-meta badge-veto">SHIELD AUTO-VETO</div>
-          </div>
-          <div class="map-node node-resident" style="top: 65%; left: 50%;">
-            <div class="node-icon">🏘️</div>
-            <div class="node-title">Dariba Kalan Haveli</div>
-            <div class="node-meta badge-veto">NOISE CEILING: 53 dB</div>
-          </div>
-          <div class="map-node node-grid" style="top: 65%; left: 80%;">
-            <div class="node-icon">⚡</div>
-            <div class="node-title">11kV Feeder & Battery</div>
-            <div class="node-meta" id="mapBattery">BESS Buffer: 300 kW</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Polyrhythm Menu & Twin Moments -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>4. Polyrhythm Menu ("Twin Moments")</h2>
-          <span class="tag">Features 8 & 9</span>
-        </div>
-        <p class="panel-desc">Equal-Delight Score ($EDS \ge 0.82$) alternatives backed by quota lottery and diversity floor.</p>
-        
-        <div class="twin-moments-list">
-          <div class="twin-card">
-            <div class="twin-header">
-              <span class="twin-name">Sunder Nursery Heritage Park</span>
-              <span class="twin-score">EDS: 0.95</span>
-            </div>
-            <p class="twin-perk">Mughal water-canals, artisanal café, zero gate queues</p>
-            <div class="twin-footer">
-              <span>Rating: 4.8 ★</span>
-              <span>Dwell: 130 min</span>
-              <span class="quota-badge">Lottery Quota: 29%</span>
-            </div>
-          </div>
-
-          <div class="twin-card">
-            <div class="twin-header">
-              <span class="twin-name">Humayun's Tomb Mughal Gardens</span>
-              <span class="twin-score">EDS: 0.95</span>
-            </div>
-            <p class="twin-perk">Charbagh garden twilight walk with illuminated sandstone arches</p>
-            <div class="twin-footer">
-              <span>Rating: 4.7 ★</span>
-              <span>Dwell: 105 min</span>
-              <span class="quota-badge">Lottery Quota: 23%</span>
-            </div>
-          </div>
-
-          <div class="twin-card">
-            <div class="twin-header">
-              <span class="twin-name">Purana Qila & Lake Boating</span>
-              <span class="twin-score">EDS: 0.88</span>
-            </div>
-            <p class="twin-perk">Ancient ramparts walk + evening lake breeze</p>
-            <div class="twin-footer">
-              <span>Rating: 4.5 ★</span>
-              <span>Dwell: 90 min</span>
-              <span class="quota-badge">Lottery Quota: 15%</span>
-            </div>
-          </div>
-
-          <div class="twin-card">
-            <div class="twin-header">
-              <span class="twin-name">Lodhi Garden Historic Domes</span>
-              <span class="twin-score">EDS: 0.88</span>
-            </div>
-            <p class="twin-perk">15th-century Sayyid & Lodi architectural walk in lush greenery</p>
-            <div class="twin-footer">
-              <span>Rating: 4.7 ★</span>
-              <span>Dwell: 85 min</span>
-              <span class="quota-badge">Lottery Quota: 22%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Advanced Delhi Innovations: Transport, Energy & Tourism -->
-    <div class="grid-2col">
-      <!-- DMRC Dual-Station Load Splitter & Transit Headways -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>5. DMRC Dual-Station Headway Splitter (Transport)</h2>
-          <span class="tag">Feature 22</span>
-        </div>
-        <p class="panel-desc">Synchronizes exit pulses with train headways, splitting loads between Yellow and Violet lines.</p>
-        <div class="transit-compare">
-          <div class="transit-card alert-border">
-            <div class="transit-title">Chandni Chowk Station (Yellow Line)</div>
-            <div class="transit-metric">Platform Density: <strong>2.8 p/m²</strong> (Crush)</div>
-            <div class="transit-metric">Queue Wait: <strong>8.5 min</strong> · Walk: 750m</div>
-            <span class="transit-badge badge-crushed">OVERCROWDED</span>
-          </div>
-          <div class="transit-card success-border">
-            <div class="transit-title">Lal Qila Station (Violet Line)</div>
-            <div class="transit-metric">Platform Density: <strong>0.7 p/m²</strong> (Tranquil)</div>
-            <div class="transit-metric">Queue Wait: <strong>1.0 min</strong> · Walk: 380m</div>
-            <span class="transit-badge badge-incentive">+40 Phase Credits Incentive</span>
-          </div>
-        </div>
-        <div class="guidance-banner">
-          <span class="guidance-icon">📢</span>
-          <p><strong>TAAL Dynamic Guidance:</strong> "Divert 85% of Red Fort crowds to Lal Qila Metro (Violet Line). Zero wait, air-conditioned concourse, +40 credits redeemable at local traders."</p>
-        </div>
-      </div>
-
-      <!-- Transformer Thermal IEEE C57.91 Derating & Battery Swap VPP -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>6. Transformer Thermal Physics & Battery Swap VPP (Energy)</h2>
-          <span class="tag">Features 21 & 23</span>
-        </div>
-        <p class="panel-desc">IEEE C57.91 thermal hot-spot calculation under Delhi 46°C heat paired with 4-kiosk battery swap VPP.</p>
-        <div class="thermal-grid">
-          <div class="thermal-card">
-            <div class="thermal-label">Ambient Temp</div>
-            <div class="thermal-val">46.0°C</div>
-            <div class="thermal-sub">Extreme Summer Heat</div>
-          </div>
-          <div class="thermal-card">
-            <div class="thermal-label">Derated Capacity</div>
-            <div class="thermal-val alert-text">760 kVA</div>
-            <div class="thermal-sub">-24% from 1000 kVA rating</div>
-          </div>
-          <div class="thermal-card">
-            <div class="thermal-label">VPP Grid Shaved</div>
-            <div class="thermal-val success-text">-365 kW</div>
-            <div class="thermal-sub">146 battery docks curtailed</div>
-          </div>
-          <div class="thermal-card">
-            <div class="thermal-label">Driver Swap Speed</div>
-            <div class="thermal-val">90 sec</div>
-            <div class="thermal-sub">Zero idle charging wait</div>
-          </div>
-        </div>
-        <div class="vpp-status-box">
-          <span class="vpp-pulse"></span>
-          <span><strong>Virtual Power Plant (VPP) Active:</strong> Mori Gate, Kashmere Gate & Asaf Ali depots absorbing 365 kW solar by day; curtails grid draw to zero during 21:00 exit surge.</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cool-Corridor Microclimate & Mohalla Merchant Marketplace -->
-    <div class="grid-2col">
-      <!-- Cool-Corridor Routing -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>7. Cool-Corridor Microclimate Routing (Tourism + Climate)</h2>
-          <span class="tag">Feature 24</span>
-        </div>
-        <p class="panel-desc">Navigates shaded covered katras with 5.6°C passive cooling over sun-baked asphalt.</p>
-        <div class="microclimate-box">
-          <div class="climate-route route-open">
-            <h4>Direct Open Arterial (Netaji Subhash Marg)</h4>
-            <div class="temp-display">48.5°C <span>Perceived Heat</span></div>
-            <p>0% shade, black asphalt radiant heat (+3.5°C). <strong>Severe Heatstroke Hazard!</strong></p>
-          </div>
-          <div class="climate-route route-cool">
-            <h4>Shaded Heritage Katra Cool-Corridor</h4>
-            <div class="temp-display cool-text">39.4°C <span>Perceived Heat (-5.6°C)</span></div>
-            <p>Chatta Chowk vaulted arcade & Dariba Kalan havelis with passive ventilation and misting.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mohalla Merchant Boosters -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2>8. Mohalla Merchant Booster Marketplace (Local Community)</h2>
-          <span class="tag">Feature 25</span>
-        </div>
-        <p class="panel-desc">Historic Old Delhi family businesses bid Phase Credit boosters to attract afternoon footfall.</p>
-        <div class="merchant-boosters">
-          <div class="booster-card">
-            <div class="booster-header">
-              <span class="shop-name">Pt. Gaya Prasad Shiv Charan (Est. 1872)</span>
-              <span class="booster-credits">+40 Credits</span>
-            </div>
-            <p class="booster-perk">Paranthe Wali Gali · Free Rabri Lassi + 10% Heritage Discount (14:30 - 17:00)</p>
-          </div>
-          <div class="booster-card">
-            <div class="booster-header">
-              <span class="shop-name">Mehlawat Spices (Khari Baoli)</span>
-              <span class="booster-credits">+50 Credits</span>
-            </div>
-            <p class="booster-perk">Asia's largest spice market · Free Kashmiri Saffron sample pouch (13:00 - 16:00)</p>
-          </div>
-          <div class="booster-card">
-            <div class="booster-header">
-              <span class="shop-name">Gulab Singh Johrimal (Est. 1816)</span>
-              <span class="booster-credits">+35 Credits</span>
-            </div>
-            <p class="booster-perk">Dariba Kalan · Complimentary Ruh Gulab attar vial on purchases (15:00 - 18:00)</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Prior-Art & Novelty Benchmarking Matrix -->
-    <section class="panel">
-      <div class="panel-header">
-        <h2>9. Prior-Art & Novelty Benchmarking Matrix</h2>
-        <span class="tag">Feature 26 · World-First Proof</span>
-      </div>
-      <table class="scorecard-table">
-        <thead>
-          <tr>
-            <th>System</th>
-            <th>Measurement Primitive</th>
-            <th>Cross-System Coupling</th>
-            <th>Herding Prevention</th>
-            <th>Resident Protection</th>
-            <th>Energy & Climate</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Google Maps / Waze</strong></td>
-            <td>Headcount volume & GPS speed</td>
-            <td>Siloed to roads</td>
-            <td>None (Induces secondary herding)</td>
-            <td>Negative (Traffic spills into quiet lanes)</td>
-            <td>Unaware of power grid</td>
-          </tr>
-          <tr>
-            <td><strong>Singapore ERP 2.0 / Uber</strong></td>
-            <td>Volume & occupancy</td>
-            <td>Siloed to tolls</td>
-            <td>Monetary price discrimination</td>
-            <td>None (Residents taxed equally)</td>
-            <td>Uncoupled from EV charging peaks</td>
-          </tr>
-          <tr>
-            <td><strong>Disney Virtual Queue / ASI</strong></td>
-            <td>Hourly ticket quotas</td>
-            <td>Siloed to single venue gate</td>
-            <td>Single-winner queue crush</td>
-            <td>Afterthought (Surrounding city choked)</td>
-            <td>Unaware of transformer limits</td>
-          </tr>
-          <tr>
-            <td><strong>Standard EV Smart Charging</strong></td>
-            <td>TOU grid tariffs</td>
-            <td>Siloed to charging poles</td>
-            <td>EVs cluster at cheap hours</td>
-            <td>None (Neighborhood transformer fires)</td>
-            <td>Blind to visitor cultural shows</td>
-          </tr>
-          <tr class="highlight-row">
-            <td><strong>TAAL (Our Platform)</strong></td>
-            <td><strong>Phase Coherence R(t)</strong></td>
-            <td><strong>Coupled DAG: Transit→EV→Grid</strong></td>
-            <td><strong>Quota Lottery + Diversity Floor</strong></td>
-            <td><strong>Resident Shield Hard Auto-Veto</strong></td>
-            <td><strong>IEEE C57.91 Thermal + Swap VPP</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- Canonical Validation Scorecard Table (Page 5) -->
-    <section class="panel">
-      <div class="panel-header">
-        <h2>10. Canonical Validation Metrics Scorecard</h2>
-        <span class="tag">Specification Page 5 Invariants</span>
-      </div>
-      <table class="scorecard-table">
-        <thead>
-          <tr>
-            <th>Metric</th>
-            <th>What it Shows</th>
-            <th>Unison (Baseline)</th>
-            <th>TAAL (Polyrhythm)</th>
-            <th>Invariant / Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>DPI Reduction at Pacemakers</strong></td>
-            <td>Synchrony actually broken</td>
-            <td>R = 0.80</td>
-            <td>R = 0.01</td>
-            <td><span class="status-pass">PASSED (-0.79 Phase Decorrelation)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Peak Queue Time</strong></td>
-            <td>Stress outcomes</td>
-            <td>8.4 min</td>
-            <td>0.0 min</td>
-            <td><span class="status-pass">PASSED (-100% Gate Wait)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Feeder Loading %</strong></td>
-            <td>Grid transformer safety</td>
-            <td>100.1% (Overload)</td>
-            <td>50.5% (Safe)</td>
-            <td><span class="status-pass">PASSED (0 min Overload)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Effective Capacity</strong></td>
-            <td>Visitors served before threshold</td>
-            <td>100% baseline</td>
-            <td>168.4% (+68.4%)</td>
-            <td><span class="status-pass">PASSED (Headline Result)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Resident Ledger Delta</strong></td>
-            <td>No cost shifting to residents</td>
-            <td>+45% footfall spill</td>
-            <td>Δ ≤ 0 (0 spillover)</td>
-            <td><span class="status-pass">PASSED (Shield Auto-Veto)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Trip-Satisfaction Delta</strong></td>
-            <td>No spoiled trips</td>
-            <td>0.99</td>
-            <td>1.00 (+1.2%)</td>
-            <td><span class="status-pass">PASSED (Regret Bound ≤ 0.35)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Suggestion Entropy</strong></td>
-            <td>No herding onto new peaks</td>
-            <td>Single option (HHI = 1.0)</td>
-            <td>HHI = 0.224</td>
-            <td><span class="status-pass">PASSED (Entropy Floor Intact)</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <p>TAAL Architectural Platform · Delhi Technological University (DTU) · National Theme: Local Community Level Innovation</p>
-      <p>Implemented in modern C++20 with modular Layer 1-5 engines · Fully compliant with DPDP Act 2023</p>
-    </footer>
-  </div>
+  <footer class="footer">
+    <span>TAAL · Delhi Technological University · Local Community Level Innovation</span>
+    <span>C++20 Core Engine · DPDP Act 2023 Aggregate-Only Design</span>
+  </footer>
 
   <script src="app.js"></script>
 </body>
 </html>
-
