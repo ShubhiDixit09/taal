@@ -116,23 +116,59 @@
       ];
 
       const edges = [
-        { d: 'M150,121 C175,121 180,121 204,121', flow: tRow.gate_in, maxF: 400 },
-        { d: 'M340,108 C372,92 374,60 404,58', flow: tRow.metro_q + tRow.gate_in * 0.5, maxF: 600 },
-        { d: 'M340,134 C372,150 374,186 404,188', flow: tRow.rickshaw_q + tRow.gate_in * 0.4, maxF: 500 },
-        { d: 'M550,188 C582,188 588,188 618,188', flow: tRow.charger_kw, maxF: 400 },
-        { d: 'M692,150 C692,126 692,118 692,96', flow: tRow.feeder_kva - 400, maxF: 500 },
-        { d: 'M272,160 C272,172 272,180 272,192', flow: tRow.spill * 10, maxF: 100 },
+        { id: 'e_exit_gate', d: 'M150,121 C175,121 180,121 204,121', flow: tRow.gate_in, maxF: 400 },
+        { id: 'e_gate_metro', d: 'M340,108 C372,92 374,60 404,58', flow: tRow.metro_q + tRow.gate_in * 0.5, maxF: 600 },
+        { id: 'e_gate_rick', d: 'M340,134 C372,150 374,186 404,188', flow: tRow.rickshaw_q + tRow.gate_in * 0.4, maxF: 500 },
+        { id: 'e_rick_ev', d: 'M550,188 C582,188 588,188 618,188', flow: tRow.charger_kw, maxF: 400 },
+        { id: 'e_ev_feeder', d: 'M692,150 C692,126 692,118 692,96', flow: tRow.feeder_kva - 400, maxF: 500 },
+        { id: 'e_gate_res', d: 'M272,160 C272,172 272,180 272,192', flow: tRow.spill * 10, maxF: 100 },
       ];
 
-      let html = '';
+      // Build persistent SVG DOM once so CSS flow animations never reset/stutter between ticks
+      if (!svg.dataset.initialized) {
+        let html = '';
+        for (const e of edges) {
+          html += `<path id="base_${e.id}" d="${e.d}" stroke="var(--border)" stroke-width="2" fill="none" />`;
+          html += `<path id="flow_${e.id}" d="${e.d}" class="twin-edge-flow" stroke="var(--success)" stroke-width="2" style="--flow-dur:1.8s; opacity:0;" />`;
+        }
+        for (const n of nodes) {
+          html += `
+            <g class="twin-node-g" data-node="${n.id}" id="node_${n.id}">
+              <rect id="ring_${n.id}" class="twin-alert-ring" x="${n.x - 3}" y="${n.y - 3}" width="${n.w + 6}" height="${n.h + 6}" rx="11" fill="none" stroke="var(--danger)" stroke-width="2" style="display:none;" />
+              <rect id="bg_${n.id}" class="twin-node-card-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.8" />
+              <circle id="dot_${n.id}" cx="${n.x + n.w - 13}" cy="${n.y + 14}" r="3.5" fill="var(--success)" />
+              <text x="${n.x + 10}" y="${n.y + 18}" font-size="10.5" font-weight="800" fill="var(--heading-top)">${n.title}</text>
+              <text id="taal_${n.id}" x="${n.x + 10}" y="${n.y + 34}" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--success)"></text>
+              <text id="bval_${n.id}" x="${n.x + 10}" y="${n.y + 47}" font-size="8.8" font-family="JetBrains Mono, monospace" fill="var(--text-muted)"></text>
+              <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${n.w - 20}" height="5" rx="2.5" fill="var(--bg-subtle)" />
+              <rect id="bar_${n.id}" x="${n.x + 10}" y="${n.y + n.h - 14}" width="4" height="5" rx="2.5" fill="var(--success)" style="transition: width 0.22s ease, fill 0.25s ease;" />
+            </g>
+          `;
+        }
+        svg.innerHTML = html;
+        svg.dataset.initialized = '1';
+        svg.querySelectorAll('.twin-node-g').forEach((g) => {
+          g.addEventListener('click', () => {
+            twinState.selectedNode = g.dataset.node;
+            renderTwinTick();
+          });
+        });
+      }
+
+      // Smooth in-place updates preserve running dash/pulse animations at 60 FPS
       for (const e of edges) {
         const norm = Math.min(1, Math.max(0, e.flow / Math.max(1, e.maxF)));
         const strokeW = (1.6 + norm * 3.0).toFixed(1);
         const color = norm > 0.78 ? 'var(--danger)' : (norm > 0.4 ? 'var(--warning)' : 'var(--success)');
-        const dur = norm > 0.04 ? (2.6 - norm * 1.9).toFixed(2) + 's' : '0s';
-        html += `<path d="${e.d}" stroke="var(--border)" stroke-width="${strokeW}" fill="none" />`;
-        if (norm > 0.03) {
-          html += `<path d="${e.d}" class="twin-edge-flow" stroke="${color}" stroke-width="${strokeW}" style="--flow-dur:${dur};" />`;
+        const dur = norm > 0.04 ? (2.6 - norm * 1.9).toFixed(2) + 's' : '3s';
+        const basePath = svg.querySelector(`#base_${e.id}`);
+        const flowPath = svg.querySelector(`#flow_${e.id}`);
+        if (basePath) basePath.setAttribute('stroke-width', strokeW);
+        if (flowPath) {
+          flowPath.setAttribute('stroke', color);
+          flowPath.setAttribute('stroke-width', strokeW);
+          flowPath.style.setProperty('--flow-dur', dur);
+          flowPath.style.opacity = norm > 0.03 ? '1' : '0';
         }
       }
 
@@ -141,26 +177,29 @@
         const isSel = twinState.selectedNode === n.id;
         const statusCol = nodeColor(n.ratio);
         const stroke = isSel ? 'var(--accent)' : statusCol;
-        const barW = Math.round(clamped * (n.w - 20));
-        html += `
-          <g class="twin-node-g" data-node="${n.id}">
-            ${n.ratio >= 1.0 ? `<rect class="twin-alert-ring" x="${n.x - 3}" y="${n.y - 3}" width="${n.w + 6}" height="${n.h + 6}" rx="11" fill="none" stroke="var(--danger)" stroke-width="2" />` : ''}
-            <rect class="twin-node-card-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-surface)" stroke="${stroke}" stroke-width="${isSel ? 2.8 : 1.8}" />
-            <text x="${n.x + 10}" y="${n.y + 18}" font-size="10.5" font-weight="800" fill="var(--heading-top)">${n.title}</text>
-            <text x="${n.x + 10}" y="${n.y + 34}" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="${statusCol}">TAAL: ${n.t}</text>
-            <text x="${n.x + 10}" y="${n.y + 47}" font-size="8.8" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">Base: ${n.b}</text>
-            <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${n.w - 20}" height="5" rx="2.5" fill="var(--bg-subtle)" />
-            <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${Math.max(4, barW)}" height="5" rx="2.5" fill="${statusCol}" />
-          </g>
-        `;
+        const barW = Math.max(4, Math.round(clamped * (n.w - 20)));
+        const ring = svg.querySelector(`#ring_${n.id}`);
+        const bg = svg.querySelector(`#bg_${n.id}`);
+        const dot = svg.querySelector(`#dot_${n.id}`);
+        const tTxt = svg.querySelector(`#taal_${n.id}`);
+        const bTxt = svg.querySelector(`#bval_${n.id}`);
+        const bar = svg.querySelector(`#bar_${n.id}`);
+        if (ring) ring.style.display = n.ratio >= 1.0 ? 'inline' : 'none';
+        if (bg) {
+          bg.setAttribute('stroke', stroke);
+          bg.setAttribute('stroke-width', isSel ? '2.8' : '1.8');
+        }
+        if (dot) dot.setAttribute('fill', statusCol);
+        if (tTxt) {
+          tTxt.setAttribute('fill', statusCol);
+          tTxt.textContent = `TAAL: ${n.t}`;
+        }
+        if (bTxt) bTxt.textContent = `Base: ${n.b}`;
+        if (bar) {
+          bar.setAttribute('width', String(barW));
+          bar.setAttribute('fill', statusCol);
+        }
       }
-      svg.innerHTML = html;
-      svg.querySelectorAll('.twin-node-g').forEach((g) => {
-        g.addEventListener('click', () => {
-          twinState.selectedNode = g.dataset.node;
-          renderTwinTick();
-        });
-      });
     }
 
     const insp = el('twinNodeInspector');
