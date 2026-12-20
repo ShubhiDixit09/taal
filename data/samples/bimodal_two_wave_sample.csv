@@ -1,0 +1,5 @@
+timestamp,node,event_type,count
+20:00,lahore_gate,exit,900
+20:02,lahore_gate,exit,1100
+20:30,lahore_gate,exit,900
+20:32,lahore_gate,exit,1100

@@ -1,0 +1,12 @@
+timestamp,node,event_type,count
+20:54,lahore_gate,exit,140
+20:56,lahore_gate,exit,320
+20:58,lahore_gate,exit,680
+21:00,lahore_gate,exit,1120
+21:02,lahore_gate,exit,940
+21:04,lahore_gate,exit,580
+21:06,lahore_gate,exit,310
+21:09,chandni_chowk_metro,boarding,420
+21:14,chandni_chowk_metro,boarding,650
+21:22,rickshaw_stand,queue,290
+21:48,ev_hub,charge,180
