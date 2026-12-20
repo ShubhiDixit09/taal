@@ -1436,3 +1436,403 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   .gov-top-inner, .gov-identity-inner { padding: 8px 14px; }
   .theme-picker-label { display: none; }
 }
+
+/* ==========================================================================
+   Separated Side Navbar Actions ("The Problem" & "How Math Works")
+   ========================================================================== */
+
+.nav-side-group {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--border-strong);
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+
+.nav-side-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.nav-side-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-side-btn.problem-btn {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.nav-side-btn.problem-btn.active {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.nav-side-btn.math-btn {
+  border-color: var(--secondary);
+  color: var(--secondary);
+  background: var(--secondary-soft);
+}
+
+.nav-side-btn.math-btn.active {
+  background: var(--secondary);
+  color: #ffffff;
+}
+
+[data-theme="midnight-gov"] .nav-side-btn.problem-btn.active,
+[data-theme="midnight-gov"] .nav-side-btn.math-btn.active {
+  color: #11161d;
+}
+
+/* ==========================================================================
+   THE PROBLEM Page — Storyboard, 6,000-Visitor Toggle & Pacemakers
+   ========================================================================== */
+
+.story-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 26px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 24px;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.story-clock {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.story-hero h1 {
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  font-weight: 800;
+  color: var(--heading-top);
+  line-height: 1.15;
+}
+
+.story-hero p {
+  font-size: 0.96rem;
+  color: var(--text-secondary);
+  margin-top: 10px;
+  line-height: 1.62;
+}
+
+.story-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.story-step {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.story-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.story-step h3 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--heading-top);
+}
+
+.story-step p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+/* Interactive 6,000-Visitor 8-Interval Bar Comparison */
+.interval-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  align-items: end;
+  height: 190px;
+  padding: 18px 14px 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ibar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+
+.ibar-val {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ibar-fill {
+  width: 100%;
+  max-width: 58px;
+  border-radius: 5px 5px 0 0;
+  background: var(--danger);
+  transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  min-height: 3px;
+}
+
+.ibar-fill.calm {
+  background: var(--success);
+}
+
+.ibar-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.pacemaker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pacemaker-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+}
+
+.pacemaker-card strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--heading-top);
+}
+
+.pacemaker-card span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   HOW MATH WORKS Page — Playground, Step Cards, Feedback Loop & Glossary
+   ========================================================================== */
+
+.playground-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.mini-dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.math-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.math-explain-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--secondary);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.math-explain-card h3 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--heading-top);
+}
+
+.math-eq-box {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--heading-top);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.math-live-pill {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--success);
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  padding: 3px 9px;
+  border-radius: 4px;
+}
+
+.math-explain-card p {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.feedback-loop-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.loop-box {
+  background: var(--secondary-soft);
+  border: 1px solid var(--secondary);
+  color: var(--heading-top);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 9px 13px;
+  border-radius: 6px;
+}
+
+.loop-arrow {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.herd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.herd-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 44px;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+.herd-track {
+  height: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.herd-fill {
+  height: 100%;
+  background: var(--success);
+  transition: width 0.4s ease, background-color 0.25s ease;
+}
+
+.herd-fill.skew {
+  background: var(--danger);
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.glossary-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+}
+
+.glossary-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--heading-top);
+  margin-bottom: 3px;
+}
+
+.glossary-item p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+@media (max-width: 1120px) {
+  .nav-side-group {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    margin-top: 4px;
+  }
+  .story-hero, .playground-grid, .math-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .story-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pacemaker-grid, .glossary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .story-timeline, .pacemaker-grid, .glossary-grid {
+    grid-template-columns: 1fr;
+  }
+  .interval-bars {
+    gap: 5px;
+    padding: 12px 6px 8px;
+  }
+}
