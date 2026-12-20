@@ -1,52 +1,103 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="ember">
+<html lang="en" data-theme="nic-classic">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TAAL — Turning Delhi's Unison into Polyrhythm</title>
+  <title>TAAL ताल — Delhi Crowd &amp; Energy Coordination Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Geist+Mono:wght@500;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Sticky Accessible 8-Tab Navigation Bar -->
-  <header class="navbar">
-    <div class="navbar-inner">
-      <a href="#overview" class="brand" data-nav="overview">
-        <div class="brand-mark" aria-hidden="true">T</div>
-        <div class="brand-text">
-          <span class="brand-name">TAAL</span>
-          <span class="brand-sub" id="navCorridorSub">Live City Engine</span>
-        </div>
-      </a>
+  <!-- Official Civic Header Stack (Tricolor -> Top Bar -> Identity -> Tabs) -->
+  <header class="gov-header-shell">
+    <div class="gov-tricolor-ribbon" aria-hidden="true"></div>
 
+    <!-- Navy Government Accessibility Bar -->
+    <div class="gov-top-bar">
+      <div class="gov-top-inner">
+        <div class="gov-emblem-badge">
+          <span class="gov-emblem-hi" lang="hi">दिल्ली प्रौद्योगिकी विश्वविद्यालय</span>
+          <span class="gov-divider">|</span>
+          <span class="gov-emblem-en">GOVT. OF NCT OF DELHI · DTU</span>
+          <span class="gov-divider">•</span>
+          <span class="gov-ministry-tag">Seva First Innovation Challenge 2026 Pilot</span>
+        </div>
+
+        <div class="gov-top-controls">
+          <a href="#main-content" class="gov-skip-link">Skip to Main Content</a>
+
+          <div class="gov-acc-group" role="group" aria-label="Text size">
+            <button type="button" class="gov-acc-btn" data-font-scale="0.92" title="Decrease font size">A-</button>
+            <button type="button" class="gov-acc-btn active" data-font-scale="1" title="Default font size">A</button>
+            <button type="button" class="gov-acc-btn" data-font-scale="1.08" title="Increase font size">A+</button>
+          </div>
+
+          <div class="theme-picker" role="group" aria-label="Portal theme">
+            <span class="theme-picker-label">Theme</span>
+            <button type="button" class="theme-swatch-btn swatch-nic active" data-theme-set="nic-classic" title="Civic Navy & Saffron (Default)" aria-label="Civic Navy light theme" aria-pressed="true"></button>
+            <button type="button" class="theme-swatch-btn swatch-forest" data-theme-set="forest-civic" title="Forest Civic Green" aria-label="Forest Civic green theme" aria-pressed="false"></button>
+            <button type="button" class="theme-swatch-btn swatch-plum" data-theme-set="royal-plum" title="Royal Heritage Plum" aria-label="Royal Heritage plum theme" aria-pressed="false"></button>
+            <button type="button" class="theme-swatch-btn swatch-slate" data-theme-set="midnight-gov" title="Evening Civic Slate" aria-label="Evening Civic Slate dark theme" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Identity Header with Civic Wheel Emblem -->
+    <div class="gov-identity-bar">
+      <div class="gov-identity-inner">
+        <a href="#overview" class="gov-brand-cluster" data-nav="overview">
+          <svg class="gov-emblem-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Civic wheel emblem">
+            <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="2.5" style="color: var(--heading-top);" />
+            <circle cx="32" cy="32" r="22" stroke="#ff9933" stroke-width="2" />
+            <circle cx="32" cy="32" r="5" fill="currentColor" style="color: var(--heading-top);" />
+            <g stroke="currentColor" stroke-width="1.6" style="color: var(--heading-top);">
+              <line x1="32" y1="10" x2="32" y2="54" />
+              <line x1="10" y1="32" x2="54" y2="32" />
+              <line x1="16.4" y1="16.4" x2="47.6" y2="47.6" />
+              <line x1="47.6" y1="16.4" x2="16.4" y2="47.6" />
+              <line x1="23.6" y1="11.7" x2="40.4" y2="52.3" />
+              <line x1="40.4" y1="11.7" x2="23.6" y2="52.3" />
+              <line x1="11.7" y1="23.6" x2="52.3" y2="40.4" />
+              <line x1="52.3" y1="23.6" x2="11.7" y2="40.4" />
+            </g>
+            <circle cx="32" cy="32" r="2.2" fill="#138808" />
+          </svg>
+          <div>
+            <div class="gov-brand-eyebrow">Urban Mobility, Energy &amp; Heritage · Local Community Innovation</div>
+            <div class="gov-brand-title">TAAL <span class="hindi-title" lang="hi">ताल</span></div>
+            <div class="gov-brand-sub" id="navCorridorSub">Decision-Phase Coordination System · Chandni Chowk – Red Fort Pilot</div>
+          </div>
+        </a>
+
+        <div class="gov-header-right">
+          <span class="gov-badge-chip live">● Live Backend · SQLite</span>
+          <span class="gov-badge-chip">DPDP Act 2023</span>
+          <span class="gov-badge-chip">Stakeholders: DMRC · ASI · DISCOM</span>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crisp Horizontal Navigation Tab Bar (Dharti Style) -->
+    <div class="nav-tab-bar">
       <nav class="nav-links" id="navLinks" aria-label="Primary sections" role="tablist">
         <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="dpi">DPI Dial</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="cascade">Cascade</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="twin">Corridor Twin</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="systems">Transit &amp; Energy</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="places">Places</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="places">Places &amp; Gallery</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="validation">Validation</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="data">+ Add Data</button>
       </nav>
-
-      <div class="nav-actions">
-        <div class="theme-picker" role="group" aria-label="Color theme selector">
-          <span class="theme-picker-label">Theme</span>
-          <button class="theme-swatch-btn swatch-ember active" data-theme-set="ember" title="Solar Dusk (Obsidian · Lavender · Vermilion)" aria-label="Solar Dusk dark theme" aria-pressed="true"></button>
-          <button class="theme-swatch-btn swatch-lagoon" data-theme-set="lagoon" title="Petrol Lagoon (Deep Teal · Seafoam · Mint)" aria-label="Petrol Lagoon dark theme" aria-pressed="false"></button>
-          <button class="theme-swatch-btn swatch-matcha" data-theme-set="matcha" title="Stone Mill (Oat Cream · Matcha · Walnut)" aria-label="Stone Mill light theme" aria-pressed="false"></button>
-          <button class="theme-swatch-btn swatch-silk" data-theme-set="silk" title="Silk Cobalt (Pearl · Cobalt · Orchid)" aria-label="Silk Cobalt light theme" aria-pressed="false"></button>
-        </div>
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
-      </div>
+      <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     </div>
-    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
-  <main class="page-shell">
+  <main class="page-shell" id="main-content">
     <!-- ==================== 1. OVERVIEW ==================== -->
     <section id="view-overview" class="view-section active" role="tabpanel" aria-label="Overview">
       <div class="hero-card hero-visual reveal">
@@ -928,9 +979,27 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <span>TAAL · Delhi Technological University · Local Community Level Innovation</span>
-    <span>Live Python + SQLite Math Backend · DPDP Act 2023 Aggregate-Only Design</span>
+  <footer class="gov-footer">
+    <div class="gov-footer-inner">
+      <div class="gov-footer-top">
+        <div>
+          <div class="gov-footer-title">🇮🇳 TAAL ताल — Turning Delhi's Unison into Polyrhythm</div>
+          <p class="gov-footer-sub">
+            Student innovation prototype developed at Delhi Technological University (DTU) under the Seva First Innovation Challenge 2026 (Local Community Level Innovation). Aligned with relevant civic stakeholders: DMRC, ASI, DTTDC, SLDC, BSES / Tata Power-DDL, and local Mohalla Councils.
+          </p>
+        </div>
+        <div class="gov-footer-badges">
+          <span class="gov-compliance-pill">DPDP ACT 2023 COMPLIANT</span>
+          <span class="gov-compliance-pill">GIGW ACCESSIBLE</span>
+          <span class="gov-compliance-pill">C++20 + PYTHON / SQLITE</span>
+          <span class="gov-compliance-pill">OFFLINE EN / HI / PA VOICE</span>
+        </div>
+      </div>
+      <div class="gov-footer-bottom">
+        <span>Team ShriHarivansh · Delhi Technological University · Pilot Corridor: Chandni Chowk – Red Fort</span>
+        <span>Note: Research prototype — not an officially deployed government portal.</span>
+      </div>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
