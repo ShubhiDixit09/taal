@@ -17,7 +17,7 @@
         <div class="brand-mark" aria-hidden="true">T</div>
         <div class="brand-text">
           <span class="brand-name">TAAL</span>
-          <span class="brand-sub">Old Delhi Pilot</span>
+          <span class="brand-sub" id="navCorridorSub">Live City Engine</span>
         </div>
       </a>
 
@@ -27,6 +27,7 @@
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="systems">Transit &amp; Energy</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">Visitors &amp; Mohalla</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="validation">Validation</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="data">+ Add Data</button>
       </nav>
 
       <div class="nav-actions">
@@ -40,23 +41,29 @@
         <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
       </div>
     </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
   <main class="page-shell">
     <!-- ==================== VIEW 1: OVERVIEW ==================== -->
     <section id="view-overview" class="view-section active" role="tabpanel" aria-label="Overview">
-      <div class="hero-card">
+      <div class="hero-card reveal">
         <div class="hero-copy">
           <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU</div>
-          <h1>Turning Delhi's unison into polyrhythm.</h1>
+          <h1>Turning unison into polyrhythm.</h1>
           <p>
             Destinations stress out from <strong>synchronized decisions</strong>, not total headcount.
-            10,000 visitors spread across 8 hours are easier to serve than 4,000 leaving in 20 minutes.
+            Every metric below is computed in real time from the corridor profile or your uploaded timestamps.
           </p>
-          <div class="hero-meta">
-            <span class="pill pill-accent">Chandni Chowk – Red Fort</span>
-            <span class="pill pill-teal">DPDP Act 2023 · Aggregate Only</span>
-            <span class="pill pill-success">Resident Shield Active</span>
+
+          <!-- Live Place / Corridor Selector -->
+          <div class="corridor-bar">
+            <label class="corridor-select-wrap">
+              <span class="corridor-select-label">Place</span>
+              <select id="corridorSelect" class="corridor-select" aria-label="Select active corridor"></select>
+            </label>
+            <span class="source-pill" id="dataSourceBadge">Connecting…</span>
+            <button class="btn-secondary" data-jump="data">+ Add Custom Place / CSV</button>
           </div>
         </div>
 
@@ -66,104 +73,159 @@
             <button id="btnUnison" class="btn-segment active" aria-pressed="true">Unison</button>
             <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
           </div>
-          <p class="mode-note" id="modeNote">Showing lockstep exit surge after 21:00 show end.</p>
+          <p class="mode-note" id="modeNote">Loading live corridor calculation…</p>
         </div>
       </div>
 
-      <!-- Concise KPI Strip -->
+      <!-- Real Computed KPI Strip -->
       <div class="kpi-grid">
-        <article class="kpi-card">
-          <span class="kpi-label">Kuramoto DPI R(t)</span>
-          <span class="kpi-value" id="valDpi">0.80</span>
-          <span class="kpi-sub" id="capDpi">Lockstep unison</span>
-          <div class="progress-track"><div id="barDpi" class="bar-fill alert" style="width: 80%;"></div></div>
+        <article class="kpi-card reveal reveal-delay-1">
+          <span class="kpi-label">Window DPI R(t)</span>
+          <span class="kpi-value" id="valDpi">—</span>
+          <span class="kpi-sub" id="capDpi">Computing…</span>
+          <div class="progress-track"><div id="barDpi" class="bar-fill alert" style="width: 0%;"></div></div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card reveal reveal-delay-2">
           <span class="kpi-label">Peak Gate Wait</span>
-          <span class="kpi-value" id="valGate">8.4 min</span>
-          <span class="kpi-sub" id="capGate">Lahore Gate bottleneck</span>
-          <div class="progress-track"><div id="barGate" class="bar-fill alert" style="width: 70%;"></div></div>
+          <span class="kpi-value" id="valGate">—</span>
+          <span class="kpi-sub" id="capGate">Peak queue</span>
+          <div class="progress-track"><div id="barGate" class="bar-fill alert" style="width: 0%;"></div></div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card reveal reveal-delay-3">
           <span class="kpi-label">11kV Feeder Load</span>
-          <span class="kpi-value" id="valFeeder">100.1%</span>
-          <span class="kpi-sub" id="capFeeder">1,001 kVA · Overloaded</span>
-          <div class="progress-track"><div id="barFeeder" class="bar-fill alert" style="width: 100%;"></div></div>
+          <span class="kpi-value" id="valFeeder">—</span>
+          <span class="kpi-sub" id="capFeeder">Rated / derated</span>
+          <div class="progress-track"><div id="barFeeder" class="bar-fill alert" style="width: 0%;"></div></div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card reveal reveal-delay-4">
           <span class="kpi-label">Effective Capacity</span>
-          <span class="kpi-value" id="valCapacity">Baseline</span>
-          <span class="kpi-sub" id="capCapacity">Threshold breached</span>
-          <div class="progress-track"><div id="barCapacity" class="bar-fill warning" style="width: 55%;"></div></div>
+          <span class="kpi-value" id="valCapacity">—</span>
+          <span class="kpi-sub" id="capCapacity">Binary-search throughput</span>
+          <div class="progress-track"><div id="barCapacity" class="bar-fill success" style="width: 0%;"></div></div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card reveal reveal-delay-4">
           <span class="kpi-label">Resident Shield</span>
-          <span class="kpi-value text-success" id="valShield">Veto ON</span>
-          <span class="kpi-sub" id="capShield">Δ Resident burden = 0</span>
+          <span class="kpi-value" id="valShield">—</span>
+          <span class="kpi-sub" id="capShield">Noise &amp; curfew guard</span>
           <div class="progress-track"><div id="barShield" class="bar-fill success" style="width: 100%;"></div></div>
         </article>
       </div>
 
-      <!-- Kuramoto Phase Clock + Quick Section Navigation -->
+      <!-- UPGRADED FEATURE 1: Decision-Phase Index Observatory -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Decision-Phase Index R(t) Observatory</h2>
+            <p class="panel-desc">
+              Live Kuramoto phase dial computed from actual corridor events or wave profiles. Outer petals show angular crowd density; the vector arrow tracks phase coherence R(t) and mean time Ψ.
+            </p>
+          </div>
+          <span class="tag" id="dpiTag">Feature 1 · Live Math</span>
+        </div>
+
+        <div class="dpi-observatory">
+          <div class="dpi-canvas-wrap">
+            <canvas id="kuramotoCanvas" width="440" height="400" aria-label="Interactive Kuramoto phase coherence observatory"></canvas>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot dot-w1"></i> Wave 1</span>
+              <span class="legend-item"><i class="dot dot-w2"></i> Wave 2</span>
+              <span class="legend-item"><i class="dot dot-w3"></i> Wave 3</span>
+              <span class="legend-item"><i class="dot dot-w4"></i> Wave 4</span>
+            </div>
+          </div>
+
+          <div class="dpi-stats-col">
+            <div class="dpi-stat-box primary">
+              <span class="dpi-stat-name">Window Coherence R(t)</span>
+              <span class="dpi-stat-val" id="obsWinR">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">24-Hour Clock DPI</span>
+              <span class="dpi-stat-val" id="obsDayR">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">Mean Phase Time Ψ</span>
+              <span class="dpi-stat-val" id="obsPsi">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">Circular Variance (1 − R)</span>
+              <span class="dpi-stat-val" id="obsVar">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">Crowd / Event Volume N</span>
+              <span class="dpi-stat-val" id="obsN">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">Herding Index (HHI)</span>
+              <span class="dpi-stat-val" id="obsHhi">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Backend Parameter Sliders -->
+        <div class="controls-strip">
+          <div class="slider-control">
+            <div class="slider-head">
+              <span>Wave Compliance (Polyrhythm adoption)</span>
+              <strong id="lblCompliance">60%</strong>
+            </div>
+            <input type="range" id="sliderCompliance" min="20" max="100" step="5" value="60" aria-label="Wave compliance percentage">
+          </div>
+          <div class="slider-control">
+            <div class="slider-head">
+              <span>Ambient Temperature (IEEE C57.91 derating)</span>
+              <strong id="lblAmbient">46°C</strong>
+            </div>
+            <input type="range" id="sliderAmbient" min="25" max="50" step="0.5" value="46" aria-label="Ambient temperature Celsius">
+          </div>
+        </div>
+      </article>
+
+      <!-- Live Queue Curve + Explore Cards -->
       <div class="grid-2">
-        <article class="panel">
+        <article class="panel reveal">
           <div class="panel-head">
             <div>
-              <h2>Decision-Phase Index R(t)</h2>
-              <p class="panel-desc">Visitor exit phases θⱼ mapped on a 24-hour clock. A shorter center vector means calmer, staggered demand.</p>
+              <h2>Live Queue Trajectory</h2>
+              <p class="panel-desc">Minute-by-minute deterministic queue Q(t) = max(0, Q(t−1) + a(t) − C) computed by the backend.</p>
             </div>
-            <span class="tag">Live Dial</span>
+            <span class="tag" id="queueOverloadTag">— min overload</span>
           </div>
-
-          <div class="canvas-frame">
-            <canvas id="kuramotoCanvas" width="440" height="350" aria-label="Kuramoto phase coherence dial"></canvas>
+          <div class="queue-chart-wrap">
+            <canvas id="queueCanvas" width="520" height="160" aria-label="Queue trajectory chart"></canvas>
           </div>
-
-          <div class="legend-row">
-            <span class="legend-item"><i class="dot dot-w1"></i> Wave 1</span>
-            <span class="legend-item"><i class="dot dot-w2"></i> Wave 2</span>
-            <span class="legend-item"><i class="dot dot-w3"></i> Wave 3</span>
-            <span class="legend-item"><i class="dot dot-w4"></i> Wave 4</span>
-          </div>
+          <p class="panel-desc" id="queueSummary">Peak inflow and queue summary loading…</p>
         </article>
 
-        <article class="panel">
+        <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
             <div>
               <h2>Explore TAAL</h2>
-              <p class="panel-desc">Jump into any layer without scrolling through everything at once.</p>
+              <p class="panel-desc">Every section reflects the currently selected place and real-time backend state.</p>
             </div>
-            <span class="tag">4 Views</span>
+            <span class="tag">5 Views</span>
           </div>
-
           <div class="explore-grid">
             <button class="explore-card" data-jump="cascade">
               <div class="explore-title">Cascade &amp; Twin <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">90-minute lag chain from Red Fort show end to feeder peak, plus the corridor schematic.</p>
+              <p class="explore-desc">Lag timeline, platform density, and protected residential lanes.</p>
             </button>
-
             <button class="explore-card" data-jump="systems">
               <div class="explore-title">Transit &amp; Energy <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">DMRC Yellow vs. Violet line splitting, 46°C transformer derating, and battery swap VPP.</p>
+              <p class="explore-desc">IEEE C57.91 transformer derating, hot-spot temp &amp; aging factor.</p>
             </button>
-
             <button class="explore-card" data-jump="community">
               <div class="explore-title">Visitors &amp; Mohalla <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">Twin Moments menu, shaded katra cool corridors, and local Old Delhi merchant boosters.</p>
+              <p class="explore-desc">Twin Moments menu, cool corridors, and local merchant boosters.</p>
             </button>
-
-            <button class="explore-card" data-jump="validation">
-              <div class="explore-title">Validation <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">Canonical invariants scorecard and comparison against existing crowd &amp; tolling systems.</p>
+            <button class="explore-card" data-jump="data">
+              <div class="explore-title">Add Custom Data <span class="explore-arrow">→</span></div>
+              <p class="explore-desc">Create new streets/places, upload CSV/JSON, or push live API batches.</p>
             </button>
-          </div>
-
-          <div class="callout">
-            <strong>Core promise:</strong> Spread demand without herding everyone to one spot, spoiling trips, or pushing crowds into residential mohallas.
           </div>
         </article>
       </div>
@@ -171,44 +233,44 @@
 
     <!-- ==================== VIEW 2: CASCADE & TWIN ==================== -->
     <section id="view-cascade" class="view-section" role="tabpanel" aria-label="Cascade and Twin">
-      <div class="section-intro">
+      <div class="section-intro reveal">
         <div>
           <div class="eyebrow">Measure &amp; Simulate</div>
           <h1>Cascade &amp; Corridor Twin</h1>
-          <p>How one synchronized exit ripples across transport and power systems—giving DISCOMs a 90-minute warning window.</p>
+          <p id="cascadeSubtitle">Propagation delays from venue exit to 11kV transformer stress.</p>
         </div>
       </div>
 
       <div class="grid-2">
-        <article class="panel">
+        <article class="panel reveal">
           <div class="panel-head">
             <h2>Cascade Lag Map</h2>
             <span class="tag">90m Lookahead</span>
           </div>
-          <p class="panel-desc">Propagation delay from venue release to 11kV transformer stress.</p>
+          <p class="panel-desc">Real-time predicted loads propagated across coupled nodes.</p>
 
           <div class="cascade-list">
             <div class="cascade-item">
               <span class="time-chip">T + 0 min</span>
               <div class="cascade-body">
-                <h3>Show Ends</h3>
-                <p>Red Fort Sound &amp; Light releases ~3,500 visitors</p>
+                <h3>Event Release</h3>
+                <p id="casRelease">Loading…</p>
               </div>
             </div>
             <div class="cascade-link">↓ +8 min lag</div>
             <div class="cascade-item">
               <span class="time-chip">T + 8 min</span>
               <div class="cascade-body">
-                <h3>Gate Crush</h3>
-                <p>Lahore Gate &amp; Chatta Chowk bottleneck</p>
+                <h3>Gate Bottleneck</h3>
+                <p id="casGate">Loading…</p>
               </div>
             </div>
             <div class="cascade-link">↓ +12 min lag</div>
             <div class="cascade-item">
               <span class="time-chip">T + 20 min</span>
               <div class="cascade-body">
-                <h3>Transit Queue</h3>
-                <p>Chandni Chowk Metro &amp; e-rickshaw stand</p>
+                <h3>Metro &amp; Rickshaw Stand</h3>
+                <p id="casMetro">Loading…</p>
               </div>
             </div>
             <div class="cascade-link">↓ +30 min lag</div>
@@ -216,7 +278,7 @@
               <span class="time-chip">T + 50 min</span>
               <div class="cascade-body">
                 <h3>EV Charger Spike</h3>
-                <p>300+ e-rickshaws plug in simultaneously</p>
+                <p id="casCharger">Loading…</p>
               </div>
             </div>
             <div class="cascade-link">↓ +40 min lag</div>
@@ -224,59 +286,54 @@
               <span class="time-chip peak">T + 90 min</span>
               <div class="cascade-body peak">
                 <h3>11kV Feeder Peak</h3>
-                <p>Transformer load peaks — DISCOM alert triggered</p>
+                <p id="casFeeder">Loading…</p>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="panel">
+        <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
-            <h2>Chandni Chowk Corridor Twin</h2>
-            <span class="tag">10k Agents</span>
+            <h2 id="twinTitle">Corridor Twin Schematic</h2>
+            <span class="tag">Live State</span>
           </div>
-          <p class="panel-desc">Live snapshot responds to the Unison / Polyrhythm switch on Overview.</p>
+          <p class="panel-desc">Dynamic node statuses computed from the selected place and operating mode.</p>
 
           <div class="corridor-grid">
             <div class="node-card">
-              <span class="node-role">Monument</span>
-              <div class="node-name">Red Fort Grounds</div>
-              <div class="node-stat" id="mapRedFort">Capacity: 5,000</div>
+              <span class="node-role">Venue</span>
+              <div class="node-name" id="mapVenueName">—</div>
+              <div class="node-stat" id="mapRedFort">—</div>
             </div>
-
             <div class="node-card">
               <span class="node-role">Chokepoint</span>
-              <div class="node-name">Lahore Gate</div>
-              <div class="node-stat" id="mapGate">Wait: 8.4m</div>
+              <div class="node-name">Main Exit Gate</div>
+              <div class="node-stat" id="mapGate">—</div>
             </div>
-
             <div class="node-card">
               <span class="node-role">Transit</span>
-              <div class="node-name">Chandni Chowk Metro</div>
-              <div class="node-stat" id="mapMetro">Platform: 0.48 p/m²</div>
+              <div class="node-name" id="mapPrimaryStation">—</div>
+              <div class="node-stat" id="mapMetro">—</div>
             </div>
-
             <div class="node-card protected">
               <span class="node-role">Protected Lane</span>
-              <div class="node-name">Ballimaran Mohalla</div>
-              <span class="veto-chip">SHIELD VETO</span>
+              <div class="node-name" id="mapLane1">—</div>
+              <span class="veto-chip" id="mapShieldBadge">SHIELD ACTIVE</span>
             </div>
-
             <div class="node-card protected">
               <span class="node-role">Protected Lane</span>
-              <div class="node-name">Dariba Kalan</div>
-              <span class="veto-chip">MAX 53 dB</span>
+              <div class="node-name" id="mapLane2">—</div>
+              <span class="veto-chip" id="mapNoiseChip">NOISE: — dB</span>
             </div>
-
             <div class="node-card grid-node">
               <span class="node-role">Grid Node</span>
               <div class="node-name">11kV Feeder &amp; BESS</div>
-              <div class="node-stat" id="mapBattery">BESS: Standby</div>
+              <div class="node-stat" id="mapBattery">—</div>
             </div>
           </div>
 
-          <div class="callout success">
-            <strong>Zero cost-shifting:</strong> Residential lanes stay hard-locked by Resident Shield auto-veto whenever noise or crowd thresholds are exceeded.
+          <div class="callout success" id="shieldCallout">
+            <strong>Resident Shield:</strong> Loading live evaluation…
           </div>
         </article>
       </div>
@@ -284,75 +341,75 @@
 
     <!-- ==================== VIEW 3: TRANSIT & ENERGY ==================== -->
     <section id="view-systems" class="view-section" role="tabpanel" aria-label="Transit and Energy">
-      <div class="section-intro">
+      <div class="section-intro reveal">
         <div>
           <div class="eyebrow">Coupled Infrastructure</div>
           <h1>Transit &amp; Energy Systems</h1>
-          <p>Coordinating Metro line headways with Delhi summer transformer physics and distributed battery-swap depots.</p>
+          <p>Live station crowding estimates and exact IEEE C57.91 thermal physics driven by your active ambient temperature slider.</p>
         </div>
       </div>
 
       <div class="grid-2">
-        <article class="panel">
+        <article class="panel reveal">
           <div class="panel-head">
-            <h2>DMRC Dual-Station Splitter</h2>
+            <h2>Dual-Station Transit Splitter</h2>
             <span class="tag">Headway Sync</span>
           </div>
-          <p class="panel-desc">Balances Red Fort exit waves between Yellow and Violet lines using live crowding and Phase Credits.</p>
+          <p class="panel-desc">Balances exit pulses between the primary and alternate stations.</p>
 
           <div class="compare-2">
             <div class="station-card crowded">
-              <h3>Chandni Chowk (Yellow)</h3>
-              <p class="station-stat">Density: <strong>2.8 p/m²</strong></p>
-              <p class="station-stat">Wait: <strong>8.5 min</strong> · 750 m walk</p>
-              <span class="station-badge badge-danger">Overcrowded</span>
+              <h3 id="sysPrimaryName">Primary Station</h3>
+              <p class="station-stat">Peak Platform: <strong id="sysPrimaryPeople">—</strong></p>
+              <p class="station-stat">Density: <strong id="sysPrimaryDensity">—</strong></p>
+              <span class="station-badge badge-danger" id="sysPrimaryStatus">Loading…</span>
             </div>
 
             <div class="station-card clear">
-              <h3>Lal Qila (Violet)</h3>
-              <p class="station-stat">Density: <strong>0.7 p/m²</strong></p>
-              <p class="station-stat">Wait: <strong>1.0 min</strong> · 380 m walk</p>
-              <span class="station-badge badge-success">+40 Phase Credits</span>
+              <h3 id="sysAltName">Alternate Station</h3>
+              <p class="station-stat">Suggested Shift: <strong>+40 Phase Credits</strong></p>
+              <p class="station-stat">Mode: <strong id="sysModeLabel">Unison</strong></p>
+              <span class="station-badge badge-success">Relief Corridor</span>
             </div>
           </div>
 
-          <div class="callout">
-            <strong>Active directive:</strong> Route 85% of Red Fort exits to Lal Qila (Violet Line) — shorter walk, air-conditioned concourse, and local trader credits.
+          <div class="callout" id="sysTransitCallout">
+            Loading live station balancing guidance…
           </div>
         </article>
 
-        <article class="panel">
+        <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
-            <h2>Transformer Thermal &amp; Swap VPP</h2>
+            <h2>Transformer Thermal Physics</h2>
             <span class="tag">IEEE C57.91</span>
           </div>
-          <p class="panel-desc">Models 11kV derating at 46°C Delhi ambient heat paired with e-rickshaw battery swap depots.</p>
+          <p class="panel-desc">Real-time ambient derating, top-oil, hot-spot winding temperature, and Arrhenius insulation aging.</p>
 
           <div class="thermal-metrics">
             <div class="mini-stat">
               <div class="mini-stat-label">Ambient Heat</div>
-              <div class="mini-stat-value">46.0°C</div>
-              <div class="mini-stat-sub">Peak summer forcing</div>
+              <div class="mini-stat-value" id="thAmbient">—</div>
+              <div class="mini-stat-sub" id="thDeratePct">Derating —</div>
             </div>
             <div class="mini-stat">
               <div class="mini-stat-label">Derated Capacity</div>
-              <div class="mini-stat-value text-danger">760 kVA</div>
-              <div class="mini-stat-sub">-24% from 1,000 kVA</div>
+              <div class="mini-stat-value text-danger" id="thDeratedKva">—</div>
+              <div class="mini-stat-sub" id="thRatedKva">of — kVA rated</div>
             </div>
             <div class="mini-stat">
-              <div class="mini-stat-label">VPP Load Shaved</div>
-              <div class="mini-stat-value text-success">-365 kW</div>
-              <div class="mini-stat-sub">146 swap docks curtailed</div>
+              <div class="mini-stat-label">Hot-Spot Temp</div>
+              <div class="mini-stat-value" id="thHotspot">—</div>
+              <div class="mini-stat-sub" id="thTopOil">Top-oil —</div>
             </div>
             <div class="mini-stat">
-              <div class="mini-stat-label">Swap Turnaround</div>
-              <div class="mini-stat-value">90 sec</div>
-              <div class="mini-stat-sub">No idle charger queue</div>
+              <div class="mini-stat-label">Insulation Aging</div>
+              <div class="mini-stat-value" id="thAging">—</div>
+              <div class="mini-stat-sub" id="thLimitTime">Limit margin —</div>
             </div>
           </div>
 
-          <div class="callout success">
-            <strong>VPP Active:</strong> Mori Gate, Kashmere Gate &amp; Asaf Ali depots absorb solar by day and pause grid draw during the 21:00 surge.
+          <div class="callout success" id="thStatusCallout">
+            Loading live thermal state…
           </div>
         </article>
       </div>
@@ -360,7 +417,7 @@
 
     <!-- ==================== VIEW 4: VISITORS & MOHALLA ==================== -->
     <section id="view-community" class="view-section" role="tabpanel" aria-label="Visitors and Mohalla">
-      <div class="section-intro">
+      <div class="section-intro reveal">
         <div>
           <div class="eyebrow">People &amp; Local Economy</div>
           <h1>Visitors &amp; Mohalla</h1>
@@ -369,13 +426,12 @@
       </div>
 
       <div class="grid-2">
-        <article class="panel">
+        <article class="panel reveal">
           <div class="panel-head">
             <h2>Polyrhythm Menu</h2>
             <span class="tag">EDS ≥ 0.82</span>
           </div>
           <p class="panel-desc">Lottery-allocated alternatives with a diversity floor so no single spot gets flooded.</p>
-
           <div class="card-stack">
             <div class="item-card">
               <div class="item-card-top">
@@ -385,7 +441,6 @@
               <p>Mughal water canals, shaded lawns, zero gate queues.</p>
               <div class="item-meta"><span>4.8 ★</span><span>130 min</span><span class="text-accent">Quota 29%</span></div>
             </div>
-
             <div class="item-card">
               <div class="item-card-top">
                 <h3>Humayun's Tomb Gardens</h3>
@@ -394,7 +449,6 @@
               <p>Charbagh twilight walk with illuminated sandstone arches.</p>
               <div class="item-meta"><span>4.7 ★</span><span>105 min</span><span class="text-accent">Quota 23%</span></div>
             </div>
-
             <div class="item-card">
               <div class="item-card-top">
                 <h3>Purana Qila &amp; Lake</h3>
@@ -403,7 +457,6 @@
               <p>Ancient ramparts and evening breeze by the lake.</p>
               <div class="item-meta"><span>4.5 ★</span><span>90 min</span><span class="text-accent">Quota 15%</span></div>
             </div>
-
             <div class="item-card">
               <div class="item-card-top">
                 <h3>Lodhi Garden Domes</h3>
@@ -416,34 +469,31 @@
         </article>
 
         <div class="card-stack" style="gap: 22px;">
-          <article class="panel">
+          <article class="panel reveal reveal-delay-1">
             <div class="panel-head">
               <h2>Cool-Corridor Routing</h2>
               <span class="tag">-5.6°C Passive</span>
             </div>
-            <p class="panel-desc">Prefers covered katras over exposed asphalt during extreme Delhi heat.</p>
-
+            <p class="panel-desc">Prefers covered katras over exposed asphalt during extreme heat.</p>
             <div class="card-stack">
               <div class="route-card open">
-                <h3>Netaji Subhash Marg (Open)</h3>
-                <div class="route-temp text-danger">48.5°C <span>perceived</span></div>
-                <p>0% shade with radiant asphalt heat. High heatstroke risk.</p>
+                <h3>Open Arterial (0% Shade)</h3>
+                <div class="route-temp text-danger" id="coolOpenTemp">49.5°C <span>perceived</span></div>
+                <p>Radiant asphalt adds +3.5°C over ambient temperature.</p>
               </div>
               <div class="route-card cool">
-                <h3>Chatta Chowk &amp; Dariba Katra (Shaded)</h3>
-                <div class="route-temp text-teal">39.4°C <span>perceived (-5.6°C)</span></div>
-                <p>Vaulted heritage arcades with passive ventilation and misting.</p>
+                <h3>Shaded Katra Arcade (85% Shade)</h3>
+                <div class="route-temp text-teal" id="coolShadeTemp">39.8°C <span>perceived</span></div>
+                <p>Vaulted corridors with passive ventilation and evaporative cooling.</p>
               </div>
             </div>
           </article>
 
-          <article class="panel">
+          <article class="panel reveal reveal-delay-2">
             <div class="panel-head">
               <h2>Mohalla Merchant Boosters</h2>
               <span class="tag">Local Credits</span>
             </div>
-            <p class="panel-desc">Family-owned shops sponsor afternoon credit bonuses to smooth peak hours.</p>
-
             <div class="card-stack">
               <div class="item-card">
                 <div class="item-card-top">
@@ -474,18 +524,48 @@
 
     <!-- ==================== VIEW 5: VALIDATION ==================== -->
     <section id="view-validation" class="view-section" role="tabpanel" aria-label="Validation">
-      <div class="section-intro">
+      <div class="section-intro reveal">
         <div>
-          <div class="eyebrow">Evidence &amp; Benchmarks</div>
-          <h1>Validation &amp; Prior Art</h1>
-          <p>Current simulation invariants compared against baseline unison and existing crowd/energy tools. Field counts will calibrate these further in Days 1–30.</p>
+          <div class="eyebrow">Real Math &amp; Benchmarks</div>
+          <h1>Validation &amp; Hypothesis Test</h1>
+          <p>Live OLS regression (Volume-only vs. Volume + DPI) and Unison vs. Polyrhythm comparison computed directly for the selected corridor.</p>
         </div>
+        <a id="downloadReportBtn" class="btn-secondary" href="#" download>Download JSON Report</a>
       </div>
 
-      <article class="panel">
+      <!-- Live OLS Sync-vs-Volume Proof -->
+      <article class="panel reveal">
         <div class="panel-head">
-          <h2>Canonical Metrics Scorecard</h2>
-          <span class="tag">Twin Simulation</span>
+          <div>
+            <h2>Sync-vs-Volume OLS Regression</h2>
+            <p class="panel-desc">Tests whether adding Decision-Phase Index R(t) improves stress prediction over visitor volume V alone.</p>
+          </div>
+          <span class="tag" id="regSourceTag">Computed Live</span>
+        </div>
+
+        <div class="regression-grid">
+          <div class="reg-card">
+            <h3>Model A (Volume Only)</h3>
+            <div class="reg-metric" id="regAR2">—</div>
+            <div class="reg-sub" id="regAMeta">RMSE — · AIC —</div>
+          </div>
+          <div class="reg-card highlight">
+            <h3>Model B (Volume + DPI)</h3>
+            <div class="reg-metric text-success" id="regBR2">—</div>
+            <div class="reg-sub" id="regBMeta">RMSE — · AIC —</div>
+          </div>
+          <div class="reg-card">
+            <h3>Improvement (B vs. A)</h3>
+            <div class="reg-metric text-accent" id="regDeltaR2">—</div>
+            <div class="reg-sub" id="regRmseRed">Error drop —</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel reveal reveal-delay-1">
+        <div class="panel-head">
+          <h2>Live Corridor Scorecard</h2>
+          <span class="tag" id="scorecardPlaceTag">—</span>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -495,65 +575,17 @@
                 <th>Purpose</th>
                 <th>Unison Baseline</th>
                 <th>TAAL Polyrhythm</th>
-                <th>Status</th>
+                <th>Delta / Check</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>DPI Reduction</strong></td>
-                <td>Synchrony broken at pacemakers</td>
-                <td>R = 0.80</td>
-                <td>R = 0.01</td>
-                <td><span class="status-pass">Passed (-0.79)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Peak Gate Wait</strong></td>
-                <td>Queue stress at Lahore Gate</td>
-                <td>8.4 min</td>
-                <td>0.0 min</td>
-                <td><span class="status-pass">Passed (-100%)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Feeder Loading</strong></td>
-                <td>11kV transformer headroom</td>
-                <td>100.1%</td>
-                <td>50.5%</td>
-                <td><span class="status-pass">Passed (Safe)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Effective Capacity</strong></td>
-                <td>Throughput before stress limit</td>
-                <td>100% baseline</td>
-                <td>168.4%</td>
-                <td><span class="status-pass">Passed (+68.4%)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Resident Delta</strong></td>
-                <td>Zero spillover into mohallas</td>
-                <td>+45% spill</td>
-                <td>Δ ≤ 0</td>
-                <td><span class="status-pass">Passed (Veto)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Trip Satisfaction</strong></td>
-                <td>No spoiled visitor experiences</td>
-                <td>0.99</td>
-                <td>1.00</td>
-                <td><span class="status-pass">Passed (+1.2%)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Suggestion Entropy</strong></td>
-                <td>No herding onto new peaks</td>
-                <td>HHI = 1.00</td>
-                <td>HHI = 0.224</td>
-                <td><span class="status-pass">Passed</span></td>
-              </tr>
+            <tbody id="scorecardBody">
+              <tr><td colspan="5">Loading live computed comparison…</td></tr>
             </tbody>
           </table>
         </div>
       </article>
 
-      <article class="panel">
+      <article class="panel reveal reveal-delay-2">
         <div class="panel-head">
           <h2>Prior-Art Comparison Matrix</h2>
           <span class="tag">Differentiation</span>
@@ -616,12 +648,171 @@
         </div>
       </article>
     </section>
+
+    <!-- ==================== VIEW 6: GOVERNMENT DATA STUDIO ==================== -->
+    <section id="view-data" class="view-section" role="tabpanel" aria-label="Add Data Studio">
+      <div class="section-intro reveal">
+        <div>
+          <div class="eyebrow">Government &amp; Operator Portal</div>
+          <h1>Custom Places &amp; Live Data</h1>
+          <p>Add any new street, monument, or festival corridor, upload CSV/JSON crowd logs, or push live edge-counter API batches. Everything persists in SQLite and recalculates immediately.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Add Custom Place Form -->
+        <article class="panel reveal">
+          <div class="panel-head">
+            <h2>1. Add Custom Place / Street</h2>
+            <span class="tag">POST /api/corridors</span>
+          </div>
+          <form id="createCorridorForm" class="form-grid">
+            <div class="form-field full">
+              <label for="fName">Place / Street Name *</label>
+              <input id="fName" name="name" type="text" placeholder="e.g. Connaught Place Inner Circle" required>
+            </div>
+            <div class="form-field">
+              <label for="fZone">City / Zone</label>
+              <input id="fZone" name="zone" type="text" placeholder="e.g. Central Delhi">
+            </div>
+            <div class="form-field">
+              <label for="fEventTime">Peak Event / Exit Time</label>
+              <input id="fEventTime" name="event_time" type="time" value="20:30">
+            </div>
+            <div class="form-field">
+              <label for="fCrowd">Crowd Size (visitors)</label>
+              <input id="fCrowd" name="crowd_size" type="number" min="50" value="4500" required>
+            </div>
+            <div class="form-field">
+              <label for="fSpread">Exit Spread σ (minutes)</label>
+              <input id="fSpread" name="spread_min" type="number" min="1" step="0.5" value="5" required>
+            </div>
+            <div class="form-field">
+              <label for="fGateCap">Gate / Street Capacity (people/min)</label>
+              <input id="fGateCap" name="gate_capacity_per_min" type="number" min="10" value="140" required>
+            </div>
+            <div class="form-field">
+              <label for="fFeeder">11kV Feeder Rating (kVA)</label>
+              <input id="fFeeder" name="feeder_rated_kva" type="number" min="50" value="900" required>
+            </div>
+            <div class="form-field">
+              <label for="fPlatform">Platform Area (m²)</label>
+              <input id="fPlatform" name="metro_platform_area_m2" type="number" min="50" value="550">
+            </div>
+            <div class="form-field">
+              <label for="fAmbient">Ambient Temp (°C)</label>
+              <input id="fAmbient" name="ambient_temp_c" type="number" min="10" max="55" step="0.5" value="44">
+            </div>
+            <div class="form-field">
+              <label for="fWaves">Exit Waves</label>
+              <input id="fWaves" name="num_waves" type="number" min="2" max="8" value="4">
+            </div>
+            <div class="form-field">
+              <label for="fWaveGap">Wave Gap (min)</label>
+              <input id="fWaveGap" name="wave_gap_min" type="number" min="4" max="45" value="12">
+            </div>
+            <div class="form-field full">
+              <label for="fLanes">Protected Residential Lanes (comma-separated)</label>
+              <input id="fLanes" name="protected_lanes" type="text" placeholder="e.g. Lane A, Old Market Colony">
+            </div>
+            <div class="form-field full">
+              <div class="btn-row">
+                <button type="submit" class="btn-primary">Create Place &amp; Analyze</button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <!-- Upload CSV / JSON Document -->
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head">
+            <h2>2. Upload CSV / JSON Document</h2>
+            <span class="tag">DPDP Scrubber ON</span>
+          </div>
+          <p class="panel-desc">Upload real footfall or gate timestamp files for the active corridor. Any PII columns (name, phone, email, Aadhaar, IP) are stripped automatically.</p>
+
+          <label class="dropzone" id="uploadDropzone">
+            <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json">
+            <strong id="dropzoneLabel">Click to choose a CSV / JSON file, or drag &amp; drop here</strong>
+            <div class="place-row-meta" style="margin-top: 6px;">Columns: <code>timestamp, node, event_type, count</code></div>
+          </label>
+
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="chkReplace" checked> Replace previous events on this place</label>
+            <label><input type="checkbox" id="chkDp"> Apply Laplace DP noise (ε = 0.5)</label>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnUploadSubmit">Upload &amp; Recompute</button>
+            <a class="btn-secondary" href="/api/template/csv" download>Download CSV Template</a>
+            <button type="button" class="btn-secondary" id="btnClearEvents">Reset to Model</button>
+          </div>
+
+          <div class="callout" id="uploadResultBox" style="display:none;"></div>
+        </article>
+      </div>
+
+      <!-- Live API Ingestion & Saved Places -->
+      <div class="grid-2">
+        <article class="panel reveal">
+          <div class="panel-head">
+            <h2>3. Live API Stream (Edge Counters)</h2>
+            <span class="tag">POST /api/ingest/events</span>
+          </div>
+          <p class="panel-desc">Push real-time aggregate timestamp batches from ESP32 sensors, Metro APIs, or external government feeds.</p>
+          <pre class="code-snippet" id="curlSnippet">curl -X POST http://127.0.0.1:8000/api/ingest/events \
+  -H "Content-Type: application/json" \
+  -d '{"corridor_id":"chandni-chowk-red-fort","events":[{"timestamp":"21:00","node":"gate_1","count":450}]}'</pre>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnPushLiveBurst">Send Live Test Burst</button>
+          </div>
+        </article>
+
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head">
+            <h2>Saved Places (SQLite)</h2>
+            <span class="tag" id="placeCountTag">—</span>
+          </div>
+          <div class="place-list" id="savedPlacesList">
+            <div class="place-row">Loading saved corridors…</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recent Ingestion Audit Log -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>Recent Ingestion Audit Log</h2>
+          <span class="tag">Persistent History</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Corridor</th>
+                <th>Source</th>
+                <th>Rows</th>
+                <th>Total Count</th>
+                <th>PII Stripped</th>
+                <th>DP ε</th>
+                <th>File / Note</th>
+              </tr>
+            </thead>
+            <tbody id="ingestLogBody">
+              <tr><td colspan="7">No uploads or API events ingested yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
   </main>
 
   <footer class="footer">
     <span>TAAL · Delhi Technological University · Local Community Level Innovation</span>
-    <span>C++20 Core Engine · DPDP Act 2023 Aggregate-Only Design</span>
+    <span>Live Python + SQLite Math Backend · DPDP Act 2023 Aggregate-Only Design</span>
   </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
