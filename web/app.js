@@ -1,38 +1,135 @@
-// TAAL Interface Engine — Navigation, Themes, Mode Control & Kuramoto Dial
+// TAAL Live Interface Engine
+// Connects every metric, animation, and form directly to the real Python + SQLite math backend.
 (function () {
-  const VALID_TABS = ['overview', 'cascade', 'systems', 'community', 'validation'];
+  const VALID_TABS = ['overview', 'cascade', 'systems', 'community', 'validation', 'data'];
   const VALID_THEMES = ['sandstone', 'yamuna', 'charbagh', 'haveli'];
   const THEME_STORAGE_KEY = 'taal_theme';
 
-  // ---------------- Theme Management ----------------
   const root = document.documentElement;
+  const API_BASE = '';
+
+  const state = {
+    corridors: [],
+    activeCorridorId: 'chandni-chowk-red-fort',
+    mode: 'unison',
+    compliance: 0.60,
+    ambientTemp: 46.0,
+    analysis: null,
+    selectedFile: null,
+    // Animated Kuramoto clock state
+    particles: [],
+    targetHist: new Array(24).fill(0),
+    currentHist: new Array(24).fill(0),
+    targetVecR: 0.0,
+    currentVecR: 0.0,
+    targetVecPsi: 0.0,
+    currentVecPsi: 0.0,
+    rippleAlpha: 0.0,
+    rippleRadius: 0.0,
+    displayWinR: 0.0,
+    displayPsiText: '00:00',
+  };
+
+  // Seed 140 smooth particle tracks (positions come from real backend particle_phases_rad!)
+  for (let i = 0; i < 140; i++) {
+    state.particles.push({
+      current: 5.5,
+      target: 5.5,
+      wave: i % 4,
+      jitter: (Math.sin(i * 12.9898) * 43758.5453) % 1,
+    });
+  }
+
+  // ---------------- Utility Helpers ----------------
+  function cssVar(name) {
+    return getComputedStyle(root).getPropertyValue(name).trim();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function shortestAngleDelta(from, to) {
+    let diff = (to - from) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return diff;
+  }
+
+  function triggerRipple() {
+    state.rippleRadius = 18;
+    state.rippleAlpha = 0.65;
+  }
+
+  function formatSourceLabel(src) {
+    switch (src) {
+      case 'csv_upload': return 'Real CSV Data';
+      case 'json_upload': return 'Real JSON Data';
+      case 'live_api': return 'Live API Feed';
+      default: return 'Model Baseline';
+    }
+  }
+
+  // ---------------- Theme Switcher ----------------
   const themeButtons = document.querySelectorAll('[data-theme-set]');
 
   function applyTheme(theme) {
     const next = VALID_THEMES.includes(theme) ? theme : 'sandstone';
     root.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch (_) {
-      // Ignore storage errors in restricted environments
-    }
-
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
     themeButtons.forEach((btn) => {
       const isActive = btn.dataset.themeSet === next;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));
     });
+    if (state.analysis) drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
   }
 
   let savedTheme = 'sandstone';
-  try {
-    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'sandstone';
-  } catch (_) {}
+  try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'sandstone'; } catch (_) {}
   applyTheme(savedTheme);
+  themeButtons.forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet)));
 
-  themeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
-  });
+  // ---------------- Scroll Effects (Progress Bar + Reveal Observer) ----------------
+  const scrollProgress = document.getElementById('scrollProgress');
+  function updateScrollBar() {
+    if (!scrollProgress) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    scrollProgress.style.transform = `scaleX(${ratio})`;
+  }
+  window.addEventListener('scroll', updateScrollBar, { passive: true });
+  updateScrollBar();
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+  );
+
+  function observeRevealsIn(container) {
+    container.querySelectorAll('.reveal').forEach((el) => {
+      el.classList.remove('is-visible');
+      revealObserver.observe(el);
+    });
+    // Guarantee above-the-fold items animate in immediately on tab switch
+    requestAnimationFrame(() => {
+      container.querySelectorAll('.reveal').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 40) el.classList.add('is-visible');
+      });
+    });
+  }
 
   // ---------------- Tab Navigation ----------------
   const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
@@ -49,19 +146,29 @@
       tab.setAttribute('aria-selected', String(isActive));
     });
 
+    let activeSection = null;
     viewSections.forEach((section) => {
-      section.classList.toggle('active', section.id === `view-${target}`);
+      const show = section.id === `view-${target}`;
+      section.classList.toggle('active', show);
+      if (show) activeSection = section;
     });
 
     if (updateHash && window.location.hash !== `#${target}`) {
       history.replaceState(null, '', `#${target}`);
     }
 
-    // Close mobile nav if open
     if (navLinks) navLinks.classList.remove('open');
     if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateScrollBar();
+    if (activeSection) observeRevealsIn(activeSection);
+    if (target === 'data') {
+      loadIngestLogs();
+    }
+    if (target === 'overview' && state.analysis) {
+      drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
+    }
   }
 
   navTabs.forEach((tab, idx) => {
@@ -81,7 +188,6 @@
     });
   });
 
-  // Quick-jump cards and brand link
   document.querySelectorAll('[data-jump], [data-nav]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
@@ -89,7 +195,6 @@
     });
   });
 
-  // Mobile menu toggle
   if (menuToggle && navLinks) {
     menuToggle.addEventListener('click', () => {
       const isOpen = navLinks.classList.toggle('open');
@@ -97,143 +202,618 @@
     });
   }
 
-  // Initial route from URL hash
-  const initialHash = window.location.hash.replace('#', '');
-  activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
+  // ---------------- API Calls ----------------
+  async function apiFetch(path, options = {}) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
 
-  window.addEventListener('hashchange', () => {
-    const hashTab = window.location.hash.replace('#', '');
-    if (VALID_TABS.includes(hashTab)) activateTab(hashTab, false);
-  });
+  async function loadCorridors(selectId = null) {
+    const data = await apiFetch('/api/corridors');
+    state.corridors = data.corridors || [];
+    if (selectId && state.corridors.some((c) => c.id === selectId)) {
+      state.activeCorridorId = selectId;
+    } else if (!state.corridors.some((c) => c.id === state.activeCorridorId) && state.corridors.length) {
+      state.activeCorridorId = state.corridors[0].id;
+    }
 
-  // ---------------- Operating Mode Toggle ----------------
-  let currentMode = 'unison';
+    const selectEl = document.getElementById('corridorSelect');
+    if (selectEl) {
+      selectEl.innerHTML = state.corridors
+        .map((c) => `<option value="${c.id}" ${c.id === state.activeCorridorId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+        .join('');
+    }
 
-  const btnUnison = document.getElementById('btnUnison');
-  const btnPolyrhythm = document.getElementById('btnPolyrhythm');
-  const modeNote = document.getElementById('modeNote');
+    renderSavedPlaces();
+    await loadAnalysis();
+  }
 
-  const valDpi = document.getElementById('valDpi');
-  const capDpi = document.getElementById('capDpi');
-  const barDpi = document.getElementById('barDpi');
+  async function loadAnalysis() {
+    const url = `/api/corridors/${encodeURIComponent(state.activeCorridorId)}/analysis?mode=${state.mode}&compliance=${state.compliance.toFixed(2)}&ambient=${state.ambientTemp.toFixed(1)}`;
+    const data = await apiFetch(url);
+    state.analysis = data;
+    applyAnalysisToUI(data);
+    triggerRipple();
+  }
 
-  const valGate = document.getElementById('valGate');
-  const capGate = document.getElementById('capGate');
-  const barGate = document.getElementById('barGate');
+  async function loadIngestLogs() {
+    try {
+      const data = await apiFetch('/api/ingest/logs');
+      const body = document.getElementById('ingestLogBody');
+      if (!body) return;
+      if (!data.logs || !data.logs.length) {
+        body.innerHTML = '<tr><td colspan="7">No uploads or API events ingested yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.logs
+        .map((row) => `
+          <tr>
+            <td><strong>${escapeHtml(row.corridor_id)}</strong></td>
+            <td><span class="tag">${escapeHtml(row.source.toUpperCase())}</span></td>
+            <td>${row.records_accepted}</td>
+            <td>${Math.round(row.total_count).toLocaleString()}</td>
+            <td>${row.pii_fields_stripped.length ? escapeHtml(row.pii_fields_stripped.join(', ')) : 'None'}</td>
+            <td>${row.dp_epsilon != null ? row.dp_epsilon : 'Off'}</td>
+            <td>${escapeHtml(row.notes || '—')}</td>
+          </tr>
+        `)
+        .join('');
+    } catch (_) {}
+  }
 
-  const valFeeder = document.getElementById('valFeeder');
-  const capFeeder = document.getElementById('capFeeder');
-  const barFeeder = document.getElementById('barFeeder');
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-  const valCapacity = document.getElementById('valCapacity');
-  const capCapacity = document.getElementById('capCapacity');
-  const barCapacity = document.getElementById('barCapacity');
+  // ---------------- Bind Real Backend Math to Every View ----------------
+  function applyAnalysisToUI(d) {
+    const c = d.corridor;
+    const kw = d.kuramoto_window;
+    const k24 = d.kuramoto_24h;
+    const q = d.queue;
+    const cas = d.cascade;
+    const th = cas.thermal;
+    const eff = d.effective_capacity;
+    const cmp = d.comparison;
+    const reg = d.regression;
+    const sh = d.resident_shield;
+    const isReal = d.data_source !== 'model_baseline';
 
-  const mapGate = document.getElementById('mapGate');
-  const mapMetro = document.getElementById('mapMetro');
-  const mapBattery = document.getElementById('mapBattery');
+    // Nav & Header
+    setText('navCorridorSub', c.name);
+    const badge = document.getElementById('dataSourceBadge');
+    if (badge) {
+      badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} rows)` : 'Model Baseline';
+      badge.classList.toggle('real-data', isReal);
+    }
 
-  function updateMode(mode) {
-    currentMode = mode;
-    const isUnison = mode === 'unison';
+    const modeNote = document.getElementById('modeNote');
+    if (modeNote) {
+      modeNote.textContent = d.mode === 'unison'
+        ? `Lockstep exit pulse (${d.total_visitors.toLocaleString()} visitors, ${c.event_time}).`
+        : `${c.num_waves} staggered waves, ${c.wave_gap_min}m apart (${Math.round(d.compliance * 100)}% compliance).`;
+    }
 
-    btnUnison.classList.toggle('active', isUnison);
-    btnUnison.setAttribute('aria-pressed', String(isUnison));
-    btnPolyrhythm.classList.toggle('active', !isUnison);
-    btnPolyrhythm.setAttribute('aria-pressed', String(!isUnison));
+    // Curl snippet reflects active corridor
+    const curl = document.getElementById('curlSnippet');
+    if (curl) {
+      curl.textContent = `curl -X POST ${window.location.origin}/api/ingest/events \\\n  -H "Content-Type: application/json" \\\n  -d '{"corridor_id":"${c.id}","events":[{"timestamp":"${c.event_time}","node":"main_gate","count":450}]}'`;
+    }
 
-    if (isUnison) {
-      modeNote.textContent = 'Showing lockstep exit surge after 21:00 show end.';
+    // Report download link
+    const dlBtn = document.getElementById('downloadReportBtn');
+    if (dlBtn) dlBtn.href = `/api/corridors/${encodeURIComponent(c.id)}/report`;
 
-      valDpi.textContent = '0.80';
-      capDpi.textContent = 'Lockstep unison';
-      barDpi.style.width = '80%';
-      barDpi.className = 'bar-fill alert';
+    // KPI Cards
+    setText('valDpi', kw.r.toFixed(2));
+    setText('capDpi', kw.r > 0.65 ? 'High phase synchrony' : (kw.r > 0.4 ? 'Moderate spread' : 'Low synchrony (calm)'));
+    setBar('barDpi', Math.round(kw.r * 100), kw.r > 0.65 ? 'alert' : (kw.r > 0.4 ? 'warning' : 'success'));
 
-      valGate.textContent = '8.4 min';
-      capGate.textContent = 'Lahore Gate bottleneck';
-      barGate.style.width = '70%';
-      barGate.className = 'bar-fill alert';
+    setText('valGate', `${q.peak_wait_min.toFixed(1)} min`);
+    setText('capGate', `Peak queue: ${Math.round(q.peak_queue).toLocaleString()} people`);
+    setBar('barGate', Math.min(100, Math.round((q.peak_wait_min / 25) * 100)), q.peak_wait_min > 10 ? 'alert' : (q.peak_wait_min > 3 ? 'warning' : 'success'));
 
-      valFeeder.textContent = '100.1%';
-      capFeeder.textContent = '1,001 kVA · Overloaded';
-      barFeeder.style.width = '100%';
-      barFeeder.className = 'bar-fill alert';
+    setText('valFeeder', `${th.loading_pct_derated.toFixed(1)}%`);
+    setText('capFeeder', `${Math.round(th.load_kva)} / ${Math.round(th.derated_kva)} kVA (derated)`);
+    setBar('barFeeder', Math.min(100, Math.round(th.loading_pct_derated)), th.is_overload ? 'alert' : (th.loading_pct_derated > 80 ? 'warning' : 'success'));
 
-      valCapacity.textContent = 'Baseline';
-      capCapacity.textContent = 'Threshold breached';
-      barCapacity.style.width = '55%';
-      barCapacity.className = 'bar-fill warning';
+    const capLabel = eff.gain_pct >= 0 ? `+${eff.gain_pct.toFixed(1)}%` : `${eff.gain_pct.toFixed(1)}%`;
+    setText('valCapacity', d.mode === 'polyrhythm' ? capLabel : `${eff.baseline_visitors.toLocaleString()}`);
+    setText('capCapacity', d.mode === 'polyrhythm' ? `${eff.polyrhythm_visitors.toLocaleString()} served vs ${eff.baseline_visitors.toLocaleString()}` : `Max before Q > ${eff.threshold_queue}`);
+    setBar('barCapacity', d.mode === 'polyrhythm' ? Math.min(100, 50 + eff.gain_pct * 0.5) : 50, d.mode === 'polyrhythm' ? 'success' : 'warning');
 
-      if (mapGate) mapGate.textContent = 'Wait: 8.4m';
-      if (mapMetro) mapMetro.textContent = 'Platform: 0.48 p/m²';
-      if (mapBattery) mapBattery.textContent = 'BESS: Standby';
-    } else {
-      modeNote.textContent = 'Showing 4 staggered waves with BESS & credit nudges.';
+    setText('valShield', sh.auto_veto_triggered ? 'Veto ON' : 'Nominal');
+    const shieldEl = document.getElementById('valShield');
+    if (shieldEl) shieldEl.className = `kpi-value ${sh.auto_veto_triggered ? 'text-danger' : 'text-success'}`;
+    setText('capShield', `Est. noise ${sh.estimated_noise_db} dB · Δ=${sh.burden_delta}`);
+    setBar('barShield', 100, sh.auto_veto_triggered ? 'alert' : 'success');
 
-      valDpi.textContent = '0.01';
-      capDpi.textContent = 'Decorrelated polyrhythm';
-      barDpi.style.width = '5%';
-      barDpi.className = 'bar-fill success';
+    // Observatory Panel (Feature 1)
+    setText('dpiTag', isReal ? `Feature 1 · ${formatSourceLabel(d.data_source)}` : 'Feature 1 · Live Math');
+    setText('obsWinR', kw.r.toFixed(3));
+    setText('obsDayR', k24.r.toFixed(3));
+    setText('obsPsi', k24.mean_time);
+    setText('obsVar', kw.circular_variance.toFixed(3));
+    setText('obsN', d.total_visitors.toLocaleString());
+    setText('obsHhi', `${d.herding.hhi.toFixed(3)} ${d.herding.herding_risk ? '(Risk)' : '(OK)'}`);
 
-      valGate.textContent = '0.0 min';
-      capGate.textContent = 'Rolling waves · No queue';
-      barGate.style.width = '5%';
-      barGate.className = 'bar-fill success';
+    // Feed real animation targets to Kuramoto Canvas
+    state.targetVecR = k24.r;
+    state.targetVecPsi = k24.psi_rad;
+    state.displayWinR = kw.r;
+    state.displayPsiText = k24.mean_time;
+    state.targetHist = k24.histogram && k24.histogram.length === 24 ? k24.histogram : new Array(24).fill(0);
 
-      valFeeder.textContent = '50.5%';
-      capFeeder.textContent = '505 kVA · Safe headroom';
-      barFeeder.style.width = '50%';
-      barFeeder.className = 'bar-fill success';
+    const pList = d.particle_phases_rad || [];
+    if (pList.length) {
+      state.particles.forEach((p, idx) => {
+        const src = pList[idx % pList.length];
+        p.target = src.phase;
+        p.wave = src.wave;
+      });
+    }
 
-      valCapacity.textContent = '+68.4%';
-      capCapacity.textContent = 'Throughput gained';
-      barCapacity.style.width = '95%';
-      barCapacity.className = 'bar-fill success';
+    // Queue chart
+    setText('queueOverloadTag', `${q.overload_minutes} min overload`);
+    setText('queueSummary', `Peak inflow: ${q.peak_inflow_per_min}/min vs gate capacity ${c.gate_capacity_per_min}/min · Peak queue: ${Math.round(q.peak_queue).toLocaleString()} people · Max wait: ${q.peak_wait_min} min.`);
+    drawQueueChart(q.queue_series, eff.threshold_queue);
 
-      if (mapGate) mapGate.textContent = 'Wait: 0.0m (4 waves)';
-      if (mapMetro) mapMetro.textContent = 'Platform: 0.29 p/m²';
-      if (mapBattery) mapBattery.textContent = 'BESS: Active (300 kW)';
+    // View 2: Cascade & Twin
+    setText('cascadeSubtitle', `${c.name} — propagation from ${c.event_time} release to feeder thermal peak.`);
+    setText('casRelease', `${d.total_visitors.toLocaleString()} visitors exiting ${c.name} (${d.mode}).`);
+    setText('casGate', `Peak inflow ${q.peak_inflow_per_min}/min · Max wait ${q.peak_wait_min} min.`);
+    setText('casMetro', `Peak platform ${cas.peak_platform_people.toLocaleString()} people (${cas.metro_platform_density} p/m²).`);
+    setText('casCharger', `E-rickshaw charging surge: ${cas.peak_charger_kw} kW peak.`);
+    setText('casFeeder', `${th.load_kva} kVA peak (${th.loading_pct_derated}% of ${Math.round(th.derated_kva)} kVA derated).`);
+
+    setText('twinTitle', `${c.name} Twin`);
+    setText('mapVenueName', c.name);
+    setText('mapRedFort', `Crowd: ${d.total_visitors.toLocaleString()}`);
+    setText('mapGate', `Wait: ${q.peak_wait_min} min`);
+    setText('mapPrimaryStation', c.primary_station);
+    setText('mapMetro', `Density: ${cas.metro_platform_density} p/m²`);
+    setText('mapLane1', c.protected_lanes[0] || 'Residential Lane A');
+    setText('mapLane2', c.protected_lanes[1] || 'Residential Lane B');
+    setText('mapNoiseChip', `EST: ${sh.estimated_noise_db} dB`);
+    setText('mapBattery', cas.bess_shave_active_kw > 0 ? `BESS: -${cas.bess_shave_active_kw} kW` : 'BESS: Standby');
+    const sc = document.getElementById('shieldCallout');
+    if (sc) {
+      sc.className = `callout ${sh.auto_veto_triggered ? '' : 'success'}`;
+      sc.innerHTML = sh.auto_veto_triggered
+        ? `<strong>Auto-Veto Triggered:</strong> ${sh.curfew_active ? 'Curfew active (22:00–06:00). ' : ''}${th.is_overload ? 'Transformer thermal overload detected. ' : ''}${sh.estimated_noise_db > 55 ? `Estimated noise ${sh.estimated_noise_db} dB exceeds 55 dB limit.` : ''} Diverting away from residential lanes.`
+        : `<strong>Resident Shield Clear:</strong> Estimated noise ${sh.estimated_noise_db} dB (limit 55 dB), zero spillover onto ${escapeHtml(c.protected_lanes.join(' & ') || 'residential lanes')}.`;
+    }
+
+    // View 3: Transit & Energy
+    setText('sysPrimaryName', c.primary_station);
+    setText('sysAltName', c.alternate_station);
+    setText('sysPrimaryPeople', `${cas.peak_platform_people.toLocaleString()} people`);
+    setText('sysPrimaryDensity', `${cas.metro_platform_density} p/m²`);
+    const pStat = document.getElementById('sysPrimaryStatus');
+    if (pStat) {
+      const crowded = cas.metro_platform_density > 1.8;
+      pStat.textContent = crowded ? 'Crowded' : 'Manageable';
+      pStat.className = `station-badge ${crowded ? 'badge-danger' : 'badge-success'}`;
+    }
+    setText('sysModeLabel', d.mode === 'polyrhythm' ? 'Polyrhythm Active' : 'Unison Baseline');
+    setText('sysTransitCallout', `With ${d.mode} exits at ${c.name}, redirecting part of the surge to ${c.alternate_station} with Phase Credits cuts single-station platform crowding.`);
+
+    setText('thAmbient', `${th.ambient_temp_c.toFixed(1)}°C`);
+    setText('thDeratePct', `-${th.derating_pct}% capacity loss`);
+    setText('thDeratedKva', `${Math.round(th.derated_kva)} kVA`);
+    setText('thRatedKva', `of ${Math.round(th.rated_kva)} kVA rated`);
+    setText('thHotspot', `${th.hot_spot_temp_c.toFixed(1)}°C`);
+    setText('thTopOil', `Top-oil ${th.top_oil_temp_c.toFixed(1)}°C`);
+    setText('thAging', `${th.aging_factor.toFixed(2)}×`);
+    setText('thLimitTime', th.is_overload ? `~${th.time_to_limit_min} min margin` : 'Within safe limit');
+    const hsEl = document.getElementById('thHotspot');
+    if (hsEl) hsEl.className = `mini-stat-value ${th.hot_spot_temp_c > 110 ? 'text-danger' : 'text-success'}`;
+
+    const thCall = document.getElementById('thStatusCallout');
+    if (thCall) {
+      thCall.className = `callout ${th.is_overload ? '' : 'success'}`;
+      thCall.innerHTML = th.is_overload
+        ? `<strong>Thermal Overload Risk:</strong> Load ${th.load_kva} kVA exceeds derated ${th.derated_kva} kVA limit at ${th.ambient_temp_c}°C. Arrhenius aging is <strong>${th.aging_factor}×</strong> normal rate — trigger BESS peak shaving.`
+        : `<strong>Transformer Safe:</strong> Load ${th.load_kva} kVA stays within derated ${th.derated_kva} kVA capacity (hot-spot ${th.hot_spot_temp_c}°C ≤ 110°C limit).`;
+    }
+
+    // View 4: Cool-Corridor responds to live ambient temp slider
+    const openPerc = (th.ambient_temp_c + 3.5).toFixed(1);
+    const shadePerc = (th.ambient_temp_c - 6.2).toFixed(1);
+    const coolOpen = document.getElementById('coolOpenTemp');
+    const coolShade = document.getElementById('coolShadeTemp');
+    if (coolOpen) coolOpen.innerHTML = `${openPerc}°C <span>perceived</span>`;
+    if (coolShade) coolShade.innerHTML = `${shadePerc}°C <span>perceived (-9.7°C vs open)</span>`;
+
+    // View 5: OLS Regression & Scorecard
+    setText('scorecardPlaceTag', c.name);
+    if (reg && reg.sufficient_data) {
+      setText('regSourceTag', reg.source === 'ingested_windows' ? `Real Windows (n=${reg.n_windows})` : `Simulated Check (n=${reg.n_windows})`);
+      setText('regAR2', `R² = ${reg.model_a.r2.toFixed(3)}`);
+      setText('regAMeta', `RMSE ${reg.model_a.rmse.toFixed(2)} · AIC ${reg.model_a.aic.toFixed(1)}`);
+      setText('regBR2', `R² = ${reg.model_b.r2.toFixed(3)}`);
+      setText('regBMeta', `RMSE ${reg.model_b.rmse.toFixed(2)} · AIC ${reg.model_b.aic.toFixed(1)}`);
+      setText('regDeltaR2', `+${reg.delta_r2.toFixed(3)} R²`);
+      setText('regRmseRed', `${reg.rmse_reduction_pct.toFixed(1)}% error drop · ΔAIC ${reg.delta_aic}`);
+    }
+
+    const body = document.getElementById('scorecardBody');
+    if (body) {
+      body.innerHTML = `
+        <tr>
+          <td><strong>Window DPI R(t)</strong></td>
+          <td>Synchrony broken across exit waves</td>
+          <td>R = ${cmp.unison_dpi.toFixed(3)}</td>
+          <td>R = ${cmp.polyrhythm_dpi.toFixed(3)}</td>
+          <td><span class="status-pass">−${cmp.dpi_drop.toFixed(3)} drop</span></td>
+        </tr>
+        <tr>
+          <td><strong>Peak Gate Wait</strong></td>
+          <td>Queue time at ${escapeHtml(c.name)}</td>
+          <td>${cmp.unison_wait_min.toFixed(2)} min</td>
+          <td>${cmp.polyrhythm_wait_min.toFixed(2)} min</td>
+          <td><span class="status-pass">${Math.round(cmp.unison_peak_queue)} → ${Math.round(cmp.polyrhythm_peak_queue)} queue</span></td>
+        </tr>
+        <tr>
+          <td><strong>Feeder Loading (Derated)</strong></td>
+          <td>11kV load at ${th.ambient_temp_c}°C ambient</td>
+          <td>${cmp.unison_feeder_derated_pct.toFixed(1)}%</td>
+          <td>${cmp.polyrhythm_feeder_derated_pct.toFixed(1)}%</td>
+          <td><span class="status-pass">${cmp.polyrhythm_feeder_derated_pct <= 100 ? 'Protected' : 'Needs More BESS'}</span></td>
+        </tr>
+        <tr>
+          <td><strong>Effective Capacity</strong></td>
+          <td>Max crowd with Q ≤ ${eff.threshold_queue}</td>
+          <td>${eff.baseline_visitors.toLocaleString()}</td>
+          <td>${eff.polyrhythm_visitors.toLocaleString()}</td>
+          <td><span class="status-pass">${eff.gain_pct >= 0 ? '+' : ''}${eff.gain_pct.toFixed(1)}%</span></td>
+        </tr>
+        <tr>
+          <td><strong>Anti-Herding (HHI)</strong></td>
+          <td>Diversity across exit waves</td>
+          <td>HHI = 1.000</td>
+          <td>HHI = ${cmp.polyrhythm_hhi.toFixed(3)}</td>
+          <td><span class="status-pass">Entropy ${(cmp.polyrhythm_entropy * 100).toFixed(0)}%</span></td>
+        </tr>
+      `;
     }
   }
 
-  btnUnison.addEventListener('click', () => updateMode('unison'));
-  btnPolyrhythm.addEventListener('click', () => updateMode('polyrhythm'));
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
 
-  // ---------------- Theme-Aware Kuramoto Phase Dial ----------------
-  const canvas = document.getElementById('kuramotoCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  function setBar(id, pct, variant) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.width = `${Math.max(3, Math.min(100, pct))}%`;
+    el.className = `bar-fill ${variant}`;
+  }
 
-  const NUM_PARTICLES = 140;
-  const particles = [];
+  // ---------------- Controls Wiring ----------------
+  document.getElementById('btnUnison')?.addEventListener('click', () => {
+    state.mode = 'unison';
+    document.getElementById('btnUnison').classList.add('active');
+    document.getElementById('btnPolyrhythm').classList.remove('active');
+    document.getElementById('btnUnison').setAttribute('aria-pressed', 'true');
+    document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'false');
+    loadAnalysis().catch((e) => showToast(e.message));
+  });
 
-  for (let i = 0; i < NUM_PARTICLES; i++) {
-    const basePhase = 5.5; // ~21:00 on 24-hr clock
-    const unisonPhase = basePhase + (Math.random() - 0.5) * 0.42;
-    const wave = i % 4;
-    const polyPhase = wave * (Math.PI / 2) + (Math.random() - 0.5) * 0.24;
+  document.getElementById('btnPolyrhythm')?.addEventListener('click', () => {
+    state.mode = 'polyrhythm';
+    document.getElementById('btnPolyrhythm').classList.add('active');
+    document.getElementById('btnUnison').classList.remove('active');
+    document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'true');
+    document.getElementById('btnUnison').setAttribute('aria-pressed', 'false');
+    loadAnalysis().catch((e) => showToast(e.message));
+  });
 
-    particles.push({
-      unisonPhase,
-      polyPhase,
-      currentPhase: unisonPhase,
-      wave,
-      radius: 112 + (Math.random() - 0.5) * 18
+  document.getElementById('corridorSelect')?.addEventListener('change', (e) => {
+    state.activeCorridorId = e.target.value;
+    const found = state.corridors.find((c) => c.id === state.activeCorridorId);
+    if (found) {
+      state.ambientTemp = found.ambient_temp_c;
+      state.compliance = found.default_compliance;
+      const sAmb = document.getElementById('sliderAmbient');
+      const sComp = document.getElementById('sliderCompliance');
+      if (sAmb) { sAmb.value = state.ambientTemp; setText('lblAmbient', `${state.ambientTemp}°C`); }
+      if (sComp) { sComp.value = Math.round(state.compliance * 100); setText('lblCompliance', `${Math.round(state.compliance * 100)}%`); }
+    }
+    renderSavedPlaces();
+    loadAnalysis().catch((err) => showToast(err.message));
+  });
+
+  let sliderDebounce = null;
+  document.getElementById('sliderCompliance')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.compliance = val / 100;
+    setText('lblCompliance', `${val}%`);
+    clearTimeout(sliderDebounce);
+    sliderDebounce = setTimeout(() => loadAnalysis().catch(() => {}), 90);
+  });
+
+  document.getElementById('sliderAmbient')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.ambientTemp = val;
+    setText('lblAmbient', `${val}°C`);
+    clearTimeout(sliderDebounce);
+    sliderDebounce = setTimeout(() => loadAnalysis().catch(() => {}), 90);
+  });
+
+  // ---------------- Government Data Studio Wiring ----------------
+  function renderSavedPlaces() {
+    const wrap = document.getElementById('savedPlacesList');
+    const countTag = document.getElementById('placeCountTag');
+    if (countTag) countTag.textContent = `${state.corridors.length} Places`;
+    if (!wrap) return;
+
+    wrap.innerHTML = state.corridors
+      .map((c) => `
+        <div class="place-row ${c.id === state.activeCorridorId ? 'active' : ''}">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong>
+            <div class="place-row-meta">${escapeHtml(c.zone)} · ${c.crowd_size.toLocaleString()} crowd · ${c.ingested_event_rows || 0} ingested rows</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" data-open-place="${c.id}">Open</button>
+            ${c.is_builtin ? '' : `<button class="btn-danger-ghost" data-del-place="${c.id}">Delete</button>`}
+          </div>
+        </div>
+      `)
+      .join('');
+
+    wrap.querySelectorAll('[data-open-place]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeCorridorId = btn.dataset.openPlace;
+        const sel = document.getElementById('corridorSelect');
+        if (sel) sel.value = state.activeCorridorId;
+        renderSavedPlaces();
+        loadAnalysis().then(() => {
+          showToast('Switched active corridor.');
+          activateTab('overview');
+        });
+      });
+    });
+
+    wrap.querySelectorAll('[data-del-place]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await apiFetch(`/api/corridors/${encodeURIComponent(btn.dataset.delPlace)}`, { method: 'DELETE' });
+          showToast('Custom corridor deleted.');
+          await loadCorridors();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
     });
   }
 
-  function cssVar(name) {
-    return getComputedStyle(root).getPropertyValue(name).trim();
+  document.getElementById('createCorridorForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+      name: form.name.value.trim(),
+      zone: form.zone.value.trim() || 'Custom Municipal Zone',
+      event_time: form.event_time.value || '20:30',
+      crowd_size: Number(form.crowd_size.value),
+      spread_min: Number(form.spread_min.value),
+      gate_capacity_per_min: Number(form.gate_capacity_per_min.value),
+      feeder_rated_kva: Number(form.feeder_rated_kva.value),
+      metro_platform_area_m2: Number(form.metro_platform_area_m2.value),
+      ambient_temp_c: Number(form.ambient_temp_c.value),
+      num_waves: Number(form.num_waves.value),
+      wave_gap_min: Number(form.wave_gap_min.value),
+      protected_lanes: form.protected_lanes.value,
+    };
+
+    try {
+      const res = await apiFetch('/api/corridors', { method: 'POST', body: JSON.stringify(payload) });
+      form.reset();
+      await loadCorridors(res.corridor.id);
+      showToast(`Created "${res.corridor.name}" and computed live metrics!`);
+      activateTab('overview');
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
+  });
+
+  // Dropzone & Upload
+  const dropzone = document.getElementById('uploadDropzone');
+  const fileInput = document.getElementById('fileInput');
+  const dropLabel = document.getElementById('dropzoneLabel');
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      state.selectedFile = e.target.files[0] || null;
+      if (dropLabel) dropLabel.textContent = state.selectedFile ? `Selected: ${state.selectedFile.name}` : 'Click to choose a CSV / JSON file, or drag & drop here';
+    });
+  }
+  if (dropzone) {
+    ['dragover', 'dragenter'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+    dropzone.addEventListener('drop', (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) {
+        state.selectedFile = f;
+        if (dropLabel) dropLabel.textContent = `Selected: ${f.name}`;
+      }
+    });
   }
 
-  function drawClock() {
+  document.getElementById('btnUploadSubmit')?.addEventListener('click', async () => {
+    if (!state.selectedFile) {
+      showToast('Please select a CSV or JSON file first.');
+      return;
+    }
+    try {
+      const text = await state.selectedFile.text();
+      const fmt = state.selectedFile.name.toLowerCase().endsWith('.json') ? 'json' : 'csv';
+      const applyDp = document.getElementById('chkDp')?.checked || false;
+      const replace = document.getElementById('chkReplace')?.checked ?? true;
+
+      const res = await apiFetch('/api/ingest/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          corridor_id: state.activeCorridorId,
+          format: fmt,
+          content: text,
+          filename: state.selectedFile.name,
+          apply_dp: applyDp,
+          replace,
+        }),
+      });
+
+      const box = document.getElementById('uploadResultBox');
+      if (box) {
+        box.style.display = 'block';
+        box.className = 'callout success';
+        box.innerHTML = `<strong>Uploaded ${res.records_accepted} rows (${res.total_count} visitors).</strong>${res.pii_fields_stripped.length ? ` Stripped PII fields: ${escapeHtml(res.pii_fields_stripped.join(', '))}.` : ' Zero PII detected.'}${res.dp_epsilon ? ` Laplace DP applied (ε=${res.dp_epsilon}).` : ''}`;
+      }
+      await loadCorridors(state.activeCorridorId);
+      await loadIngestLogs();
+      showToast('Document ingested and dashboard recalculated!');
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`);
+    }
+  });
+
+  document.getElementById('btnClearEvents')?.addEventListener('click', async () => {
+    try {
+      await apiFetch(`/api/corridors/${encodeURIComponent(state.activeCorridorId)}/clear-events`, { method: 'POST' });
+      const box = document.getElementById('uploadResultBox');
+      if (box) box.style.display = 'none';
+      await loadCorridors(state.activeCorridorId);
+      showToast('Reset to corridor model baseline.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById('btnPushLiveBurst')?.addEventListener('click', async () => {
+    try {
+      const c = state.corridors.find((x) => x.id === state.activeCorridorId);
+      const baseTime = (c?.event_time || '21:00').split(':');
+      const baseH = Number(baseTime[0]) || 21;
+      const baseM = Number(baseTime[1]) || 0;
+
+      const events = [-4, -2, 0, 2, 4, 6, 8].map((offset) => {
+        const totalMin = (baseH * 60 + baseM + offset + 1440) % 1440;
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+        const mm = String(totalMin % 60).padStart(2, '0');
+        return {
+          timestamp: `${hh}:${mm}`,
+          node: offset <= 2 ? 'main_gate' : 'metro_concourse',
+          event_type: offset <= 2 ? 'exit' : 'boarding',
+          count: Math.round(180 + Math.random() * 420),
+        };
+      });
+
+      await apiFetch('/api/ingest/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          corridor_id: state.activeCorridorId,
+          events,
+          apply_dp: document.getElementById('chkDp')?.checked || false,
+          notes: 'Live edge-counter test burst',
+        }),
+      });
+      await loadCorridors(state.activeCorridorId);
+      await loadIngestLogs();
+      showToast(`Pushed ${events.length} live edge events to backend!`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  // ---------------- Queue Trajectory Canvas ----------------
+  function drawQueueChart(series, threshold) {
+    const canvas = document.getElementById('queueCanvas');
+    if (!canvas || !series || !series.length) return;
+    const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
+    const pad = { top: 14, right: 14, bottom: 24, left: 42 };
+    const cw = w - pad.left - pad.right;
+    const ch = h - pad.top - pad.bottom;
+    const maxY = Math.max(threshold * 1.15, ...series, 100);
+
+    const gridColor = cssVar('--border');
+    const textColor = cssVar('--text-muted');
+    const lineColor = state.mode === 'unison' ? cssVar('--danger') : cssVar('--success');
+    const softColor = state.mode === 'unison' ? cssVar('--danger-soft') : cssVar('--success-soft');
+
+    // Threshold line
+    const ty = pad.top + ch * (1 - threshold / maxY);
+    ctx.strokeStyle = cssVar('--warning');
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, ty);
+    ctx.lineTo(w - pad.right, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = textColor;
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(threshold), pad.left - 6, ty + 3);
+    ctx.fillText(Math.round(maxY), pad.left - 6, pad.top + 8);
+    ctx.fillText('0', pad.left - 6, pad.top + ch);
+
+    // Area + line
+    ctx.beginPath();
+    series.forEach((val, idx) => {
+      const x = pad.left + (idx / Math.max(1, series.length - 1)) * cw;
+      const y = pad.top + ch * (1 - val / maxY);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.lineTo(w - pad.right, pad.top + ch);
+    ctx.lineTo(pad.left, pad.top + ch);
+    ctx.closePath();
+    ctx.fillStyle = softColor;
+    ctx.fill();
+
+    // X axis labels
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.fillText('0 min', pad.left + 14, h - 6);
+    ctx.fillText(`${Math.round(series.length / 2)} min`, pad.left + cw / 2, h - 6);
+    ctx.fillText(`${series.length} min`, w - pad.right - 16, h - 6);
+  }
+
+  // ---------------- Upgraded Animated Kuramoto Observatory Canvas ----------------
+  const kCanvas = document.getElementById('kuramotoCanvas');
+  const kCtx = kCanvas ? kCanvas.getContext('2d') : null;
+  let animTime = 0;
+
+  function drawKuramoto() {
+    if (!kCtx || !kCanvas) return;
+    animTime += 0.035;
+
+    const w = kCanvas.width;
+    const h = kCanvas.height;
+    kCtx.clearRect(0, 0, w, h);
+
     const cx = w / 2;
-    const cy = h / 2 - 12;
+    const cy = h / 2 - 4;
     const R_MAIN = 122;
 
     const ringColor = cssVar('--canvas-ring');
@@ -241,93 +821,153 @@
     const pivotColor = cssVar('--canvas-pivot');
     const dangerColor = cssVar('--danger');
     const successColor = cssVar('--success');
+    const accentColor = cssVar('--accent');
     const textColor = cssVar('--text-primary');
-    const waveColors = [
-      cssVar('--wave-1'),
-      cssVar('--wave-2'),
-      cssVar('--wave-3'),
-      cssVar('--wave-4')
-    ];
+    const mutedColor = cssVar('--text-muted');
+    const waveColors = [cssVar('--wave-1'), cssVar('--wave-2'), cssVar('--wave-3'), cssVar('--wave-4')];
 
-    // Subtle inner concentric guide
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_MAIN * 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = ringColor;
-    ctx.globalAlpha = 0.35;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
-
-    // Outer clock ring
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_MAIN, 0, Math.PI * 2);
-    ctx.strokeStyle = ringColor;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    // 24-hour markers
-    ctx.fillStyle = tickColor;
-    ctx.font = '500 11px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    for (let hr = 0; hr < 24; hr += 4) {
-      const angle = (hr / 24) * Math.PI * 2 - Math.PI / 2;
-      const x = cx + (R_MAIN + 22) * Math.cos(angle);
-      const y = cy + (R_MAIN + 22) * Math.sin(angle);
-      ctx.fillText(`${String(hr).padStart(2, '0')}:00`, x, y);
+    // 1. Expanding mode-change / live-ingest shockwave ripple
+    if (state.rippleAlpha > 0.01) {
+      kCtx.beginPath();
+      kCtx.arc(cx, cy, state.rippleRadius, 0, Math.PI * 2);
+      kCtx.strokeStyle = state.mode === 'unison' ? dangerColor : successColor;
+      kCtx.globalAlpha = state.rippleAlpha;
+      kCtx.lineWidth = 2;
+      kCtx.stroke();
+      kCtx.globalAlpha = 1;
+      state.rippleRadius += 3.2;
+      state.rippleAlpha *= 0.94;
     }
 
-    // Particles + Kuramoto order vector
-    let sumCos = 0;
-    let sumSin = 0;
+    // 2. Concentric guide rings (R = 0.33, 0.66)
+    [0.33, 0.66].forEach((frac) => {
+      kCtx.beginPath();
+      kCtx.arc(cx, cy, R_MAIN * frac, 0, Math.PI * 2);
+      kCtx.strokeStyle = ringColor;
+      kCtx.globalAlpha = 0.38;
+      kCtx.lineWidth = 1;
+      kCtx.setLineDash([3, 5]);
+      kCtx.stroke();
+    });
+    kCtx.setLineDash([]);
+    kCtx.globalAlpha = 1;
 
-    for (const p of particles) {
-      const target = currentMode === 'unison' ? p.unisonPhase : p.polyPhase;
-      p.currentPhase += (target - p.currentPhase) * 0.08;
+    // 3. Radial Angular Density Histogram Petals (real backend 24-bin distribution!)
+    const bins = 24;
+    const binAngle = (Math.PI * 2) / bins;
+    for (let b = 0; b < bins; b++) {
+      state.currentHist[b] += (state.targetHist[b] - state.currentHist[b]) * 0.1;
+      const mag = state.currentHist[b];
+      if (mag < 0.01) continue;
+      const start = b * binAngle - Math.PI / 2;
+      const end = start + binAngle * 0.82;
+      const outer = R_MAIN + 8 + mag * 34;
 
-      sumCos += Math.cos(p.currentPhase);
-      sumSin += Math.sin(p.currentPhase);
-
-      const px = cx + p.radius * Math.cos(p.currentPhase - Math.PI / 2);
-      const py = cy + p.radius * Math.sin(p.currentPhase - Math.PI / 2);
-
-      ctx.beginPath();
-      ctx.arc(px, py, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = currentMode === 'unison' ? dangerColor : waveColors[p.wave];
-      ctx.globalAlpha = 0.9;
-      ctx.fill();
+      kCtx.beginPath();
+      kCtx.arc(cx, cy, outer, start, end);
+      kCtx.arc(cx, cy, R_MAIN + 6, end, start, true);
+      kCtx.closePath();
+      kCtx.fillStyle = state.mode === 'unison' ? dangerColor : accentColor;
+      kCtx.globalAlpha = 0.22 + mag * 0.42;
+      kCtx.fill();
     }
-    ctx.globalAlpha = 1;
+    kCtx.globalAlpha = 1;
 
-    const rParam = Math.sqrt(sumCos * sumCos + sumSin * sumSin) / NUM_PARTICLES;
-    const psi = Math.atan2(sumSin, sumCos);
-    const arrowLen = Math.max(8, rParam * R_MAIN);
-    const arrowX = cx + arrowLen * Math.cos(psi - Math.PI / 2);
-    const arrowY = cy + arrowLen * Math.sin(psi - Math.PI / 2);
+    // 4. Outer clock ring & 24-hour markers
+    kCtx.beginPath();
+    kCtx.arc(cx, cy, R_MAIN, 0, Math.PI * 2);
+    kCtx.strokeStyle = ringColor;
+    kCtx.lineWidth = 2.5;
+    kCtx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(arrowX, arrowY);
-    ctx.strokeStyle = currentMode === 'unison' ? dangerColor : successColor;
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+    kCtx.fillStyle = tickColor;
+    kCtx.font = '500 11px "JetBrains Mono", monospace';
+    kCtx.textAlign = 'center';
+    kCtx.textBaseline = 'middle';
+    for (let hr = 0; hr < 24; hr += 3) {
+      const ang = (hr / 24) * Math.PI * 2 - Math.PI / 2;
+      const tx = cx + (R_MAIN + 50) * Math.cos(ang);
+      const ty = cy + (R_MAIN + 50) * Math.sin(ang);
+      kCtx.fillText(`${String(hr).padStart(2, '0')}:00`, tx, ty);
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = pivotColor;
-    ctx.fill();
+      // Tick mark
+      kCtx.beginPath();
+      kCtx.moveTo(cx + (R_MAIN - 4) * Math.cos(ang), cy + (R_MAIN - 4) * Math.sin(ang));
+      kCtx.lineTo(cx + (R_MAIN + 4) * Math.cos(ang), cy + (R_MAIN + 4) * Math.sin(ang));
+      kCtx.strokeStyle = ringColor;
+      kCtx.lineWidth = 1.5;
+      kCtx.stroke();
+    }
 
-    // Order parameter readout
-    ctx.fillStyle = textColor;
-    ctx.font = '700 13px "JetBrains Mono", monospace';
-    ctx.fillText(`R(t) = ${rParam.toFixed(2)}`, cx, h - 18);
+    // 5. Smooth shortest-arc particles
+    for (const p of state.particles) {
+      p.current += shortestAngleDelta(p.current, p.target) * 0.09;
+      const wobble = Math.sin(animTime * 1.4 + p.wave * 1.7 + p.jitter * 6.0) * 1.8;
+      const rad = R_MAIN - 14 + p.jitter * 10 + wobble;
+      const px = cx + rad * Math.cos(p.current - Math.PI / 2);
+      const py = cy + rad * Math.sin(p.current - Math.PI / 2);
 
-    requestAnimationFrame(drawClock);
+      kCtx.beginPath();
+      kCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+      kCtx.fillStyle = state.mode === 'unison' ? dangerColor : waveColors[p.wave];
+      kCtx.globalAlpha = 0.86;
+      kCtx.fill();
+    }
+    kCtx.globalAlpha = 1;
+
+    // 6. Animated Kuramoto Order Vector R * exp(i * Psi) with glowing tip
+    state.currentVecR += (state.targetVecR - state.currentVecR) * 0.09;
+    state.currentVecPsi += shortestAngleDelta(state.currentVecPsi, state.targetVecPsi) * 0.09;
+
+    const vecLen = Math.max(12, state.currentVecR * (R_MAIN - 16));
+    const vx = cx + vecLen * Math.cos(state.currentVecPsi - Math.PI / 2);
+    const vy = cy + vecLen * Math.sin(state.currentVecPsi - Math.PI / 2);
+    const vecColor = state.displayWinR > 0.65 ? dangerColor : successColor;
+
+    // Glow halo around tip
+    const pulse = 8 + Math.sin(animTime * 3.0) * 3;
+    kCtx.beginPath();
+    kCtx.arc(vx, vy, pulse, 0, Math.PI * 2);
+    kCtx.fillStyle = vecColor;
+    kCtx.globalAlpha = 0.22;
+    kCtx.fill();
+    kCtx.globalAlpha = 1;
+
+    kCtx.beginPath();
+    kCtx.moveTo(cx, cy);
+    kCtx.lineTo(vx, vy);
+    kCtx.strokeStyle = vecColor;
+    kCtx.lineWidth = 4;
+    kCtx.lineCap = 'round';
+    kCtx.stroke();
+
+    kCtx.beginPath();
+    kCtx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+    kCtx.fillStyle = vecColor;
+    kCtx.fill();
+
+    // Center hub + crisp readout badge
+    kCtx.beginPath();
+    kCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+    kCtx.fillStyle = pivotColor;
+    kCtx.fill();
+
+    kCtx.fillStyle = textColor;
+    kCtx.font = '700 13px "JetBrains Mono", monospace';
+    kCtx.fillText(`R = ${state.displayWinR.toFixed(2)}  ·  Ψ ${state.displayPsiText}`, cx, h - 14);
+
+    kCtx.fillStyle = mutedColor;
+    kCtx.font = '500 10px "Plus Jakarta Sans", sans-serif';
+    kCtx.fillText('Outer petals = hourly crowd density', cx, 14);
+
+    requestAnimationFrame(drawKuramoto);
   }
 
-  drawClock();
+  // ---------------- Boot ----------------
+  const initialHash = window.location.hash.replace('#', '');
+  activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
+  drawKuramoto();
+  loadCorridors().catch((err) => {
+    showToast(`Backend connection issue: ${err.message}`);
+  });
 })();
