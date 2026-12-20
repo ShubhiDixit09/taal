@@ -2706,3 +2706,212 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ==========================================================================
+   Compact Corridor Twin Header & Animated Live Graph Styling (100% Zoom Fit)
+   ========================================================================== */
+
+.twin-compact-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.twin-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 260px;
+  flex: 1;
+}
+
+.twin-hero-thumb {
+  width: 148px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  display: block;
+}
+
+.twin-hero-text h1 {
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: var(--heading-top);
+  line-height: 1.18;
+}
+
+.twin-hero-text p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  max-width: 560px;
+}
+
+.twin-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(260px, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.twin-svg-wrap {
+  background:
+    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.twin-svg-wrap svg {
+  width: 100%;
+  min-width: 0;
+  max-width: 820px;
+  max-height: 295px;
+  height: auto;
+  display: block;
+}
+
+/* Live data-driven SVG edge flow animation */
+@keyframes twinFlowDash {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.twin-edge-flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  animation: twinFlowDash var(--flow-dur, 1.8s) linear infinite;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+@keyframes twinAlertPulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.85; }
+}
+
+.twin-alert-ring {
+  animation: twinAlertPulse 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.twin-node-card-bg {
+  transition: stroke 0.25s ease, fill 0.25s ease;
+}
+
+.twin-node-g {
+  cursor: pointer;
+}
+
+.twin-node-g:hover .twin-node-card-bg {
+  filter: brightness(0.98);
+}
+
+/* Right-side Live Node Inspector Card */
+.twin-inspector-panel {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.twin-inspector-panel h3 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--heading-top);
+}
+
+.insp-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.insp-row:last-child {
+  border-bottom: none;
+}
+
+.insp-row strong {
+  font-family: var(--font-mono);
+  color: var(--heading-top);
+}
+
+/* Compact KPI chips strip above Parallel Realities table */
+.parallel-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pk-chip {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.pk-chip span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.pk-chip strong {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--heading-top);
+}
+
+/* Compact 2-column Intervention Grid */
+.interventions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Compact tight spacing for Corridor Twin view */
+#view-twin {
+  gap: 16px;
+}
+
+#view-twin .panel {
+  padding: 16px 20px;
+  gap: 12px;
+}
+
+@media (max-width: 1020px) {
+  .twin-workspace-grid,
+  .interventions-grid {
+    grid-template-columns: 1fr;
+  }
+  .parallel-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .twin-hero-thumb {
+    width: 112px;
+    height: 68px;
+  }
+}

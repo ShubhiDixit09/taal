@@ -104,37 +104,53 @@
 
     const svg = el('twinGraphSvg');
     if (svg) {
+      const deratedKva = Math.max(1, p.taal.thermal.derated_kva);
       const nodes = [
-        { id: 'venue_exit', x: 30, y: 80, w: 120, h: 64, title: 'Red Fort Exit', b: `${Math.round(bRow.gate_in)}/m`, t: `${Math.round(tRow.gate_in)}/m`, ratio: tRow.gate_in / Math.max(1, twinState.params.gate_capacity_per_min) },
-        { id: 'main_gate', x: 195, y: 80, w: 130, h: 64, title: 'Main Gate Q', b: `${Math.round(bRow.gate_q)}`, t: `${Math.round(tRow.gate_q)}`, ratio: tRow.gate_q / 1000 },
-        { id: 'metro_station', x: 375, y: 20, w: 135, h: 64, title: 'Metro Platform', b: `${bRow.metro_density} p/m²`, t: `${tRow.metro_density} p/m²`, ratio: tRow.metro_density / 2.5 },
-        { id: 'rickshaw_stand', x: 375, y: 140, w: 135, h: 64, title: 'E-Rickshaw Q', b: `${Math.round(bRow.rickshaw_q)}`, t: `${Math.round(tRow.rickshaw_q)}`, ratio: tRow.rickshaw_q / 600 },
-        { id: 'ev_charger_hub', x: 560, y: 140, w: 130, h: 64, title: 'EV Chargers', b: `${Math.round(bRow.charger_kw)} kW`, t: `${Math.round(tRow.charger_kw)} kW`, ratio: tRow.charger_kw / 450 },
-        { id: 'feeder_11kv', x: 560, y: 20, w: 130, h: 64, title: '11kV Feeder', b: `${Math.round(bRow.feeder_kva)} kVA`, t: `${Math.round(tRow.feeder_kva)} kVA`, ratio: tRow.feeder_kva / Math.max(1, p.taal.thermal.derated_kva) },
-        { id: 'residential_lane', x: 195, y: 190, w: 130, h: 52, title: 'Mohalla Lanes', b: `${bRow.noise_db} dB`, t: `${tRow.noise_db} dB`, ratio: tRow.noise_db / 55.0 },
+        { id: 'venue_exit', x: 18, y: 82, w: 132, h: 78, title: 'Red Fort Exit', t: `${Math.round(tRow.gate_in)}/m`, b: `${Math.round(bRow.gate_in)}/m`, ratio: tRow.gate_in / Math.max(1, twinState.params.gate_capacity_per_min) },
+        { id: 'main_gate', x: 204, y: 82, w: 136, h: 78, title: 'Main Gate Queue', t: `${Math.round(tRow.gate_q)} ppl`, b: `${Math.round(bRow.gate_q)} ppl`, ratio: tRow.gate_q / 1000 },
+        { id: 'metro_station', x: 404, y: 20, w: 146, h: 76, title: 'Metro Platform', t: `${tRow.metro_density} p/m²`, b: `${bRow.metro_density} p/m²`, ratio: tRow.metro_density / 2.5 },
+        { id: 'rickshaw_stand', x: 404, y: 150, w: 146, h: 76, title: 'E-Rickshaw Stand', t: `${Math.round(tRow.rickshaw_q)} q · ${tRow.battery_soc}%`, b: `${Math.round(bRow.rickshaw_q)} q`, ratio: tRow.rickshaw_q / 600 },
+        { id: 'ev_charger_hub', x: 618, y: 150, w: 148, h: 76, title: 'EV Chargers', t: `${Math.round(tRow.charger_kw)} kW`, b: `${Math.round(bRow.charger_kw)} kW`, ratio: tRow.charger_kw / 450 },
+        { id: 'feeder_11kv', x: 618, y: 20, w: 148, h: 76, title: '11kV Feeder', t: `${Math.round(tRow.feeder_kva)} kVA`, b: `${Math.round(bRow.feeder_kva)} kVA`, ratio: tRow.feeder_kva / deratedKva },
+        { id: 'residential_lane', x: 204, y: 192, w: 136, h: 62, title: 'Mohalla Lanes', t: `${tRow.noise_db} dB`, b: `${bRow.noise_db} dB`, ratio: tRow.noise_db / 55.0 },
       ];
 
       const edges = [
-        [150, 112, 195, 112],
-        [325, 100, 375, 52],
-        [325, 124, 375, 172],
-        [510, 172, 560, 172],
-        [625, 140, 625, 84],
-        [260, 144, 260, 190],
+        { d: 'M150,121 C175,121 180,121 204,121', flow: tRow.gate_in, maxF: 400 },
+        { d: 'M340,108 C372,92 374,60 404,58', flow: tRow.metro_q + tRow.gate_in * 0.5, maxF: 600 },
+        { d: 'M340,134 C372,150 374,186 404,188', flow: tRow.rickshaw_q + tRow.gate_in * 0.4, maxF: 500 },
+        { d: 'M550,188 C582,188 588,188 618,188', flow: tRow.charger_kw, maxF: 400 },
+        { d: 'M692,150 C692,126 692,118 692,96', flow: tRow.feeder_kva - 400, maxF: 500 },
+        { d: 'M272,160 C272,172 272,180 272,192', flow: tRow.spill * 10, maxF: 100 },
       ];
 
       let html = '';
-      for (const [x1, y1, x2, y2] of edges) {
-        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border-strong)" stroke-width="2.5" stroke-dasharray="6,4" />`;
+      for (const e of edges) {
+        const norm = Math.min(1, Math.max(0, e.flow / Math.max(1, e.maxF)));
+        const strokeW = (1.6 + norm * 3.0).toFixed(1);
+        const color = norm > 0.78 ? 'var(--danger)' : (norm > 0.4 ? 'var(--warning)' : 'var(--success)');
+        const dur = norm > 0.04 ? (2.6 - norm * 1.9).toFixed(2) + 's' : '0s';
+        html += `<path d="${e.d}" stroke="var(--border)" stroke-width="${strokeW}" fill="none" />`;
+        if (norm > 0.03) {
+          html += `<path d="${e.d}" class="twin-edge-flow" stroke="${color}" stroke-width="${strokeW}" style="--flow-dur:${dur};" />`;
+        }
       }
+
       for (const n of nodes) {
-        const stroke = twinState.selectedNode === n.id ? 'var(--accent)' : nodeColor(n.ratio);
+        const clamped = Math.min(1, Math.max(0, n.ratio));
+        const isSel = twinState.selectedNode === n.id;
+        const statusCol = nodeColor(n.ratio);
+        const stroke = isSel ? 'var(--accent)' : statusCol;
+        const barW = Math.round(clamped * (n.w - 20));
         html += `
           <g class="twin-node-g" data-node="${n.id}">
-            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-surface)" stroke="${stroke}" stroke-width="${twinState.selectedNode === n.id ? 3 : 2}" />
-            <text x="${n.x + n.w / 2}" y="${n.y + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--heading-top)">${n.title}</text>
-            <text x="${n.x + n.w / 2}" y="${n.y + 36}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--text-secondary)">TAAL: ${n.t}</text>
-            <text x="${n.x + n.w / 2}" y="${n.y + 50}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">Base: ${n.b}</text>
+            ${n.ratio >= 1.0 ? `<rect class="twin-alert-ring" x="${n.x - 3}" y="${n.y - 3}" width="${n.w + 6}" height="${n.h + 6}" rx="11" fill="none" stroke="var(--danger)" stroke-width="2" />` : ''}
+            <rect class="twin-node-card-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-surface)" stroke="${stroke}" stroke-width="${isSel ? 2.8 : 1.8}" />
+            <text x="${n.x + 10}" y="${n.y + 18}" font-size="10.5" font-weight="800" fill="var(--heading-top)">${n.title}</text>
+            <text x="${n.x + 10}" y="${n.y + 34}" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="${statusCol}">TAAL: ${n.t}</text>
+            <text x="${n.x + 10}" y="${n.y + 47}" font-size="8.8" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">Base: ${n.b}</text>
+            <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${n.w - 20}" height="5" rx="2.5" fill="var(--bg-subtle)" />
+            <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${Math.max(4, barW)}" height="5" rx="2.5" fill="${statusCol}" />
           </g>
         `;
       }
@@ -149,16 +165,25 @@
 
     const insp = el('twinNodeInspector');
     if (insp) {
-      const descMap = {
-        venue_exit: `Arrivals entering gate now — Baseline: ${bRow.gate_in}/min vs TAAL: ${tRow.gate_in}/min`,
-        main_gate: `Queue waiting at Main Gate — Baseline: ${bRow.gate_q} vs TAAL: ${tRow.gate_q} people`,
-        metro_station: `Platform density — Baseline: ${bRow.metro_density} p/m² vs TAAL: ${tRow.metro_density} p/m² (safe < 2.5 p/m²)`,
-        rickshaw_stand: `Stand queue & avg battery SoC — Queue Base ${bRow.rickshaw_q} vs TAAL ${tRow.rickshaw_q} · SoC ${tRow.battery_soc}%`,
-        ev_charger_hub: `Charging draw — Baseline: ${bRow.charger_kw} kW vs TAAL: ${tRow.charger_kw} kW`,
-        feeder_11kv: `Feeder load vs ${Math.round(p.taal.thermal.derated_kva)} kVA derated limit — Baseline ${bRow.feeder_kva} kVA vs TAAL ${tRow.feeder_kva} kVA`,
-        residential_lane: `Noise proxy & spillover — Base ${bRow.noise_db} dB (${bRow.spill} spill) vs TAAL ${tRow.noise_db} dB (${tRow.spill} spill)`,
-      };
-      insp.innerHTML = `<strong>Inspecting: ${esc(twinState.selectedNode)}</strong> — ${esc(descMap[twinState.selectedNode] || '')}`;
+      const derated = Math.round(p.taal.thermal.derated_kva);
+      const info = {
+        venue_exit: { label: 'Red Fort Exit', t: `${Math.round(tRow.gate_in)} / min`, b: `${Math.round(bRow.gate_in)} / min`, cap: `${twinState.params.gate_capacity_per_min} / min`, note: 'Exogenous visitor release entering gate queue.' },
+        main_gate: { label: 'Main Gate Queue', t: `${Math.round(tRow.gate_q)} ppl`, b: `${Math.round(bRow.gate_q)} ppl`, cap: '1,000 ppl threshold', note: 'Forced waiting queue when arrival rate exceeds gate throughput.' },
+        metro_station: { label: 'Metro Platform', t: `${tRow.metro_density} p/m²`, b: `${bRow.metro_density} p/m²`, cap: '< 2.5 p/m² safe', note: 'Lagged +8 min platform crowding proxy.' },
+        rickshaw_stand: { label: 'E-Rickshaw Stand', t: `${Math.round(tRow.rickshaw_q)} ppl`, b: `${Math.round(bRow.rickshaw_q)} ppl`, cap: `Fleet SoC ${tRow.battery_soc}%`, note: 'Lagged +20 min last-mile queue & fleet battery state.' },
+        ev_charger_hub: { label: 'EV Charger Hub', t: `${Math.round(tRow.charger_kw)} kW`, b: `${Math.round(bRow.charger_kw)} kW`, cap: '450 kW peak ref', note: 'Lagged +50 min fleet recharge surge.' },
+        feeder_11kv: { label: '11kV Feeder', t: `${Math.round(tRow.feeder_kva)} kVA`, b: `${Math.round(bRow.feeder_kva)} kVA`, cap: `${derated} kVA derated`, note: 'IEEE C57.91 safe limit adjusted for ambient heat.' },
+        residential_lane: { label: 'Mohalla Lanes', t: `${tRow.noise_db} dB`, b: `${bRow.noise_db} dB`, cap: '55 dB veto limit', note: `Spillover proxy: TAAL ${tRow.spill} vs Base ${bRow.spill}.` },
+      }[twinState.selectedNode] || { label: 'Node', t: '—', b: '—', cap: '—', note: '' };
+      insp.innerHTML = `
+        <span class="node-role">Live Node Inspector</span>
+        <h3>${esc(info.label)}</h3>
+        <div class="insp-row"><span>Clock</span><strong>T + ${tRow.t} min</strong></div>
+        <div class="insp-row"><span>TAAL Policy</span><strong>${esc(info.t)}</strong></div>
+        <div class="insp-row"><span>Baseline</span><strong>${esc(info.b)}</strong></div>
+        <div class="insp-row"><span>Limit / Ref</span><strong>${esc(info.cap)}</strong></div>
+        <p style="font-size:0.78rem;color:var(--text-secondary);margin-top:4px;">${esc(info.note)}</p>
+      `;
     }
   }
 
@@ -166,6 +191,16 @@
     const c = res.comparison;
     const bm = res.baseline.metrics;
     const tm = res.taal.metrics;
+
+    const kStrip = el('parallelKpiStrip');
+    if (kStrip) {
+      kStrip.innerHTML = `
+        <div class="pk-chip"><span>Peak Queue</span><strong class="${c.peak_queue.abs_delta < 0 ? 'text-success' : 'text-danger'}">${c.peak_queue.pct_delta > 0 ? '+' : ''}${c.peak_queue.pct_delta}%</strong></div>
+        <div class="pk-chip"><span>p95 Wait</span><strong class="${c.p95_wait_min.abs_delta < 0 ? 'text-success' : 'text-danger'}">${c.p95_wait_min.pct_delta > 0 ? '+' : ''}${c.p95_wait_min.pct_delta}%</strong></div>
+        <div class="pk-chip"><span>Mohalla Spillover</span><strong class="${c.resident_spillover_total.abs_delta <= 0 ? 'text-success' : 'text-danger'}">${c.resident_spillover_total.pct_delta > 0 ? '+' : ''}${c.resident_spillover_total.pct_delta}%</strong></div>
+        <div class="pk-chip"><span>HHI Concentration</span><strong class="${tm.herding_risk ? 'text-danger' : 'text-success'}">${tm.hhi}</strong></div>
+      `;
+    }
 
     const verdict = el('parallelVerdict');
     if (verdict) {

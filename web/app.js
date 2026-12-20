@@ -341,7 +341,7 @@
     if (twinImg && twinImg.getAttribute('src') !== media.banner) twinImg.setAttribute('src', media.banner);
     setText('heroImgTitle', media.title);
     setText('heroImgSub', media.sub);
-    setText('twinBannerTitle', c.name);
+    setText('twinBannerTitle', `${c.name} — live Baseline vs. TAAL comparison on identical seed and demand.`);
     const badge = document.getElementById('dataSourceBadge');
     if (badge) {
       badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} rows)` : 'Model Baseline';

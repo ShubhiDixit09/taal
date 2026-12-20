@@ -411,36 +411,25 @@
       </div>
     </section>
 
-    <!-- ==================== 4. CORRIDOR TWIN ==================== -->
+    <!-- ==================== 4. CORRIDOR TWIN (COMPACT 100% ZOOM LAYOUT) ==================== -->
     <section id="view-twin" class="view-section" role="tabpanel" aria-label="Corridor Twin">
-      <div class="section-intro reveal">
-        <div>
-          <div class="eyebrow">Digital Twin &amp; Guardrails</div>
-          <h1 id="twinTitle">Corridor Digital Twin</h1>
-          <p>Live node-by-node state for the active place, enforcing automatic Resident Shield vetoes on quiet lanes and feeder limits.</p>
+      <div class="twin-compact-hero reveal">
+        <div class="twin-hero-left">
+          <img class="twin-hero-thumb" id="twinBannerImg" src="images/chandni-chowk.jpg" alt="Active Delhi corridor">
+          <div class="twin-hero-text">
+            <div class="eyebrow" style="margin-bottom:2px;">Digital Twin &amp; Parallel Realities</div>
+            <h1 id="twinTitle">Chandni Chowk – Red Fort Twin</h1>
+            <p id="twinBannerTitle">Live node-by-node simulation comparing Baseline vs. TAAL on identical seed and demand.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <span class="sse-pill"><span class="sse-dot"></span><span id="sseStatus">CONNECTING</span></span>
+          <button type="button" class="btn-primary" id="btnRunJuryDemo">▶ Run 3-Min Jury Demo</button>
         </div>
       </div>
 
-      <div class="feature-photo reveal" style="height: 260px;">
-        <img id="twinBannerImg" src="images/chandni-chowk.jpg" alt="Historic Old Delhi shaded heritage corridor">
-        <div class="feature-photo-overlay">
-          <strong id="twinBannerTitle">Chandni Chowk – Red Fort Corridor</strong>
-          <span>Balancing heritage tourists, Metro commuters, e-rickshaws, and residential mohallas together.</span>
-        </div>
-      </div>
-
+      <!-- Compact Living Digital Twin + Side Node Inspector (Fits Above the Fold!) -->
       <article class="panel reveal">
-        <div class="panel-head">
-          <div>
-            <h2>Living Digital Twin &amp; Parallel Realities</h2>
-            <p class="panel-desc">Time-stepped conservation-verified simulation running Baseline vs. TAAL on identical seed, demand, and infrastructure. Click any node to inspect.</p>
-          </div>
-          <div class="btn-row">
-            <span class="sse-pill"><span class="sse-dot"></span><span id="sseStatus">CONNECTING</span></span>
-            <button type="button" class="btn-primary" id="btnRunJuryDemo">▶ Run 3-Min Jury Demo</button>
-          </div>
-        </div>
-
         <div class="twin-toolbar">
           <button type="button" class="btn-primary" id="twinPlayBtn">▶ Play</button>
           <button type="button" class="btn-secondary" id="twinResetBtn">↺ Reset</button>
@@ -454,10 +443,16 @@
           <span class="source-pill real-data" id="twinConservation">Conservation check…</span>
         </div>
 
-        <div class="twin-svg-wrap">
-          <svg id="twinGraphSvg" viewBox="0 0 720 260" aria-label="Interactive corridor graph digital twin"></svg>
+        <div class="twin-workspace-grid">
+          <div class="twin-svg-wrap">
+            <svg id="twinGraphSvg" viewBox="0 0 820 265" aria-label="Interactive animated corridor graph digital twin"></svg>
+          </div>
+
+          <aside class="twin-inspector-panel" id="twinNodeInspector">
+            <h3>Node Inspector</h3>
+            <p class="panel-desc">Click any node in the graph to inspect live Baseline vs. TAAL flows.</p>
+          </aside>
         </div>
-        <div class="callout" id="twinNodeInspector">Click any node above to inspect its live Baseline vs. TAAL metrics.</div>
       </article>
 
       <!-- Parallel Realities Side-by-Side Comparison -->
@@ -465,10 +460,11 @@
         <div class="panel-head">
           <div>
             <h2>Parallel Realities: Matched Baseline vs. TAAL</h2>
-            <p class="panel-desc">Identical demand, infrastructure, and seed—only policy differs. Voluntary exit delays are honestly included so waiting cannot be hidden.</p>
+            <p class="panel-desc">Identical demand, infrastructure, and seed—voluntary exit delays are honestly included.</p>
           </div>
-          <button type="button" class="btn-secondary" id="btnExportParallel">Export Comparison JSON</button>
+          <button type="button" class="btn-secondary" id="btnExportParallel">Export JSON</button>
         </div>
+        <div class="parallel-kpi-strip" id="parallelKpiStrip"></div>
         <div class="callout success" id="parallelVerdict">Computing matched simulation…</div>
         <div class="table-scroll">
           <table class="data-table">
@@ -485,7 +481,7 @@
         <div class="panel-head">
           <div>
             <h2>What-If Scenario Laboratory</h2>
-            <p class="panel-desc">Stress-test TAAL under 8 realistic presets—including low compliance and herding failure—or save custom reproducible seeds to SQLite.</p>
+            <p class="panel-desc">8 reproducible presets (incl. herding failure &amp; low compliance) + 100-run background Monte Carlo.</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn-secondary" id="btnSaveScenario">Save Scenario</button>
@@ -528,11 +524,11 @@
         <div class="panel-head">
           <div>
             <h2>Intervention Engine &amp; Resident Shield Gate</h2>
-            <p class="panel-desc">Generates candidate policies, automatically rejects any violating hard Resident Shield or Herding rules, and logs every operator action.</p>
+            <p class="panel-desc">Scores candidates against hard Resident Shield &amp; Herding constraints, auto-rejecting unsafe options.</p>
           </div>
           <button type="button" class="btn-primary" id="btnGenInterventions">Generate &amp; Evaluate Candidates</button>
         </div>
-        <div class="card-stack" id="interventionsList"></div>
+        <div class="interventions-grid" id="interventionsList"></div>
       </article>
 
       <!-- Live Visitor Feedback Loop & Hardware Sensor Simulator -->
@@ -541,7 +537,7 @@
           <div class="panel-head">
             <div>
               <h2>Live Visitor QR Feedback Loop</h2>
-              <p class="panel-desc">Open the mobile visitor page in a second tab to accept, reject, or invoke swap-back. Updates arrive here live via SSE.</p>
+              <p class="panel-desc">Open <code>/visitor</code> in a second tab to accept, reject, or swap back—live updates arrive via SSE.</p>
             </div>
             <a href="/visitor" target="_blank" class="btn-primary">Open /visitor ↗</a>
           </div>
@@ -556,8 +552,8 @@
         <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
             <div>
-              <h2>ESP32 Edge Counters &amp; Audit</h2>
-              <p class="panel-desc">Deduplicated hardware ingestion pathway (<code>POST /api/sensors/ingest</code>). Simulated devices are clearly labeled.</p>
+              <h2>ESP32 Edge Counters</h2>
+              <p class="panel-desc">Deduplicated ingestion (<code>POST /api/sensors/ingest</code>). Simulated devices clearly marked.</p>
             </div>
             <button type="button" class="btn-secondary" id="btnSimSensor">Simulate ESP32 Tick</button>
           </div>
@@ -565,65 +561,31 @@
         </article>
       </div>
 
-      <article class="panel reveal">
-        <div class="panel-head"><h2>Decision &amp; Guardrail Audit Trail</h2><span class="tag">SQLite Persistent</span></div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead><tr><th>Action</th><th>Actor</th><th>Summary</th><th>UTC Time</th></tr></thead>
-            <tbody id="auditLogBody"><tr><td colspan="4">Loading audit log…</td></tr></tbody>
-          </table>
-        </div>
-      </article>
+      <!-- Compact Audit Log & Resident Shield Summary -->
+      <div class="grid-2">
+        <article class="panel reveal">
+          <div class="panel-head"><h2>Decision &amp; Guardrail Audit Trail</h2><span class="tag">SQLite Persistent</span></div>
+          <div class="table-scroll">
+            <table class="data-table" style="min-width:440px;">
+              <thead><tr><th>Action</th><th>Actor</th><th>Summary</th><th>UTC</th></tr></thead>
+              <tbody id="auditLogBody"><tr><td colspan="4">Loading audit log…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
 
-      <article class="panel reveal">
-        <div class="panel-head">
-          <h2>Active Corridor Nodes</h2>
-          <span class="tag">Live State</span>
-        </div>
-        <div class="corridor-grid">
-          <div class="node-card">
-            <span class="node-role">Venue</span>
-            <div class="node-name" id="mapVenueName">—</div>
-            <div class="node-stat" id="mapRedFort">—</div>
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head"><h2>Corridor Summary &amp; Shield</h2><span class="tag">Live State</span></div>
+          <div class="corridor-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="node-card"><span class="node-role">Venue</span><div class="node-name" id="mapVenueName">—</div><div class="node-stat" id="mapRedFort">—</div></div>
+            <div class="node-card"><span class="node-role">Main Gate</span><div class="node-name">Peak Wait</div><div class="node-stat" id="mapGate">—</div></div>
+            <div class="node-card"><span class="node-role">Transit</span><div class="node-name" id="mapPrimaryStation">—</div><div class="node-stat" id="mapMetro">—</div></div>
+            <div class="node-card grid-node"><span class="node-role">Grid Node</span><div class="node-name">11kV Feeder</div><div class="node-stat" id="mapBattery">—</div></div>
+            <div class="node-card protected"><span class="node-role">Protected Lane</span><div class="node-name" id="mapLane1">—</div><span class="veto-chip" id="mapShieldBadge">SHIELD ACTIVE</span></div>
+            <div class="node-card protected"><span class="node-role">Protected Lane</span><div class="node-name" id="mapLane2">—</div><span class="veto-chip" id="mapNoiseChip">NOISE: — dB</span></div>
           </div>
-          <div class="node-card">
-            <span class="node-role">Chokepoint</span>
-            <div class="node-name">Main Exit Gate</div>
-            <div class="node-stat" id="mapGate">—</div>
-          </div>
-          <div class="node-card">
-            <span class="node-role">Transit</span>
-            <div class="node-name" id="mapPrimaryStation">—</div>
-            <div class="node-stat" id="mapMetro">—</div>
-          </div>
-          <div class="node-card protected">
-            <span class="node-role">Protected Lane</span>
-            <div class="node-name" id="mapLane1">—</div>
-            <span class="veto-chip" id="mapShieldBadge">SHIELD ACTIVE</span>
-          </div>
-          <div class="node-card protected">
-            <span class="node-role">Protected Lane</span>
-            <div class="node-name" id="mapLane2">—</div>
-            <span class="veto-chip" id="mapNoiseChip">NOISE: — dB</span>
-          </div>
-          <div class="node-card grid-node">
-            <span class="node-role">Grid Node</span>
-            <div class="node-name">11kV Feeder &amp; BESS</div>
-            <div class="node-stat" id="mapBattery">—</div>
-          </div>
-        </div>
-      </article>
-
-      <article class="panel reveal">
-        <div class="panel-head">
-          <h2>Resident Shield &amp; Mohalla Council</h2>
-          <span class="tag">Zero Cost-Shifting</span>
-        </div>
-        <div class="callout success" id="shieldCallout">
-          <strong>Resident Shield:</strong> Loading live evaluation…
-        </div>
-        <p class="panel-desc">RWAs and local traders hold statutory veto power over any nudge that routes crowds, parking, or noise (&gt;55 dB) into residential mohallas, alongside a 15% revenue share from Phase Credit partnerships.</p>
-      </article>
+          <div class="callout success" id="shieldCallout"><strong>Resident Shield:</strong> Loading live evaluation…</div>
+        </article>
+      </div>
     </section>
 
     <!-- ==================== 5. TRANSIT & ENERGY ==================== -->
