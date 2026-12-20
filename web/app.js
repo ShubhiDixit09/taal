@@ -1,9 +1,30 @@
 // TAAL Live Interface Engine
 // Connects every metric, animation, and form directly to the real Python + SQLite math backend.
 (function () {
-  const VALID_TABS = ['overview', 'cascade', 'systems', 'community', 'validation', 'data'];
+  const VALID_TABS = ['overview', 'dpi', 'cascade', 'twin', 'systems', 'places', 'validation', 'data'];
   const VALID_THEMES = ['ember', 'lagoon', 'matcha', 'silk'];
   const THEME_STORAGE_KEY = 'taal_theme_v2';
+
+  const CORRIDOR_MEDIA = {
+    'chandni-chowk-red-fort': {
+      hero: 'images/red-fort.jpg',
+      banner: 'images/chandni-chowk.jpg',
+      title: 'Red Fort · Lahore Gate',
+      sub: 'Old Delhi · Sound & Light Exit Pilot',
+    },
+    'akshardham-water-show': {
+      hero: 'images/akshardham.jpg',
+      banner: 'images/akshardham.jpg',
+      title: 'Akshardham Complex',
+      sub: 'East Delhi · Evening Water Show Exit',
+    },
+    'india-gate-evening': {
+      hero: 'images/india-gate.jpg',
+      banner: 'images/india-gate.jpg',
+      title: 'India Gate · Kartavya Path',
+      sub: 'Central Delhi · Post-Heat Promenade',
+    },
+  };
 
   const root = document.documentElement;
   const API_BASE = '';
@@ -166,7 +187,7 @@
     if (target === 'data') {
       loadIngestLogs();
     }
-    if (target === 'overview' && state.analysis) {
+    if (target === 'dpi' && state.analysis) {
       drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
     }
   }
@@ -290,6 +311,21 @@
 
     // Nav & Header
     setText('navCorridorSub', c.name);
+    const media = CORRIDOR_MEDIA[c.id] || {
+      hero: 'images/chandni-chowk.jpg',
+      banner: 'images/chandni-chowk.jpg',
+      title: c.name,
+      sub: c.zone || 'Custom Municipal Corridor',
+    };
+    const heroImg = document.getElementById('heroCorridorImg');
+    if (heroImg && heroImg.getAttribute('src') !== media.hero) heroImg.setAttribute('src', media.hero);
+    const casPhoto = document.getElementById('cascadePhoto');
+    if (casPhoto && casPhoto.getAttribute('src') !== media.hero) casPhoto.setAttribute('src', media.hero);
+    const twinImg = document.getElementById('twinBannerImg');
+    if (twinImg && twinImg.getAttribute('src') !== media.banner) twinImg.setAttribute('src', media.banner);
+    setText('heroImgTitle', media.title);
+    setText('heroImgSub', media.sub);
+    setText('twinBannerTitle', c.name);
     const badge = document.getElementById('dataSourceBadge');
     if (badge) {
       badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} rows)` : 'Model Baseline';

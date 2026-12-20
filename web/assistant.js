@@ -27,10 +27,12 @@
         { label: 'How to upload CSV', q: 'How do I upload a CSV file?' },
       ],
       navDone: {
-        overview: 'Navigated to Overview — showing live KPIs, the 60-minute Kuramoto DPI Observatory, and the Queue Trajectory chart.',
-        cascade: 'Navigated to Cascade & Twin — showing the 90-minute lag chain and protected residential lanes.',
-        systems: 'Navigated to Transit & Energy — showing dual-station balance and IEEE C57.91 transformer physics.',
-        community: 'Navigated to Visitors & Mohalla — showing Twin Moments, shaded cool corridors, and local merchant boosters.',
+        overview: 'Navigated to Overview — showing active monument banner, live KPIs, and module directory.',
+        dpi: 'Navigated to DPI Dial — showing the 60-minute Kuramoto Observatory, live sliders, and queue chart.',
+        cascade: 'Navigated to Cascade — showing the 90-minute lag propagation chain from event exit to feeder peak.',
+        twin: 'Navigated to Corridor Twin — showing live node statuses and protected residential mohalla lanes.',
+        systems: 'Navigated to Transit & Energy — showing dual-station balance, IEEE C57.91 thermal physics, and swap VPP.',
+        places: 'Navigated to Places — showing the Delhi monument gallery, Twin Moments, cool corridors, and merchant boosters.',
         validation: 'Navigated to Validation — showing the live OLS Sync-vs-Volume regression and corridor scorecard.',
         data: 'Navigated to + Add Data — you can create a custom street/place, upload CSV/JSON, or push live API batches.',
       },
@@ -95,10 +97,12 @@
         { label: 'CSV अपलोड कैसे करें', q: 'CSV अपलोड कैसे करें?' },
       ],
       navDone: {
-        overview: 'ओवरव्यू (Overview) पेज खुल गया है — यहाँ लाइव KPI, 60-मिनट DPI डायल और क्यू ग्राफ़ हैं।',
-        cascade: 'कैस्केड और ट्विन (Cascade & Twin) पेज खुल गया है — यहाँ 90-मिनट की देरी श्रृंखला और सुरक्षित गलियाँ दिखती हैं।',
-        systems: 'ट्रांज़िट और एनर्जी (Transit & Energy) पेज खुल गया है — यहाँ मेट्रो और ट्रांसफ़ॉर्मर थर्मल मॉडल है।',
-        community: 'विज़िटर्स और मोहल्ला पेज खुल गया है — यहाँ वैकल्पिक स्थान, छायादार रास्ते और लोकल व्यापारी क्रेडिट हैं।',
+        overview: 'ओवरव्यू (Overview) पेज खुल गया है — यहाँ मुख्य स्मारक बैनर, लाइव KPI और सभी मॉड्यूल हैं।',
+        dpi: 'DPI Dial पेज खुल गया है — यहाँ 60-मिनट कुरामोतो डायल, लाइव स्लाइडर और क्यू ग्राफ़ हैं।',
+        cascade: 'कैस्केड (Cascade) पेज खुल गया है — यहाँ 90-मिनट की देरी श्रृंखला दिखती है।',
+        twin: 'कॉरिडोर ट्विन (Corridor Twin) पेज खुल गया है — यहाँ नोड स्थिति और सुरक्षित आवासीय गलियाँ हैं।',
+        systems: 'ट्रांज़िट और एनर्जी पेज खुल गया है — यहाँ मेट्रो, ट्रांसफ़ॉर्मर थर्मल मॉडल और बैटरी स्वैप VPP हैं।',
+        places: 'दिल्ली स्थान (Places) पेज खुल गया है — यहाँ स्मारक गैलरी, छायादार रास्ते और लोकल व्यापारी क्रेडिट हैं।',
         validation: 'वैलिडेशन (Validation) पेज खुल गया है — यहाँ OLS रिग्रेशन और लाइव स्कोरकार्ड है।',
         data: '+ डेटा जोड़ें (Add Data) पेज खुल गया है — यहाँ आप नई जगह जोड़ सकते हैं, CSV/JSON अपलोड कर सकते हैं या API डेटा भेज सकते हैं।',
       },
@@ -163,10 +167,12 @@
         { label: 'CSV ਕਿਵੇਂ ਅਪਲੋਡ ਕਰੀਏ', q: 'CSV ਅਪਲੋਡ ਕਿਵੇਂ ਕਰੀਏ?' },
       ],
       navDone: {
-        overview: 'ਓਵਰਵਿਊ (Overview) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਲਾਈਵ KPI, 60-ਮਿੰਟ DPI ਡਾਇਲ ਅਤੇ ਕਤਾਰ ਗ੍ਰਾਫ਼ ਹਨ।',
-        cascade: 'ਕੈਸਕੇਡ ਅਤੇ ਟਵਿਨ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ 90-ਮਿੰਟ ਦੀ ਚੇਨ ਅਤੇ ਸੁਰੱਖਿਅਤ ਗਲੀਆਂ ਹਨ।',
-        systems: 'ਟ੍ਰਾਂਜ਼ਿਟ ਅਤੇ ਐਨਰਜੀ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਮੈਟਰੋ ਅਤੇ ਟ੍ਰਾਂਸਫ਼ਾਰਮਰ ਥਰਮਲ ਮਾਡਲ ਹੈ।',
-        community: 'ਵਿਜ਼ਿਟਰ ਅਤੇ ਮੋਹੱਲਾ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਬਦਲਵੇਂ ਸਥਾਨ, ਛਾਂਦਾਰ ਰਸਤੇ ਅਤੇ ਲੋਕਲ ਦੁਕਾਨਾਂ ਦੇ ਕ੍ਰੈਡਿਟ ਹਨ।',
+        overview: 'ਓਵਰਵਿਊ (Overview) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਸਮਾਰਕ ਬੈਨਰ, ਲਾਈਵ KPI ਅਤੇ ਸਾਰੇ ਮਾਡਿਊਲ ਹਨ।',
+        dpi: 'DPI Dial ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ 60-ਮਿੰਟ ਕੁਰਾਮੋਤੋ ਡਾਇਲ, ਸਲਾਈਡਰ ਅਤੇ ਕਤਾਰ ਗ੍ਰਾਫ਼ ਹਨ।',
+        cascade: 'ਕੈਸਕੇਡ (Cascade) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ 90-ਮਿੰਟ ਦੀ ਚੇਨ ਦਿਖਦੀ ਹੈ।',
+        twin: 'ਕੋਰੀਡੋਰ ਟਵਿਨ (Corridor Twin) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਨੋਡ ਅਤੇ ਸੁਰੱਖਿਅਤ ਗਲੀਆਂ ਹਨ।',
+        systems: 'ਟ੍ਰਾਂਜ਼ਿਟ ਅਤੇ ਐਨਰਜੀ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਮੈਟਰੋ, ਟ੍ਰਾਂਸਫ਼ਾਰਮਰ ਥਰਮਲ ਮਾਡਲ ਅਤੇ VPP ਹਨ।',
+        places: 'ਦਿੱਲੀ ਸਥਾਨ (Places) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਸਮਾਰਕ ਗੈਲਰੀ, ਛਾਂਦਾਰ ਰਸਤੇ ਅਤੇ ਲੋਕਲ ਕ੍ਰੈਡਿਟ ਹਨ।',
         validation: 'ਵੈਲੀਡੇਸ਼ਨ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ OLS ਰਿਗ੍ਰੇਸ਼ਨ ਅਤੇ ਸਕੋਰਕਾਰਡ ਹੈ।',
         data: '+ ਡੇਟਾ ਜੋੜੋ (Add Data) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਤੁਸੀਂ ਨਵੀਂ ਥਾਂ ਜੋੜ ਸਕਦੇ ਹੋ, CSV/JSON ਅਪਲੋਡ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ API ਡੇਟਾ ਭੇਜ ਸਕਦੇ ਹੋ।',
       },
@@ -387,7 +393,15 @@
       api.goToTab?.('data');
       return { text: t.navDone.data, refusal: false };
     }
-    if (hasAny(q, ['cascade', 'corridor twin', 'lag map', 'कैस्केड', 'ਕੈਸਕੇਡ', 'ਟਵਿਨ'])) {
+    if (hasAny(q, ['dpi dial', 'observatory', 'kuramoto dial', 'डीपीआई डायल', 'ਡੀਪੀਆਈ ਡਾਇਲ']) || (navIntent && hasAny(q, ['dpi', 'dial', 'clock']))) {
+      api.goToTab?.('dpi');
+      return { text: t.navDone.dpi, refusal: false };
+    }
+    if (hasAny(q, ['corridor twin', 'digital twin', 'ਟਵਿਨ', 'ट्विन']) || (navIntent && hasAny(q, ['twin']))) {
+      api.goToTab?.('twin');
+      return { text: t.navDone.twin, refusal: false };
+    }
+    if (hasAny(q, ['cascade', 'lag map', 'कैस्केड', 'ਕੈਸਕੇਡ'])) {
       api.goToTab?.('cascade');
       return { text: t.navDone.cascade, refusal: false };
     }
@@ -395,9 +409,9 @@
       api.goToTab?.('systems');
       return { text: t.navDone.systems, refusal: false };
     }
-    if (hasAny(q, ['visitors', 'mohalla', 'twin moments', 'cool corridor', 'merchant', 'मोहल्ला', 'ਮੋਹੱਲਾ', 'ਵਿਜ਼ਿਟਰ'])) {
-      api.goToTab?.('community');
-      return { text: t.navDone.community, refusal: false };
+    if (hasAny(q, ['places', 'gallery', 'monuments', 'visitors', 'mohalla', 'twin moments', 'cool corridor', 'merchant', 'मोहल्ला', 'ਮੋਹੱਲਾ', 'ਵਿਜ਼ਿਟਰ', 'गैलरी', 'ਗੈਲਰੀ'])) {
+      api.goToTab?.('places');
+      return { text: t.navDone.places, refusal: false };
     }
     if (hasAny(q, ['validation page', 'scorecard', 'prior art', 'comparison matrix', 'वैलिडेशन', 'ਵੈਲੀਡੇਸ਼ਨ', 'स्कोरकार्ड'])) {
       api.goToTab?.('validation');
