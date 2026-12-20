@@ -10,42 +10,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Official Civic Header Stack (Tricolor -> Top Bar -> Identity -> Tabs) -->
+  <!-- Compact Official Civic Header (Tricolor -> Identity + Controls -> Tabs ~94px total) -->
   <header class="gov-header-shell">
     <div class="gov-tricolor-ribbon" aria-hidden="true"></div>
 
-    <!-- Navy Government Accessibility Bar -->
-    <div class="gov-top-bar">
-      <div class="gov-top-inner">
-        <div class="gov-emblem-badge">
-          <span class="gov-emblem-hi" lang="hi">दिल्ली प्रौद्योगिकी विश्वविद्यालय</span>
-          <span class="gov-divider">|</span>
-          <span class="gov-emblem-en">GOVT. OF NCT OF DELHI · DTU</span>
-          <span class="gov-divider">•</span>
-          <span class="gov-ministry-tag">Seva First Innovation Challenge 2026 Pilot</span>
-        </div>
-
-        <div class="gov-top-controls">
-          <a href="#main-content" class="gov-skip-link">Skip to Main Content</a>
-
-          <div class="gov-acc-group" role="group" aria-label="Text size">
-            <button type="button" class="gov-acc-btn" data-font-scale="0.92" title="Decrease font size">A-</button>
-            <button type="button" class="gov-acc-btn active" data-font-scale="1" title="Default font size">A</button>
-            <button type="button" class="gov-acc-btn" data-font-scale="1.08" title="Increase font size">A+</button>
-          </div>
-
-          <div class="theme-picker" role="group" aria-label="Portal theme">
-            <span class="theme-picker-label">Theme</span>
-            <button type="button" class="theme-swatch-btn swatch-nic active" data-theme-set="nic-classic" title="Civic Navy & Saffron (Default)" aria-label="Civic Navy light theme" aria-pressed="true"></button>
-            <button type="button" class="theme-swatch-btn swatch-forest" data-theme-set="forest-civic" title="Forest Civic Green" aria-label="Forest Civic green theme" aria-pressed="false"></button>
-            <button type="button" class="theme-swatch-btn swatch-plum" data-theme-set="royal-plum" title="Royal Heritage Plum" aria-label="Royal Heritage plum theme" aria-pressed="false"></button>
-            <button type="button" class="theme-swatch-btn swatch-slate" data-theme-set="midnight-gov" title="Evening Civic Slate" aria-label="Evening Civic Slate dark theme" aria-pressed="false"></button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Identity Header with Civic Wheel Emblem -->
     <div class="gov-identity-bar">
       <div class="gov-identity-inner">
         <a href="#overview" class="gov-brand-cluster" data-nav="overview">
@@ -66,22 +34,31 @@
             <circle cx="32" cy="32" r="2.2" fill="#138808" />
           </svg>
           <div>
-            <div class="gov-brand-eyebrow">Urban Mobility, Energy &amp; Heritage · Local Community Innovation</div>
-            <div class="gov-brand-title">TAAL <span class="hindi-title" lang="hi">ताल</span></div>
-            <div class="gov-brand-sub" id="navCorridorSub">Decision-Phase Coordination System · Chandni Chowk – Red Fort Pilot</div>
+            <div class="gov-brand-title">TAAL <span class="hindi-title" lang="hi">ताल</span> <span class="gov-brand-mini-tag">DTU · Seva First 2026</span></div>
+            <div class="gov-brand-sub" id="navCorridorSub">Chandni Chowk – Red Fort · Research Simulation</div>
           </div>
         </a>
 
         <div class="gov-header-right">
-          <span class="gov-badge-chip live">● Live Backend · SQLite</span>
-          <span class="gov-badge-chip">DPDP Act 2023</span>
-          <span class="gov-badge-chip">Stakeholders: DMRC · ASI · DISCOM</span>
+          <span class="gov-badge-chip live" id="headerSourceChip">● Live SQLite</span>
+          <a href="#main-content" class="gov-skip-link">Skip</a>
+          <div class="gov-acc-group" role="group" aria-label="Text size">
+            <button type="button" class="gov-acc-btn" data-font-scale="0.92" title="Decrease font size">A-</button>
+            <button type="button" class="gov-acc-btn active" data-font-scale="1" title="Default font size">A</button>
+            <button type="button" class="gov-acc-btn" data-font-scale="1.08" title="Increase font size">A+</button>
+          </div>
+          <div class="theme-picker" role="group" aria-label="Portal theme">
+            <button type="button" class="theme-swatch-btn swatch-nic active" data-theme-set="nic-classic" title="Civic Navy & Saffron (Default)" aria-label="Civic Navy light theme" aria-pressed="true"></button>
+            <button type="button" class="theme-swatch-btn swatch-forest" data-theme-set="forest-civic" title="Forest Civic Green" aria-label="Forest Civic green theme" aria-pressed="false"></button>
+            <button type="button" class="theme-swatch-btn swatch-plum" data-theme-set="royal-plum" title="Royal Heritage Plum" aria-label="Royal Heritage plum theme" aria-pressed="false"></button>
+            <button type="button" class="theme-swatch-btn swatch-slate" data-theme-set="midnight-gov" title="Evening Civic Slate" aria-label="Evening Civic Slate dark theme" aria-pressed="false"></button>
+          </div>
           <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
         </div>
       </div>
     </div>
 
-    <!-- Crisp Horizontal Navigation Tab Bar (Dharti Style) -->
+    <!-- Crisp Horizontal Navigation Tab Bar -->
     <div class="nav-tab-bar">
       <nav class="nav-links" id="navLinks" aria-label="Primary sections" role="tablist">
         <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
@@ -105,20 +82,20 @@
   <main class="page-shell" id="main-content">
     <!-- ==================== 1. OVERVIEW ==================== -->
     <section id="view-overview" class="view-section active" role="tabpanel" aria-label="Overview">
+      <!-- Signature TAAL Experience: Interactive UNISON -> POLYRHYTHM Morph -->
       <div class="hero-card hero-visual reveal">
         <div class="hero-visual-body">
           <div>
-            <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU</div>
+            <div class="eyebrow">Seva First Innovation Challenge 2026 · Local Community Innovation</div>
             <h1>Turning Delhi's unison into polyrhythm.</h1>
             <p>
-              Destinations stress out from <strong>synchronized visitor decisions</strong>, not total headcount.
-              Measure phase coherence, forecast transport-to-grid cascades, and spread demand without hurting trips or residents.
+              Same <strong>6,000 visitors</strong>, radically different stress. Toggle below to morph live simulated exit pulses from one synchronized crash into staggered polyrhythmic waves.
             </p>
           </div>
 
           <div class="corridor-bar">
             <label class="corridor-select-wrap">
-              <span class="corridor-select-label">Place</span>
+              <span class="corridor-select-label">Corridor</span>
               <select id="corridorSelect" class="corridor-select" aria-label="Select active corridor"></select>
             </label>
             <span class="source-pill" id="dataSourceBadge">Connecting…</span>
@@ -129,58 +106,64 @@
               <button id="btnUnison" class="btn-segment active" aria-pressed="true">Unison</button>
               <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
             </div>
-            <button class="btn-primary" data-jump="dpi">Open DPI Dial →</button>
+            <button type="button" class="btn-primary" id="btnLaunchDemoOverview">▶ 6-Act Jury Demo</button>
+            <button type="button" class="btn-secondary" data-jump="twin">Open Digital Twin →</button>
           </div>
           <p class="mode-note" id="modeNote">Loading live corridor calculation…</p>
         </div>
 
-        <div class="hero-media">
-          <img id="heroCorridorImg" src="images/red-fort.jpg" alt="Active Delhi heritage corridor at twilight">
-          <div class="hero-media-caption">
+        <div class="hero-pulse-stage">
+          <div class="pulse-stage-head">
+            <span class="pulse-stage-badge" id="pulseStageBadge">UNISON → POLYRHYTHM</span>
+            <span class="pulse-stage-meta" id="pulseStageMeta">Seed 42 · Identical 6,000 visitors</span>
+          </div>
+          <canvas id="overviewPulseCanvas" width="540" height="220" aria-label="Interactive Unison to Polyrhythm visitor wave morph"></canvas>
+          <div class="pulse-stage-foot">
+            <img class="pulse-thumb" id="heroCorridorImg" src="images/red-fort.jpg" alt="Active Delhi heritage corridor">
             <div>
               <strong id="heroImgTitle">Red Fort · Lahore Gate</strong>
-              <span id="heroImgSub">Old Delhi · Sound &amp; Light Exit Pilot</span>
+              <span id="heroImgSub">Old Delhi · Synthetic Pilot Scenario</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Real Computed KPI Strip -->
+      <!-- Real Computed KPI Strip (Clickable — jumps directly to each module!) -->
       <div class="kpi-grid">
-        <article class="kpi-card reveal reveal-delay-1">
+        <button type="button" class="kpi-card kpi-clickable reveal reveal-delay-1" data-jump="dpi">
           <span class="kpi-label">Window DPI R(t)</span>
           <span class="kpi-value" id="valDpi">—</span>
-          <span class="kpi-sub" id="capDpi">Computing…</span>
+          <span class="kpi-sub" id="capDpi">Open DPI Dial →</span>
           <div class="progress-track"><div id="barDpi" class="bar-fill alert" style="width: 0%;"></div></div>
-        </article>
+        </button>
 
-        <article class="kpi-card reveal reveal-delay-2">
+        <button type="button" class="kpi-card kpi-clickable reveal reveal-delay-2" data-jump="twin">
           <span class="kpi-label">Peak Gate Wait</span>
           <span class="kpi-value" id="valGate">—</span>
-          <span class="kpi-sub" id="capGate">Peak queue</span>
+          <span class="kpi-sub" id="capGate">Open Digital Twin →</span>
           <div class="progress-track"><div id="barGate" class="bar-fill alert" style="width: 0%;"></div></div>
-        </article>
+        </button>
 
-        <article class="kpi-card reveal reveal-delay-3">
+        <button type="button" class="kpi-card kpi-clickable reveal reveal-delay-3" data-jump="systems">
           <span class="kpi-label">11kV Feeder Load</span>
           <span class="kpi-value" id="valFeeder">—</span>
-          <span class="kpi-sub" id="capFeeder">Rated / derated</span>
+          <span class="kpi-sub" id="capFeeder">Open Thermal Cutaway →</span>
           <div class="progress-track"><div id="barFeeder" class="bar-fill alert" style="width: 0%;"></div></div>
-        </article>
+        </button>
 
-        <article class="kpi-card reveal reveal-delay-4">
+        <button type="button" class="kpi-card kpi-clickable reveal reveal-delay-4" data-jump="validation">
           <span class="kpi-label">Effective Capacity</span>
           <span class="kpi-value" id="valCapacity">—</span>
-          <span class="kpi-sub" id="capCapacity">Binary-search throughput</span>
+          <span class="kpi-sub" id="capCapacity">Open Evidence Lab →</span>
           <div class="progress-track"><div id="barCapacity" class="bar-fill success" style="width: 0%;"></div></div>
-        </article>
+        </button>
 
-        <article class="kpi-card reveal reveal-delay-4">
+        <button type="button" class="kpi-card kpi-clickable reveal reveal-delay-4" data-jump="twin">
           <span class="kpi-label">Resident Shield</span>
           <span class="kpi-value" id="valShield">—</span>
-          <span class="kpi-sub" id="capShield">Noise &amp; curfew guard</span>
+          <span class="kpi-sub" id="capShield">Inspect Vetoes →</span>
           <div class="progress-track"><div id="barShield" class="bar-fill success" style="width: 100%;"></div></div>
-        </article>
+        </button>
       </div>
 
       <!-- Spacious Workspace Directory -->
@@ -234,7 +217,10 @@
           <h1>Decision-Phase Index Observatory</h1>
           <p>Visualizes how tightly visitor decisions cluster in a 60-minute pacemaker window. Outer density petals, particles, and the vector arrow recompute live from the backend.</p>
         </div>
-        <span class="tag" id="dpiTag">Live Math</span>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="btnToggleBimodal" aria-pressed="false">Test Bimodal Cancellation (R1 vs R2)</button>
+          <span class="tag" id="dpiTag">Live Math</span>
+        </div>
       </div>
 
       <article class="panel reveal">
@@ -246,13 +232,18 @@
               <span class="legend-item"><i class="dot dot-w2"></i> Wave 2</span>
               <span class="legend-item"><i class="dot dot-w3"></i> Wave 3</span>
               <span class="legend-item"><i class="dot dot-w4"></i> Wave 4</span>
+              <span class="legend-item"><i class="dot dot-base"></i> Baseline Vector</span>
             </div>
           </div>
 
           <div class="dpi-stats-col">
             <div class="dpi-stat-box primary">
-              <span class="dpi-stat-name">Window Coherence R(t)</span>
+              <span class="dpi-stat-name">Window Coherence R₁(t)</span>
               <span class="dpi-stat-val" id="obsWinR">—</span>
+            </div>
+            <div class="dpi-stat-box">
+              <span class="dpi-stat-name">2nd Harmonic R₂ (Bimodal)</span>
+              <span class="dpi-stat-val" id="obsR2">—</span>
             </div>
             <div class="dpi-stat-box">
               <span class="dpi-stat-name">24-Hour Clock DPI</span>
@@ -267,15 +258,12 @@
               <span class="dpi-stat-val" id="obsVar">—</span>
             </div>
             <div class="dpi-stat-box">
-              <span class="dpi-stat-name">Crowd / Event Volume N</span>
-              <span class="dpi-stat-val" id="obsN">—</span>
-            </div>
-            <div class="dpi-stat-box">
               <span class="dpi-stat-name">Herding Index (HHI)</span>
               <span class="dpi-stat-val" id="obsHhi">—</span>
             </div>
           </div>
         </div>
+        <div class="callout" id="bimodalAlertBox" style="display:none;"></div>
 
         <div class="controls-strip">
           <div class="slider-control">
@@ -336,8 +324,27 @@
           <h1>90-Minute Cascade Lag Map</h1>
           <p id="cascadeSubtitle">How one synchronized exit propagates through gates, transit, EV chargers, and the 11kV distribution transformer.</p>
         </div>
-        <span class="tag">DISCOM Lookahead</span>
+        <span class="tag">Synced to Digital Twin</span>
       </div>
+
+      <!-- Time-Dependent Animated Cascade Flow Network (Driven by real Twin timeline!) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Interactive Propagation Flow (Synced to Twin Clock)</h2>
+            <p class="panel-desc">Watch demand pulse across infrastructure in real simulated time. Path width and speed scale with actual flow load.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="cascadePlayBtn">▶ Play</button>
+            <input type="range" id="cascadeScrubber" class="twin-scrubber" min="0" max="89" value="0" style="width:180px;" aria-label="Cascade timeline scrubber">
+            <span class="tag" id="cascadeClockLbl">T + 0 min</span>
+          </div>
+        </div>
+        <div class="twin-svg-wrap" style="padding:12px;">
+          <svg id="cascadeFlowSvg" viewBox="0 0 880 170" aria-label="Animated time-dependent cascade flow network"></svg>
+        </div>
+        <div class="callout" id="cascadeReadoutBar">Loading synchronized flow state…</div>
+      </article>
 
       <div class="grid-2">
         <article class="panel reveal">
@@ -424,7 +431,8 @@
         </div>
         <div class="btn-row">
           <span class="sse-pill"><span class="sse-dot"></span><span id="sseStatus">CONNECTING</span></span>
-          <button type="button" class="btn-primary" id="btnRunJuryDemo">▶ Run 3-Min Jury Demo</button>
+          <button type="button" class="btn-secondary" id="btnShowQrModal">QR / LAN Link</button>
+          <button type="button" class="btn-primary" id="btnRunJuryDemo">▶ 6-Act Jury Demo</button>
         </div>
       </div>
 
@@ -466,6 +474,25 @@
         </div>
         <div class="parallel-kpi-strip" id="parallelKpiStrip"></div>
         <div class="callout success" id="parallelVerdict">Computing matched simulation…</div>
+
+        <!-- Honest Visual Comparisons: Stacked Waiting Time + Dual Time-Series -->
+        <div class="parallel-charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <strong>Forced Queue vs. Voluntary Stagger (person-min)</strong>
+              <span class="tag">Honest Trade-Off</span>
+            </div>
+            <svg id="stackedWaitSvg" viewBox="0 0 420 175" aria-label="Stacked bar comparison of forced queue waiting and voluntary exit stagger"></svg>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <strong>Gate Queue &amp; Feeder Load Over Time</strong>
+              <span class="tag" id="tsSyncTag">Playhead Synced</span>
+            </div>
+            <canvas id="parallelTsCanvas" width="460" height="175" aria-label="Synchronized baseline versus TAAL time-series chart"></canvas>
+          </div>
+        </div>
+
         <div class="table-scroll">
           <table class="data-table">
             <thead>
@@ -515,7 +542,7 @@
             <input type="number" id="labSeed" value="42" min="1" max="99999">
           </div>
         </div>
-        <div class="callout" id="mcResultBox" style="display:none;"></div>
+        <div class="mc-result-wrap" id="mcResultBox" style="display:none;"></div>
         <div class="place-list" id="savedScenariosList"></div>
       </article>
 
@@ -539,7 +566,10 @@
               <h2>Live Visitor QR Feedback Loop</h2>
               <p class="panel-desc">Open <code>/visitor</code> in a second tab to accept, reject, or swap back—live updates arrive via SSE.</p>
             </div>
-            <a href="/visitor" target="_blank" class="btn-primary">Open /visitor ↗</a>
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" id="btnOpenQrFromCard">Phone QR</button>
+              <a href="/visitor" target="_blank" class="btn-primary">Open /visitor ↗</a>
+            </div>
           </div>
           <div class="visitor-counts-grid">
             <div class="mini-stat"><div class="mini-stat-label">Pending</div><div class="mini-stat-value" id="vcPending">0</div></div>
@@ -598,14 +628,20 @@
         </div>
       </div>
 
+      <!-- Visual Schematics Synced to Twin Timeline -->
       <div class="grid-2">
         <article class="panel reveal">
           <div class="panel-head">
-            <h2>Dual-Station Transit Splitter</h2>
-            <span class="tag">Headway Sync</span>
+            <div>
+              <h2>Metro Yellow &amp; Violet Line Schematic</h2>
+              <p class="panel-desc">Research simulation of passenger arrival distribution across Lal Qila &amp; Chandni Chowk stations.</p>
+            </div>
+            <span class="tag" id="metroSyncClock">T + 0 min</span>
           </div>
-          <p class="panel-desc">Balances exit pulses between the primary and alternate stations using Phase Credits.</p>
-          <div class="compare-2">
+          <div class="schematic-wrap">
+            <svg id="metroSchematicSvg" viewBox="0 0 460 190" aria-label="Yellow and Violet Line Metro passenger balancing schematic"></svg>
+          </div>
+          <div class="compare-2" style="margin-top:8px;">
             <div class="station-card crowded">
               <h3 id="sysPrimaryName">Primary Station</h3>
               <p class="station-stat">Peak Platform: <strong id="sysPrimaryPeople">—</strong></p>
@@ -614,7 +650,7 @@
             </div>
             <div class="station-card clear">
               <h3 id="sysAltName">Alternate Station</h3>
-              <p class="station-stat">Suggested Shift: <strong>+40 Phase Credits</strong></p>
+              <p class="station-stat">Suggested Shift: <strong>+40 Demo Credits</strong></p>
               <p class="station-stat">Mode: <strong id="sysModeLabel">Unison</strong></p>
               <span class="station-badge badge-success">Relief Corridor</span>
             </div>
@@ -624,10 +660,15 @@
 
         <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
-            <h2>Transformer Thermal Physics</h2>
-            <span class="tag">IEEE C57.91</span>
+            <div>
+              <h2>Transformer Thermal Cutaway</h2>
+              <p class="panel-desc">Simplified IEEE C57.91-inspired thermal model (research simulation, not live DISCOM telemetry).</p>
+            </div>
+            <span class="tag">IEEE-Inspired</span>
           </div>
-          <p class="panel-desc">Ambient derating, top-oil, hot-spot winding temperature, and Arrhenius insulation aging.</p>
+          <div class="schematic-wrap">
+            <svg id="transformerCutawaySvg" viewBox="0 0 460 190" aria-label="Transformer cutaway with calibrated top-oil and hot-spot temperatures"></svg>
+          </div>
           <div class="thermal-metrics">
             <div class="mini-stat">
               <div class="mini-stat-label">Ambient Heat</div>
@@ -656,21 +697,27 @@
 
       <article class="panel reveal">
         <div class="panel-head">
-          <h2>E-Rickshaw Battery Swap Virtual Power Plant</h2>
-          <span class="tag">Peak Shaving</span>
+          <div>
+            <h2>E-Rickshaw Battery Swap Virtual Power Plant</h2>
+            <p class="panel-desc">Illustrative depot buffer bars responding to the active Twin timeline's fleet SoC &amp; charger load.</p>
+          </div>
+          <span class="tag">Simulated Depots</span>
         </div>
-        <div class="grid-3">
+        <div class="grid-3" id="depotVppGrid">
           <div class="item-card">
-            <div class="item-card-top"><h3>Mori Gate Hub</h3><span class="score-chip score-green">Active</span></div>
-            <p>30 swap docks · absorbs daytime solar and pauses grid draw during the evening exit wave.</p>
+            <div class="item-card-top"><h3>Mori Gate Hub</h3><span class="score-chip score-green" id="depot1State">Active</span></div>
+            <div class="progress-track" style="margin:6px 0;"><div class="bar-fill success" id="depot1Bar" style="width:74%;"></div></div>
+            <p>30 swap docks · <span id="depot1Text">74% buffered · pauses grid draw during peak exit.</span></p>
           </div>
           <div class="item-card">
-            <div class="item-card-top"><h3>Kashmere Gate Hub</h3><span class="score-chip score-green">Active</span></div>
-            <p>42 swap docks · 90-second battery exchange eliminates idle fast-charging queues.</p>
+            <div class="item-card-top"><h3>Kashmere Gate Hub</h3><span class="score-chip score-green" id="depot2State">Active</span></div>
+            <div class="progress-track" style="margin:6px 0;"><div class="bar-fill success" id="depot2Bar" style="width:82%;"></div></div>
+            <p>42 swap docks · <span id="depot2Text">82% buffered · 90s battery exchange.</span></p>
           </div>
           <div class="item-card">
-            <div class="item-card-top"><h3>Asaf Ali Depot</h3><span class="score-chip score-gold">Standby Buffer</span></div>
-            <p>Shaves feeder load automatically when 11kV transformer approaches 85% derated limit.</p>
+            <div class="item-card-top"><h3>Asaf Ali Depot</h3><span class="score-chip score-gold" id="depot3State">Standby</span></div>
+            <div class="progress-track" style="margin:6px 0;"><div class="bar-fill" id="depot3Bar" style="width:60%; background:var(--warning);"></div></div>
+            <p>Buffer reserve · <span id="depot3Text">Triggers curtailment above 85% feeder limit.</span></p>
           </div>
         </div>
       </article>
@@ -771,13 +818,16 @@
             <div class="route-card open">
               <h3>Open Arterial (0% Shade)</h3>
               <div class="route-temp text-danger" id="coolOpenTemp">49.5°C <span>perceived</span></div>
-              <p>Radiant asphalt adds +3.5°C above ambient air temperature.</p>
+              <div class="heat-bar-track"><div class="heat-bar-fill hot" id="coolOpenBar" style="width:92%;"></div></div>
+              <p>Radiant asphalt adds +3.5°C above ambient air temperature (model proxy).</p>
             </div>
             <div class="route-card cool">
               <h3>Shaded Katra Arcade (85% Shade)</h3>
               <div class="route-temp text-teal" id="coolShadeTemp">39.8°C <span>perceived</span></div>
-              <p>Vaulted heritage arches provide passive ventilation and evaporative relief.</p>
+              <div class="heat-bar-track"><div class="heat-bar-fill cool" id="coolShadeBar" style="width:68%;"></div></div>
+              <p>Vaulted heritage arches provide passive shade relief (illustrative estimate).</p>
             </div>
+            <p style="font-size:0.76rem;color:var(--text-muted);">* Demo quotas, merchant vouchers, and Equal-Delight scores are synthetic prototype values — not live merchant integrations.</p>
           </div>
         </article>
 
@@ -834,6 +884,24 @@
         </div>
         <div class="formula-grid" id="scienceDiagBox" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
           <div class="formula-card">Loading scientific diagnostics…</div>
+        </div>
+
+        <!-- Visual Evidence Plots: Actual vs Predicted OLS + Reflexive Solver Convergence -->
+        <div class="parallel-charts-grid" style="margin-top:8px;">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <strong>Out-of-Sample Actual vs. Predicted (70/30 Split)</strong>
+              <span class="tag">Synthetic Experiment</span>
+            </div>
+            <canvas id="olsScatterCanvas" width="460" height="210" aria-label="Out-of-sample OLS Actual versus Predicted scatter plot"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <strong>Reflexive Fixed-Point Solver Trace</strong>
+              <span class="tag">Damped vs. Oscillating</span>
+            </div>
+            <svg id="reflexiveConvSvg" viewBox="0 0 440 210" aria-label="Reflexive forecasting convergence and oscillation comparison"></svg>
+          </div>
         </div>
       </article>
 
@@ -961,6 +1029,16 @@
         </div>
       </div>
 
+      <!-- 6-Step Visual Data Pipeline -->
+      <div class="pipeline-bar reveal" id="dataPipelineBar" aria-label="Data ingestion pipeline stages">
+        <div class="pipe-step active" data-step="1"><span>1</span>Source</div>
+        <div class="pipe-step" data-step="2"><span>2</span>Preview</div>
+        <div class="pipe-step" data-step="3"><span>3</span>Validate</div>
+        <div class="pipe-step" data-step="4"><span>4</span>Privacy</div>
+        <div class="pipe-step" data-step="5"><span>5</span>Commit</div>
+        <div class="pipe-step" data-step="6"><span>6</span>Analysis</div>
+      </div>
+
       <div class="grid-2">
         <article class="panel reveal">
           <div class="panel-head">
@@ -1027,15 +1105,20 @@
         <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
             <h2>2. Upload CSV / JSON Document</h2>
-            <span class="tag">DPDP Scrubber ON</span>
+            <span class="tag">PII Scrubber (Prototype)</span>
           </div>
-          <p class="panel-desc">Upload real footfall or gate timestamp files for the active corridor. Any PII columns (name, phone, email, Aadhaar, IP) are stripped automatically.</p>
+          <p class="panel-desc">Preview rows before uploading. Common PII columns (name, phone, email, Aadhaar, IP) are stripped automatically. Note: column stripping + optional Laplace noise is a prototype safeguard, not a legal compliance guarantee.</p>
 
           <label class="dropzone" id="uploadDropzone">
             <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json">
             <strong id="dropzoneLabel">Click to choose a CSV / JSON file, or drag &amp; drop here</strong>
             <div class="place-row-meta" style="margin-top: 6px;">Columns: <code>timestamp, node, event_type, count</code></div>
           </label>
+
+          <div id="csvPreviewWrap" class="csv-preview-wrap" style="display:none;">
+            <div class="place-row-meta" id="csvPreviewMeta"></div>
+            <div class="table-scroll"><table class="data-table" id="csvPreviewTable"></table></div>
+          </div>
 
           <div class="checkbox-row">
             <label><input type="checkbox" id="chkReplace" checked> Replace previous events on this place</label>
@@ -1435,9 +1518,9 @@
           </p>
         </div>
         <div class="gov-footer-badges">
-          <span class="gov-compliance-pill">DPDP ACT 2023 COMPLIANT</span>
-          <span class="gov-compliance-pill">GIGW ACCESSIBLE</span>
-          <span class="gov-compliance-pill">C++20 + PYTHON / SQLITE</span>
+          <span class="gov-compliance-pill">DPDP-INSPIRED PII SCRUB</span>
+          <span class="gov-compliance-pill">GIGW-STYLE ACCESSIBILITY</span>
+          <span class="gov-compliance-pill">PYTHON / SQLITE / C++20</span>
           <span class="gov-compliance-pill">OFFLINE EN / HI / PA VOICE</span>
         </div>
       </div>
@@ -1447,6 +1530,56 @@
       </div>
     </div>
   </footer>
+
+  <!-- 6-Act Orchestrated Jury Demo Stepper Bar (Docked bottom-center, non-blocking) -->
+  <aside class="jury-demo-bar" id="juryDemoBar" hidden aria-label="6-Act Jury Demonstration Controls">
+    <div class="jury-demo-head">
+      <div class="jury-act-pills" id="juryActPills"></div>
+      <div class="jury-demo-btns">
+        <button type="button" class="jd-btn" id="jdPrev" title="Previous act">← Prev</button>
+        <button type="button" class="jd-btn jd-primary" id="jdPlay">⏸ Pause</button>
+        <button type="button" class="jd-btn" id="jdNext" title="Next act">Next →</button>
+        <button type="button" class="jd-btn" id="jdExit" title="Exit demo">✕ Exit</button>
+      </div>
+    </div>
+    <div class="jury-demo-caption">
+      <strong id="jdTitle">ACT 1 — THE PROBLEM</strong>
+      <span id="jdNote">Loading deterministic scenario…</span>
+    </div>
+  </aside>
+
+  <!-- QR / LAN Reachability Modal (Zero external APIs) -->
+  <div class="taal-modal-backdrop" id="qrModal" hidden>
+    <div class="taal-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="panel-head">
+        <h2 id="qrModalTitle">Open Visitor Portal on Phone / Second Tab</h2>
+        <button type="button" class="btn-secondary" id="btnCloseQrModal">Close</button>
+      </div>
+      <p class="panel-desc">A phone scanning <code>127.0.0.1</code> cannot reach your computer. Use the LAN URL below when on the same Wi-Fi, or use the two-tab fallback.</p>
+      <div class="qr-info-grid">
+        <div class="insp-row"><span>Same-Computer Tab</span><a id="qrLocalLink" href="/visitor" target="_blank">/visitor ↗</a></div>
+        <div class="insp-row"><span>Phone LAN URL</span><strong id="qrLanUrl">Detecting…</strong></div>
+        <div class="insp-row"><span>Server Exposure</span><span id="qrExposureBadge" class="tag">Checking…</span></div>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="btn-primary" id="btnCopyLanUrl">Copy LAN URL</button>
+        <a href="/visitor" target="_blank" class="btn-secondary">Open 2nd Tab Demo ↗</a>
+      </div>
+      <p class="place-row-meta" id="qrHintText" style="margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- Explicit Confirmation Modal for Destructive Operations -->
+  <div class="taal-modal-backdrop" id="confirmModal" hidden>
+    <div class="taal-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p class="panel-desc" id="confirmMessage">This will replace or clear existing records for the active corridor.</p>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn-primary" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -58,6 +58,7 @@ def init_extended_tables() -> None:
                 score REAL NOT NULL,
                 metrics_json TEXT NOT NULL,
                 overrides_json TEXT NOT NULL,
+                evaluation_steps_json TEXT NOT NULL DEFAULT '[]',
                 confidence TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
@@ -120,6 +121,9 @@ def init_extended_tables() -> None:
             );
             """
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -139,6 +143,9 @@ def log_audit(corridor_id: str, actor: str, action: str, summary: str, details: 
             """,
             (corridor_id, actor, action, summary, json.dumps(details or {}), _now()),
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -179,6 +186,9 @@ def save_scenario(corridor_id: str, name: str, seed: int, params: Dict[str, Any]
             "INSERT INTO scenarios (id, corridor_id, name, seed, params_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             (sid, corridor_id, name.strip() or "Custom Scenario", int(seed), json.dumps(params), now),
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -212,6 +222,9 @@ def delete_scenario(scenario_id: str) -> bool:
     conn = db.get_conn()
     try:
         cur = conn.execute("DELETE FROM scenarios WHERE id = ?", (scenario_id,))
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
         return cur.rowcount > 0
     finally:
@@ -232,17 +245,21 @@ def store_generated_interventions(corridor_id: str, candidates: List[Dict[str, A
                 INSERT INTO interventions (
                     id, corridor_id, key, title, action, trigger_text, expected_benefit,
                     inconvenience, constraint_status, failed_rules_json, status, score,
-                    metrics_json, overrides_json, confidence, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    metrics_json, overrides_json, evaluation_steps_json, confidence, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     iid, corridor_id, c["key"], c["title"], c["action"], c["trigger"],
                     c["expected_benefit"], c["inconvenience"], c["constraint_status"],
                     json.dumps(c["failed_rules"]), init_status, float(c["score"]),
-                    json.dumps(c["metrics"]), json.dumps(c["overrides"]), c["confidence"], now, now,
+                    json.dumps(c["metrics"]), json.dumps(c["overrides"]),
+                    json.dumps(c.get("evaluation_steps", [])), c["confidence"], now, now,
                 ),
             )
             saved.append({**c, "id": iid, "status": init_status, "created_at": now})
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -271,6 +288,7 @@ def list_interventions(corridor_id: str, limit: int = 20) -> List[Dict[str, Any]
             d["failed_rules"] = json.loads(d.pop("failed_rules_json") or "[]")
             d["metrics"] = json.loads(d.pop("metrics_json") or "{}")
             d["overrides"] = json.loads(d.pop("overrides_json") or "{}")
+            d["evaluation_steps"] = json.loads(d.pop("evaluation_steps_json", "[]") or "[]")
             out.append(d)
         return out
     finally:
@@ -302,6 +320,9 @@ def decide_intervention(intervention_id: str, action: str, actor: str = "operato
             "UPDATE interventions SET status = ?, updated_at = ? WHERE id = ?",
             (new_status, _now(), intervention_id),
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
         corridor_id = row["corridor_id"]
         title = row["title"]
@@ -346,6 +367,9 @@ def create_visitor_session(corridor_id: str, visitor_label: str = "Visitor") -> 
             """,
             (sid, corridor_id, visitor_label.strip()[:40] or "Visitor", opt["id"], opt["title"], opt["delay_min"], opt["credits"], opt["perk"], now, now),
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -425,6 +449,9 @@ def respond_visitor_session(session_id: str, decision: str) -> Dict[str, Any]:
         else:
             conn.execute("UPDATE visitor_sessions SET status = 'rejected', updated_at = ? WHERE session_id = ?", (now, session_id))
 
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -445,6 +472,9 @@ def redeem_visitor_credits(session_id: str, amount: int, merchant: str = "Demo L
             "INSERT INTO credit_ledger (session_id, tx_type, amount, idempotency_key, reason, created_at) VALUES (?, 'REDEEM_DEMO', ?, ?, ?, ?)",
             (session_id, -int(amount), f"redeem:{session_id}:{uuid.uuid4().hex[:6]}", f"Simulated demo voucher at {merchant}", _now()),
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()
@@ -509,6 +539,9 @@ def ingest_sensor_packet(payload: Dict[str, Any]) -> Dict[str, Any]:
             )
         except sqlite3.IntegrityError:
             duplicate = True
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(interventions)").fetchall()]
+        if "evaluation_steps_json" not in cols:
+            conn.execute("ALTER TABLE interventions ADD COLUMN evaluation_steps_json TEXT NOT NULL DEFAULT '[]'")
         conn.commit()
     finally:
         conn.close()

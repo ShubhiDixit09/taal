@@ -295,15 +295,20 @@ button {
   font-weight: 700;
 }
 
-/* Flowy Scroll Reveal */
+/* Flowy Scroll Reveal (never stuck invisible) */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(12px);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: revealSafety 0s linear 1.1s forwards;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+  animation: none;
+}
+@keyframes revealSafety {
+  to { opacity: 1; transform: translateY(0); }
 }
 .reveal-delay-1 { transition-delay: 0.05s; }
 .reveal-delay-2 { transition-delay: 0.1s; }
@@ -465,80 +470,118 @@ button {
 .swatch-plum   { background: linear-gradient(135deg, #4c2266 50%, #d98218 50%); }
 .swatch-slate  { background: linear-gradient(135deg, #1f252e 52%, #6d85a0 48%); }
 
-/* Main Identity Header */
+/* Main Identity Header (Compact ~52px bar) */
 .gov-identity-bar {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
 }
 
 .gov-identity-inner {
-  max-width: 1380px;
+  max-width: 1420px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 6px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-wrap: nowrap;
+  gap: 12px;
 }
 
 .gov-brand-cluster {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
+  min-width: 0;
 }
 
 .gov-emblem-svg {
-  width: 46px;
-  height: 46px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
 }
 
-.gov-brand-eyebrow {
-  font-size: 0.72rem;
+.gov-brand-mini-tag {
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+  letter-spacing: 0.02em;
 }
 
 .gov-brand-title {
-  font-size: 1.55rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--heading-top);
+  white-space: nowrap;
 }
 
 .gov-brand-title .hindi-title {
-  font-size: 1.38rem;
-  margin-left: 6px;
+  font-size: 1.08rem;
+  margin-left: 4px;
 }
 
 .gov-brand-sub {
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gov-header-right {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.gov-header-right .gov-skip-link {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.gov-header-right .gov-acc-btn {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.gov-header-right .gov-acc-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.gov-header-right .theme-picker {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.gov-header-right .theme-swatch-btn {
+  border-color: rgba(15, 23, 42, 0.25);
 }
 
 .gov-badge-chip {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  padding: 5px 10px;
+  padding: 3px 8px;
   border-radius: 4px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .gov-badge-chip.live {
@@ -1952,15 +1995,15 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 .nikki-speech-callout {
   position: relative;
-  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #002147 0%, #1e40af 100%);
   color: #ffffff;
-  padding: 9px 16px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
-  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.38);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
   white-space: nowrap;
   animation: nikkiFloat 3s ease-in-out infinite alternate;
 }
@@ -1984,12 +2027,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 .nikki-avatar-outer-ring {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #ffffff;
-  padding: 4px;
-  box-shadow: 0 8px 24px rgba(0, 24, 70, 0.28), 0 0 0 2.5px rgba(37, 99, 235, 0.28);
+  padding: 3px;
+  box-shadow: 0 6px 18px rgba(0, 24, 70, 0.24), 0 0 0 2px rgba(37, 99, 235, 0.24);
   flex-shrink: 0;
 }
 
@@ -2913,5 +2956,464 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   .twin-hero-thumb {
     width: 112px;
     height: 68px;
+  }
+}
+
+/* ==========================================================================
+   Elevated Visual Intelligence Components (Overview Pulse, Charts, Schematics,
+   7-Step Evaluation Trace, 6-Act Jury Demo Bar, Data Pipeline, Modals)
+   ========================================================================== */
+
+/* Signature Overview UNISON -> POLYRHYTHM Stage */
+.hero-pulse-stage {
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--border);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pulse-stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pulse-stage-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent-saffron);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.pulse-stage-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+#overviewPulseCanvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.pulse-stage-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-thumb {
+  width: 56px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.pulse-stage-foot strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--heading-top);
+}
+
+.pulse-stage-foot span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Clickable KPI Cards */
+.kpi-clickable {
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpi-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.dot-base {
+  background: #64748b;
+  border: 1.5px dashed var(--text-primary);
+}
+
+/* Parallel Realities & Validation Chart Cards */
+.parallel-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.chart-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--heading-top);
+}
+
+.chart-card canvas,
+.chart-card svg {
+  width: 100%;
+  height: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: block;
+}
+
+/* Schematic Wrappers (Metro & Transformer Cutaway) */
+.schematic-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+}
+
+.schematic-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Cool Corridor Heat Comparison Bars */
+.heat-bar-track {
+  height: 8px;
+  width: 100%;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.heat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.heat-bar-fill.hot { background: linear-gradient(90deg, #f59e0b, #dc2626); }
+.heat-bar-fill.cool { background: linear-gradient(90deg, #0ea5e9, #0d9488); }
+
+/* 7-Step Intervention Evaluation Trace */
+.eval-trace-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.eval-step-chip {
+  font-size: 0.67rem;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  line-height: 1.25;
+}
+
+.eval-step-chip strong {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--heading-top);
+}
+
+.eval-step-chip.ok { border-color: var(--success); background: var(--success-soft); }
+.eval-step-chip.warn { border-color: var(--warning); background: var(--warning-soft); }
+.eval-step-chip.fail { border-color: var(--danger); background: var(--danger-soft); }
+.eval-step-chip.neutral { opacity: 0.8; }
+
+/* Monte Carlo p10/p50/p90 Range Visual */
+.mc-result-wrap {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-bar-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 110px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+}
+
+.mc-track {
+  position: relative;
+  height: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.mc-range-band {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 999px;
+  opacity: 0.45;
+}
+
+.mc-median-pin {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 3px;
+  border-radius: 2px;
+}
+
+/* 6-Step Data Studio Pipeline & CSV Preview */
+.pipeline-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pipe-step {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.pipe-step span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.pipe-step.active {
+  border-color: var(--accent);
+  color: var(--heading-top);
+}
+
+.pipe-step.active span {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.pipe-step.done {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.pipe-step.done span {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.csv-preview-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.pii-col-flag {
+  color: var(--danger);
+  font-weight: 700;
+  text-decoration: line-through;
+}
+
+/* 6-Act Orchestrated Jury Demo Stepper Bar */
+.jury-demo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 140px));
+  background: var(--bg-topbar);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 153, 51, 0.55);
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  z-index: 9500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jury-demo-bar[hidden] { display: none; }
+
+.jury-demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jury-act-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.jury-act-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.jury-act-pill.active {
+  background: #ff9933;
+  color: #001f3f;
+  border-color: #ff9933;
+}
+
+.jury-act-pill.done {
+  background: rgba(16, 185, 129, 0.25);
+  color: #a7f3d0;
+  border-color: #10b981;
+}
+
+.jury-demo-btns {
+  display: flex;
+  gap: 5px;
+}
+
+.jd-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.jd-btn.jd-primary {
+  background: #ff9933;
+  color: #001f3f;
+  border-color: #ff9933;
+}
+
+.jury-demo-caption {
+  font-size: 0.76rem;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.jury-demo-caption strong {
+  color: #ffbe73;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* Accessible Modals (QR & Destructive Confirmation) */
+.taal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 9800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.taal-modal-backdrop[hidden] { display: none; }
+
+.taal-modal {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent-saffron);
+  border-radius: var(--radius-md);
+  width: min(500px, 100%);
+  padding: 20px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.qr-info-grid {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 960px) {
+  .parallel-charts-grid,
+  .pipeline-bar {
+    grid-template-columns: 1fr;
+  }
+  .pipeline-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gov-header-right .gov-badge-chip,
+  .gov-brand-mini-tag {
+    display: none;
+  }
+  .jury-demo-bar {
+    width: calc(100vw - 24px);
+    bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twin-edge-flow,
+  .twin-alert-ring,
+  .nikki-speech-callout {
+    animation: none !important;
   }
 }

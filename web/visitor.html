@@ -12,7 +12,22 @@
     .visitor-shell { max-width: 480px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
     .visitor-card { background: var(--bg-surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
     .visitor-demo-banner { background: var(--warning-soft); border: 1px solid var(--warning); color: var(--warning); font-size: 0.78rem; font-weight: 700; padding: 8px 12px; border-radius: 6px; text-align: center; }
-    .visitor-opt-box { background: var(--secondary-soft); border: 1.5px solid var(--secondary); border-radius: 10px; padding: 14px; }
+    .visitor-opt-box {
+      position: relative;
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--secondary-soft) 100%);
+      border: 1.5px solid var(--accent);
+      border-top: 5px solid var(--accent-saffron);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.22);
+      animation: passReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .visitor-opt-box.wave-2 { border-top-color: var(--wave-2); }
+    .visitor-opt-box.wave-3 { border-top-color: var(--wave-3); }
+    .visitor-opt-box.wave-4 { border-top-color: var(--wave-4); }
+    .pass-notch-divider { border-top: 1.5px dashed var(--border-strong); margin: 12px 0 8px; }
+    .pass-wave-pill { display: inline-block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; margin-bottom: 6px; letter-spacing: 0.04em; }
+    @keyframes passReveal { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .visitor-opt-box h2 { font-size: 1.08rem; color: var(--heading-top); margin-bottom: 4px; }
     .visitor-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 0.75rem; }
     .visitor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -59,10 +74,12 @@
         <span class="source-pill real-data" id="vStatusBadge">PENDING</span>
       </div>
 
-      <div class="visitor-opt-box">
-        <span class="node-role">Assigned Voluntary Alternative</span>
+      <div class="visitor-opt-box" id="vPassBox">
+        <span class="pass-wave-pill" id="vWavePill">POLYRHYTHM EXPERIENCE PASS</span>
+        <span class="node-role" style="display:block;">Assigned Voluntary Alternative (Zero Penalty to Decline)</span>
         <h2 id="vOptTitle">—</h2>
         <p class="panel-desc" id="vOptPerk">—</p>
+        <div class="pass-notch-divider"></div>
         <div class="visitor-meta">
           <span class="tag" id="vDelayTag">+0 min wave</span>
           <span class="tag" id="vCredTag">+0 Demo Cr</span>
@@ -120,6 +137,12 @@
         document.getElementById('vStatusBadge').textContent = s.status.toUpperCase();
         document.getElementById('vOptTitle').textContent = s.option_title;
         document.getElementById('vOptPerk').textContent = s.perk;
+        const passBox = document.getElementById('vPassBox');
+        const waveMatch = (s.option_title || '').match(/Wave\s*(\d)/i);
+        const wNum = waveMatch ? waveMatch[1] : '2';
+        if (passBox) passBox.className = `visitor-opt-box wave-${wNum}`;
+        const wPill = document.getElementById('vWavePill');
+        if (wPill) wPill.textContent = `WAVE ${wNum} · EXPERIENCE PASS`;
         document.getElementById('vDelayTag').textContent = `+${s.delay_min} min wave`;
         document.getElementById('vCredTag').textContent = `+${s.credits_offered} Demo Cr`;
         document.getElementById('vBalance').textContent = s.credit_balance;

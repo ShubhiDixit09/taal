@@ -165,6 +165,29 @@ class TestTaalScienceAndSafety(unittest.TestCase):
         self.assertLessEqual(res["taal_peak_queue"]["p10"], res["taal_peak_queue"]["p50"])
         self.assertLessEqual(res["taal_peak_queue"]["p50"], res["taal_peak_queue"]["p90"])
 
+    def test_14_evaluation_steps_persistence_and_ols_test_points(self) -> None:
+        params = {"crowd_size": 6000, "spread_min": 5.0, "sync_strength": 0.9, "compliance": 0.6, "gate_capacity_per_min": 150, "ambient_temp_c": 46}
+        par = simulation.run_parallel_realities(params, seed=42)
+        self.assertIn("error", par["taal"]["conservation"])
+        self.assertLess(par["taal"]["conservation"]["error"], 0.01)
+
+        gen = simulation.generate_candidate_interventions(params, seed=42)
+        store.store_generated_interventions("chandni-chowk-red-fort", gen["candidates"])
+        listed = store.list_interventions("chandni-chowk-red-fort", limit=10)
+        self.assertTrue(len(listed) > 0)
+        self.assertEqual(len(listed[0]["evaluation_steps"]), 7)
+
+        import random
+        rng = random.Random(11)
+        vols, dpis, stresses = [], [], []
+        for _ in range(50):
+            v = rng.uniform(1000, 5000)
+            d = rng.uniform(0.2, 0.85)
+            vols.append(v); dpis.append(d); stresses.append(0.01 * v + 120.0 * d + rng.gauss(0, 8))
+        ols = simulation.evaluate_time_aware_ols(vols, dpis, stresses)
+        self.assertTrue(len(ols["model_a"]["test_points"]) == ols["n_test"])
+        self.assertTrue(len(ols["model_b"]["test_points"]) == ols["n_test"])
+
 
 if __name__ == "__main__":
     unittest.main()

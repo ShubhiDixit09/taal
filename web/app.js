@@ -50,7 +50,14 @@
     rippleRadius: 0.0,
     displayWinR: 0.0,
     displayPsiText: '00:00',
+    activeTab: 'overview',
+    bimodalDemo: false,
+    baselineVecR: 0.87,
+    baselineVecPsi: 0.0,
+    analysisSeq: 0,
+    analysisAbort: null,
   };
+  window.TAAL_STATE = state;
 
   // Seed 140 smooth particle tracks (positions come from real backend particle_phases_rad!)
   for (let i = 0; i < 140; i++) {
@@ -176,6 +183,7 @@
 
   function activateTab(tabId, updateHash = true) {
     const target = VALID_TABS.includes(tabId) ? tabId : 'overview';
+    state.activeTab = target;
 
     navTabs.forEach((tab) => {
       const isActive = tab.dataset.tab === target;
@@ -205,7 +213,12 @@
     }
     if (target === 'dpi' && state.analysis) {
       drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
+      kickKuramotoLoop();
     }
+    if (target === 'overview') {
+      kickOverviewPulseLoop();
+    }
+    window.dispatchEvent(new CustomEvent('taal:tabchange', { detail: { tab: target } }));
   }
 
   navTabs.forEach((tab, idx) => {
@@ -271,11 +284,21 @@
   }
 
   async function loadAnalysis() {
+    const seq = ++state.analysisSeq;
+    if (state.analysisAbort) state.analysisAbort.abort();
+    const ctrl = new AbortController();
+    state.analysisAbort = ctrl;
     const url = `/api/corridors/${encodeURIComponent(state.activeCorridorId)}/analysis?mode=${state.mode}&compliance=${state.compliance.toFixed(2)}&ambient=${state.ambientTemp.toFixed(1)}`;
-    const data = await apiFetch(url);
-    state.analysis = data;
-    applyAnalysisToUI(data);
-    triggerRipple();
+    try {
+      const data = await apiFetch(url, { signal: ctrl.signal });
+      if (seq !== state.analysisSeq) return; // Discard stale out-of-order response
+      state.analysis = data;
+      applyAnalysisToUI(data);
+      triggerRipple();
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      throw err;
+    }
   }
 
   async function loadIngestLogs() {
@@ -347,6 +370,10 @@
       badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} rows)` : 'Model Baseline';
       badge.classList.toggle('real-data', isReal);
     }
+    const hdrChip = document.getElementById('headerSourceChip');
+    if (hdrChip) {
+      hdrChip.textContent = isReal ? `● ${formatSourceLabel(d.data_source)}` : '● Synthetic SQLite';
+    }
 
     const modeNote = document.getElementById('modeNote');
     if (modeNote) {
@@ -398,20 +425,56 @@
     setText('obsN', d.total_visitors.toLocaleString());
     setText('obsHhi', `${d.herding.hhi.toFixed(3)} ${d.herding.herding_risk ? '(Risk)' : '(OK)'}`);
 
-    // Feed real 60-min pacemaker-window animation targets to Kuramoto Canvas
-    state.targetVecR = kw.r;
-    state.targetVecPsi = kw.psi_rad;
-    state.displayWinR = kw.r;
-    state.displayPsiText = k24.mean_time;
-    state.targetHist = kw.histogram && kw.histogram.length === 24 ? kw.histogram : new Array(24).fill(0);
+    // Keep baseline vector for comparison overlay on DPI dial
+    if (d.mode === 'unison') {
+      state.baselineVecR = kw.r;
+      state.baselineVecPsi = kw.psi_rad;
+    }
 
-    const pList = d.particle_phases_rad || [];
-    if (pList.length) {
-      state.particles.forEach((p, idx) => {
-        const src = pList[idx % pList.length];
-        p.target = src.phase;
-        p.wave = src.wave;
+    // Cool-corridor interactive heat bars (Places view)
+    const openT = Number(d.ambient_temp_c || 46) + 3.5;
+    const shadeT = Number(d.ambient_temp_c || 46) - 6.2;
+    const openBar = document.getElementById('coolOpenBar');
+    const shadeBar = document.getElementById('coolShadeBar');
+    if (openBar) openBar.style.width = `${Math.min(100, Math.max(20, (openT / 55) * 100))}%`;
+    if (shadeBar) shadeBar.style.width = `${Math.min(100, Math.max(15, (shadeT / 55) * 100))}%`;
+
+    // Overview pulse badge update
+    const pBadge = document.getElementById('pulseStageBadge');
+    const pMeta = document.getElementById('pulseStageMeta');
+    if (pBadge) pBadge.textContent = d.mode === 'unison' ? `UNISON · R=${kw.r.toFixed(2)}` : `POLYRHYTHM · R=${kw.r.toFixed(2)}`;
+    if (pMeta) pMeta.textContent = `${d.total_visitors.toLocaleString()} visitors · Peak Q ${Math.round(q.peak_queue).toLocaleString()}`;
+
+    if (!state.bimodalDemo) {
+      // Compute approximate R2 from histogram when not in bimodal demo
+      const hist = kw.histogram && kw.histogram.length === 24 ? kw.histogram : new Array(24).fill(0);
+      let c2 = 0, s2 = 0, wSum = 0;
+      hist.forEach((v, idx) => {
+        const ang = (idx / 24) * Math.PI * 2;
+        c2 += v * Math.cos(2 * ang);
+        s2 += v * Math.sin(2 * ang);
+        wSum += v;
       });
+      const r2Approx = wSum > 0 ? Math.hypot(c2, s2) / wSum : 0;
+      setText('obsR2', r2Approx.toFixed(3));
+      const bBox = document.getElementById('bimodalAlertBox');
+      if (bBox) bBox.style.display = 'none';
+
+      // Feed real 60-min pacemaker-window animation targets to Kuramoto Canvas
+      state.targetVecR = kw.r;
+      state.targetVecPsi = kw.psi_rad;
+      state.displayWinR = kw.r;
+      state.displayPsiText = k24.mean_time;
+      state.targetHist = hist;
+
+      const pList = d.particle_phases_rad || [];
+      if (pList.length) {
+        state.particles.forEach((p, idx) => {
+          const src = pList[idx % pList.length];
+          p.target = src.phase;
+          p.wave = src.wave;
+        });
+      }
     }
 
     // Queue chart
@@ -695,10 +758,81 @@
   const fileInput = document.getElementById('fileInput');
   const dropLabel = document.getElementById('dropzoneLabel');
 
+  // In-page confirmation modal (replaces native confirm())
+  function openConfirm(title, message) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('confirmModal');
+      if (!modal) { resolve(window.confirm(message)); return; }
+      const t = document.getElementById('confirmTitle');
+      const m = document.getElementById('confirmMessage');
+      const ok = document.getElementById('confirmOk');
+      const cancel = document.getElementById('confirmCancel');
+      if (t) t.textContent = title;
+      if (m) m.textContent = message;
+      modal.hidden = false;
+      const cleanup = (val) => {
+        modal.hidden = true;
+        ok.onclick = null;
+        cancel.onclick = null;
+        resolve(val);
+      };
+      ok.onclick = () => cleanup(true);
+      cancel.onclick = () => cleanup(false);
+    });
+  }
+  window.TAAL_CONFIRM = openConfirm;
+
+  function setPipelineStep(stepNum) {
+    document.querySelectorAll('#dataPipelineBar .pipe-step').forEach((el) => {
+      const n = Number(el.dataset.step);
+      el.classList.toggle('done', n < stepNum);
+      el.classList.toggle('active', n === stepNum);
+    });
+  }
+
+  const PII_RE = /^(name|full_?name|phone|mobile|email|aadhaar|aadhar|pan|ip|ip_?address|user_?id|device_?mac)$/i;
+
+  async function previewSelectedFile(file) {
+    const wrap = document.getElementById('csvPreviewWrap');
+    const meta = document.getElementById('csvPreviewMeta');
+    const tbl = document.getElementById('csvPreviewTable');
+    if (!file || !wrap || !meta || !tbl) return;
+    setPipelineStep(2);
+    try {
+      const raw = await file.text();
+      let headers = [];
+      let rows = [];
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(raw);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.events || []);
+        if (arr.length) {
+          headers = Object.keys(arr[0]);
+          rows = arr.slice(0, 6).map((obj) => headers.map((h) => String(obj[h] ?? '')));
+        }
+      } else {
+        const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length) {
+          headers = lines[0].split(',').map((s) => s.trim());
+          rows = lines.slice(1, 7).map((l) => l.split(',').map((s) => s.trim()));
+        }
+      }
+      const piiCols = headers.filter((h) => PII_RE.test(h));
+      meta.innerHTML = `Previewing <strong>${rows.length}</strong> sample rows · ${piiCols.length ? `<span class="pii-col-flag">PII flagged to strip: ${escapeHtml(piiCols.join(', '))}</span>` : '<span class="text-success">No common PII column names detected</span>'}`;
+      tbl.innerHTML = `<thead><tr>${headers.map((h) => `<th class="${PII_RE.test(h) ? 'pii-col-flag' : ''}">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      wrap.style.display = 'block';
+      setPipelineStep(3);
+    } catch (err) {
+      meta.innerHTML = `<span class="text-danger">Preview parse error: ${escapeHtml(err.message)}</span>`;
+      tbl.innerHTML = '';
+      wrap.style.display = 'block';
+    }
+  }
+
   if (fileInput) {
     fileInput.addEventListener('change', (e) => {
       state.selectedFile = e.target.files[0] || null;
       if (dropLabel) dropLabel.textContent = state.selectedFile ? `Selected: ${state.selectedFile.name}` : 'Click to choose a CSV / JSON file, or drag & drop here';
+      if (state.selectedFile) previewSelectedFile(state.selectedFile);
     });
   }
   if (dropzone) {
@@ -709,6 +843,7 @@
       if (f) {
         state.selectedFile = f;
         if (dropLabel) dropLabel.textContent = `Selected: ${f.name}`;
+        previewSelectedFile(f);
       }
     });
   }
@@ -718,11 +853,16 @@
       showToast('Please select a CSV or JSON file first.');
       return;
     }
+    const replace = document.getElementById('chkReplace')?.checked ?? true;
+    if (replace) {
+      const ok = await openConfirm('Replace existing events?', `Uploading "${state.selectedFile.name}" will replace all previously uploaded events for the active corridor. Continue?`);
+      if (!ok) return;
+    }
+    setPipelineStep(4);
     try {
       const text = await state.selectedFile.text();
       const fmt = state.selectedFile.name.toLowerCase().endsWith('.json') ? 'json' : 'csv';
       const applyDp = document.getElementById('chkDp')?.checked || false;
-      const replace = document.getElementById('chkReplace')?.checked ?? true;
 
       const res = await apiFetch('/api/ingest/upload', {
         method: 'POST',
@@ -735,26 +875,33 @@
           replace,
         }),
       });
-
+      setPipelineStep(5);
       const box = document.getElementById('uploadResultBox');
       if (box) {
         box.style.display = 'block';
         box.className = 'callout success';
-        box.innerHTML = `<strong>Uploaded ${res.records_accepted} rows (${res.total_count} visitors).</strong>${res.pii_fields_stripped.length ? ` Stripped PII fields: ${escapeHtml(res.pii_fields_stripped.join(', '))}.` : ' Zero PII detected.'}${res.dp_epsilon ? ` Laplace DP applied (ε=${res.dp_epsilon}).` : ''}`;
+        box.innerHTML = `<strong>Uploaded ${res.records_accepted} rows (${res.total_count} visitors).</strong>${res.pii_fields_stripped.length ? ` Stripped PII fields: ${escapeHtml(res.pii_fields_stripped.join(', '))}.` : ' Zero PII columns matched.'}${res.dp_epsilon ? ` Laplace DP applied (ε=${res.dp_epsilon}).` : ''}`;
       }
       await loadCorridors(state.activeCorridorId);
       await loadIngestLogs();
+      setPipelineStep(6);
       showToast('Document ingested and dashboard recalculated!');
     } catch (err) {
       showToast(`Upload failed: ${err.message}`);
+      setPipelineStep(3);
     }
   });
 
   document.getElementById('btnClearEvents')?.addEventListener('click', async () => {
+    const ok = await openConfirm('Reset corridor to model baseline?', 'This clears all uploaded CSV/JSON and API events for this corridor. Saved scenarios remain intact.');
+    if (!ok) return;
     try {
       await apiFetch(`/api/corridors/${encodeURIComponent(state.activeCorridorId)}/clear-events`, { method: 'POST' });
       const box = document.getElementById('uploadResultBox');
       if (box) box.style.display = 'none';
+      const prev = document.getElementById('csvPreviewWrap');
+      if (prev) prev.style.display = 'none';
+      setPipelineStep(1);
       await loadCorridors(state.activeCorridorId);
       showToast('Reset to corridor model baseline.');
     } catch (err) {
@@ -977,14 +1124,33 @@
     }
     kCtx.globalAlpha = 1;
 
-    // 6. Animated Kuramoto Order Vector R * exp(i * Psi) with glowing tip
+    // 6. Baseline dashed reference vector (only when comparing Polyrhythm vs Unison)
+    if (state.mode === 'polyrhythm' && !state.bimodalDemo && state.baselineVecR > 0.05) {
+      const bLen = Math.max(12, state.baselineVecR * (R_MAIN - 16));
+      const bx = cx + bLen * Math.cos(state.baselineVecPsi - Math.PI / 2);
+      const by = cy + bLen * Math.sin(state.baselineVecPsi - Math.PI / 2);
+      kCtx.save();
+      kCtx.setLineDash([5, 4]);
+      kCtx.beginPath();
+      kCtx.moveTo(cx, cy);
+      kCtx.lineTo(bx, by);
+      kCtx.strokeStyle = mutedColor;
+      kCtx.lineWidth = 2.4;
+      kCtx.stroke();
+      kCtx.beginPath();
+      kCtx.arc(bx, by, 4, 0, Math.PI * 2);
+      kCtx.stroke();
+      kCtx.restore();
+    }
+
+    // 7. Animated Kuramoto Order Vector R * exp(i * Psi) with glowing tip
     state.currentVecR += (state.targetVecR - state.currentVecR) * 0.09;
     state.currentVecPsi += shortestAngleDelta(state.currentVecPsi, state.targetVecPsi) * 0.09;
 
     const vecLen = Math.max(12, state.currentVecR * (R_MAIN - 16));
     const vx = cx + vecLen * Math.cos(state.currentVecPsi - Math.PI / 2);
     const vy = cy + vecLen * Math.sin(state.currentVecPsi - Math.PI / 2);
-    const vecColor = state.displayWinR > 0.65 ? dangerColor : successColor;
+    const vecColor = state.displayWinR > 0.65 ? dangerColor : (state.bimodalDemo ? cssVar('--warning') : successColor);
 
     // Glow halo around tip
     const pulse = 8 + Math.sin(animTime * 3.0) * 3;
@@ -1019,10 +1185,188 @@
     kCtx.fillText(`R = ${state.displayWinR.toFixed(2)}  ·  Ψ ${state.displayPsiText}`, cx, h - 14);
 
     kCtx.fillStyle = mutedColor;
-    kCtx.font = '500 10px "Plus Jakarta Sans", sans-serif';
-    kCtx.fillText('Outer petals = 60-min wave density', cx, 14);
+    kCtx.font = '500 10px "Inter", sans-serif';
+    kCtx.fillText(state.bimodalDemo ? 'Bimodal test: opposite waves cancel in R₁!' : 'Outer petals = 60-min wave density', cx, 14);
 
-    requestAnimationFrame(drawKuramoto);
+    kuramotoRafRunning = false;
+    if (state.activeTab === 'dpi' && !document.hidden) {
+      kuramotoRafRunning = true;
+      requestAnimationFrame(drawKuramoto);
+    }
+  }
+
+  let kuramotoRafRunning = false;
+  function kickKuramotoLoop() {
+    if (!kuramotoRafRunning && kCtx && state.activeTab === 'dpi') {
+      kuramotoRafRunning = true;
+      requestAnimationFrame(drawKuramoto);
+    }
+  }
+
+  // Bimodal cancellation demonstration button (R1 ~ 0.02, R2 ~ 0.99!)
+  document.getElementById('btnToggleBimodal')?.addEventListener('click', (e) => {
+    state.bimodalDemo = !state.bimodalDemo;
+    const btn = e.currentTarget;
+    btn.classList.toggle('active', state.bimodalDemo);
+    btn.setAttribute('aria-pressed', String(state.bimodalDemo));
+    const bBox = document.getElementById('bimodalAlertBox');
+    if (state.bimodalDemo) {
+      state.particles.forEach((p, idx) => {
+        p.target = (idx % 2 === 0 ? 0.12 : Math.PI + 0.12) + Math.sin(idx) * 0.09;
+        p.wave = idx % 2 === 0 ? 0 : 2;
+      });
+      state.targetHist = new Array(24).fill(0);
+      state.targetHist[0] = 0.95; state.targetHist[1] = 0.45;
+      state.targetHist[12] = 0.95; state.targetHist[13] = 0.45;
+      state.targetVecR = 0.03;
+      state.displayWinR = 0.02;
+      state.displayPsiText = 'CANCELLED';
+      setText('obsWinR', '0.020');
+      setText('obsR2', '0.985');
+      if (bBox) {
+        bBox.style.display = 'block';
+        bBox.innerHTML = '<strong>Bimodal Cancellation Alert (Illustrative):</strong> Two intense waves 30 min (180°) apart cancel inside the 1st harmonic (<strong>R₁ ≈ 0.02</strong>). That does <em>not</em> mean the crowd is safe — the 2nd harmonic (<strong>R₂ ≈ 0.99</strong>) and peak-to-capacity ratio expose both surges.';
+      }
+      triggerRipple();
+      kickKuramotoLoop();
+    } else if (state.analysis) {
+      applyAnalysisToUI(state.analysis);
+      triggerRipple();
+    }
+  });
+
+  // ---------------- Signature Overview UNISON -> POLYRHYTHM Morph Canvas ----------------
+  const opCanvas = document.getElementById('overviewPulseCanvas');
+  const opCtx = opCanvas ? opCanvas.getContext('2d') : null;
+  let opMorph = 0; // 0 = unison, 1 = polyrhythm
+  let opRafRunning = false;
+  let opTime = 0;
+  const opDots = Array.from({ length: 120 }, (_, i) => ({
+    uOffset: Math.sin(i * 19.3) * 0.075,
+    wave: i % 4,
+    pOffset: (Math.sin(i * 7.1) * 0.045),
+    ySeed: ((i * 37) % 100) / 100,
+  }));
+
+  function drawOverviewPulse() {
+    if (!opCtx || !opCanvas) { opRafRunning = false; return; }
+    opTime += 0.03;
+    const targetMorph = state.mode === 'polyrhythm' ? 1 : 0;
+    opMorph += (targetMorph - opMorph) * 0.08;
+
+    const w = opCanvas.width;
+    const h = opCanvas.height;
+    opCtx.clearRect(0, 0, w, h);
+
+    const padX = 28;
+    const baseY = h - 30;
+    const plotW = w - padX * 2;
+    const plotH = h - 62;
+    const danger = cssVar('--danger');
+    const success = cssVar('--success');
+    const muted = cssVar('--text-muted');
+    const border = cssVar('--border');
+    const waveCols = [cssVar('--wave-1'), cssVar('--wave-2'), cssVar('--wave-3'), cssVar('--wave-4')];
+
+    // Grid lines
+    opCtx.strokeStyle = border;
+    opCtx.lineWidth = 1;
+    for (let gy = 0; gy <= 3; gy++) {
+      const y = baseY - (gy / 3) * plotH;
+      opCtx.beginPath();
+      opCtx.moveTo(padX, y);
+      opCtx.lineTo(w - padX, y);
+      opCtx.stroke();
+    }
+
+    // Gate capacity dashed line
+    const capY = baseY - plotH * 0.42;
+    opCtx.save();
+    opCtx.setLineDash([5, 4]);
+    opCtx.strokeStyle = cssVar('--warning');
+    opCtx.lineWidth = 1.6;
+    opCtx.beginPath();
+    opCtx.moveTo(padX, capY);
+    opCtx.lineTo(w - padX, capY);
+    opCtx.stroke();
+    opCtx.restore();
+    opCtx.fillStyle = cssVar('--warning');
+    opCtx.font = '700 9.5px "JetBrains Mono", monospace';
+    opCtx.fillText('GATE CAPACITY', w - padX - 82, capY - 5);
+
+    // Density wave curve (interpolates smoothly Unison spike <-> 4 Polyrhythm waves)
+    const unisonAt = (t) => Math.exp(-0.5 * Math.pow((t - 0.36) / 0.065, 2));
+    const polyAt = (t) =>
+      0.32 * Math.exp(-0.5 * Math.pow((t - 0.22) / 0.065, 2)) +
+      0.34 * Math.exp(-0.5 * Math.pow((t - 0.41) / 0.065, 2)) +
+      0.34 * Math.exp(-0.5 * Math.pow((t - 0.60) / 0.065, 2)) +
+      0.30 * Math.exp(-0.5 * Math.pow((t - 0.79) / 0.065, 2));
+
+    opCtx.beginPath();
+    opCtx.moveTo(padX, baseY);
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90;
+      const val = unisonAt(t) * (1 - opMorph) + polyAt(t) * opMorph;
+      const px = padX + t * plotW;
+      const py = baseY - val * plotH * 0.92;
+      opCtx.lineTo(px, py);
+    }
+    opCtx.lineTo(w - padX, baseY);
+    opCtx.closePath();
+    opCtx.fillStyle = opMorph < 0.5 ? danger : success;
+    opCtx.globalAlpha = 0.16;
+    opCtx.fill();
+    opCtx.globalAlpha = 1;
+
+    opCtx.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90;
+      const val = unisonAt(t) * (1 - opMorph) + polyAt(t) * opMorph;
+      const px = padX + t * plotW;
+      const py = baseY - val * plotH * 0.92;
+      if (i === 0) opCtx.moveTo(px, py);
+      else opCtx.lineTo(px, py);
+    }
+    opCtx.strokeStyle = opMorph < 0.5 ? danger : success;
+    opCtx.lineWidth = 2.6;
+    opCtx.stroke();
+
+    // Aggregated visitor particles (same 120 dots = 6,000 people conserved!)
+    opDots.forEach((pt, idx) => {
+      const uT = 0.36 + pt.uOffset;
+      const pT = [0.22, 0.41, 0.60, 0.79][pt.wave] + pt.pOffset;
+      const t = uT * (1 - opMorph) + pT * opMorph;
+      const curveVal = unisonAt(t) * (1 - opMorph) + polyAt(t) * opMorph;
+      const drift = Math.sin(opTime * 2 + idx * 0.7) * 2.2;
+      const px = padX + Math.min(0.98, Math.max(0.02, t)) * plotW;
+      const py = baseY - pt.ySeed * curveVal * plotH * 0.85 - 4 + drift;
+      opCtx.beginPath();
+      opCtx.arc(px, py, 2.7, 0, Math.PI * 2);
+      opCtx.fillStyle = opMorph < 0.45 ? danger : waveCols[pt.wave];
+      opCtx.globalAlpha = 0.85;
+      opCtx.fill();
+    });
+    opCtx.globalAlpha = 1;
+
+    // Axis ticks
+    opCtx.fillStyle = muted;
+    opCtx.font = '600 10px "JetBrains Mono", monospace';
+    ['T+0m', 'T+15m', 'T+30m', 'T+45m', 'T+60m'].forEach((lbl, idx) => {
+      opCtx.fillText(lbl, padX + (idx / 4) * (plotW - 34), h - 10);
+    });
+
+    opRafRunning = false;
+    if (state.activeTab === 'overview' && !document.hidden) {
+      opRafRunning = true;
+      requestAnimationFrame(drawOverviewPulse);
+    }
+  }
+
+  function kickOverviewPulseLoop() {
+    if (!opRafRunning && opCtx && state.activeTab === 'overview') {
+      opRafRunning = true;
+      requestAnimationFrame(drawOverviewPulse);
+    }
   }
 
   // ---------------- Creative Page Demos: Problem Bars, DPI Playground, HHI Bars ----------------
@@ -1140,7 +1484,14 @@
   // ---------------- Boot ----------------
   const initialHash = window.location.hash.replace('#', '');
   activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
-  drawKuramoto();
+  kickOverviewPulseLoop();
+  kickKuramotoLoop();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      kickOverviewPulseLoop();
+      kickKuramotoLoop();
+    }
+  });
   loadCorridors().catch((err) => {
     showToast(`Backend connection issue: ${err.message}`);
   });

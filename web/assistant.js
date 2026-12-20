@@ -525,6 +525,20 @@
       return { text: t.menuHelp, refusal: false };
     }
 
+    if (hasAny(q, ['current state', 'current status', 'active node', 'this page', 'what am i seeing', 'live status', 'abhi kya'])) {
+      const appSt = window.TAAL_STATE || {};
+      const twSt = window.TAAL_TWIN_STATE || {};
+      const tab = appSt.activeTab || 'overview';
+      const corr = appSt.activeCorridorId || 'chandni-chowk-red-fort';
+      const tick = typeof twSt.tickIdx === 'number' ? twSt.tickIdx : 0;
+      const node = twSt.selectedNode || 'main_gate';
+      const rTxt = live ? live.kuramoto_window.r.toFixed(2) : '—';
+      return {
+        text: `Active view: ${tab.toUpperCase()} | Corridor: ${corr} | Mode: ${appSt.mode || 'unison'} | Window DPI R₁=${rTxt} | Twin Clock: T+${tick} min | Selected node: ${node} (research simulation).`,
+        refusal: false,
+      };
+    }
+
     const navIntent = hasAny(q, ['open', 'go to', 'show', 'navigate', 'take me', 'खोलो', 'खोल', 'दिखाओ', 'ਖੋਲ੍ਹੋ', 'ਖੋਲੋ', 'ਦਿਖਾਓ', 'kholo', 'khol', 'dikhao', 'page', 'tab']);
 
     if (hasAny(q, ['the problem', 'e-rickshaw jam', 'metro jam', 'rickshaw jam', 'samasya', 'समस्या', 'ਸਮੱਸਿਆ', 'ਮੁੱਦਾ']) || (navIntent && hasAny(q, ['problem', 'story', 'jam']))) {

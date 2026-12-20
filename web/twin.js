@@ -55,8 +55,20 @@
     return `<span class="${cls}">${sign}${d}${unit} (${sign}${obj.pct_delta}%)</span>`;
   }
 
-  // ---------------- Parallel Realities Run ----------------
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#334155';
+  }
+
+  function goTab(tab) {
+    if (window.TAAL_API && typeof window.TAAL_API.goToTab === 'function') {
+      window.TAAL_API.goToTab(tab);
+    }
+  }
+
+  // ---------------- Parallel Realities Run (with stale-response guard) ----------------
+  let parallelSeq = 0;
   async function runParallel() {
+    const seq = ++parallelSeq;
     twinState.corridorId = activeCorridor();
     const res = await api('/api/twin/parallel', {
       method: 'POST',
@@ -66,16 +78,22 @@
         params: twinState.params,
       }),
     });
+    if (seq !== parallelSeq) return; // Discard stale response
     twinState.parallel = res;
-    const scrub = el('twinScrubber');
+    window.TAAL_TWIN_STATE = twinState;
     const maxIdx = Math.max(0, res.baseline.timeline.length - 1);
-    if (scrub) {
-      scrub.max = String(maxIdx);
-      if (twinState.tickIdx > maxIdx) twinState.tickIdx = 0;
-      scrub.value = String(twinState.tickIdx);
-    }
+    ['twinScrubber', 'cascadeScrubber'].forEach((id) => {
+      const s = el(id);
+      if (s) {
+        s.max = String(maxIdx);
+        if (twinState.tickIdx > maxIdx) twinState.tickIdx = 0;
+        s.value = String(twinState.tickIdx);
+      }
+    });
     renderTwinTick();
     renderParallelTable(res);
+    renderStackedWaitChart(res);
+    drawParallelTimeSeries(res);
   }
 
   function nodeColor(loadRatio) {
@@ -95,11 +113,17 @@
     if (lbl) lbl.textContent = `T + ${tRow.t} min`;
     const scrub = el('twinScrubber');
     if (scrub) scrub.value = String(twinState.tickIdx);
+    const cScrub = el('cascadeScrubber');
+    if (cScrub) cScrub.value = String(twinState.tickIdx);
+    if (el('cascadeClockLbl')) el('cascadeClockLbl').textContent = `T + ${tRow.t} min`;
+    if (el('metroSyncClock')) el('metroSyncClock').textContent = `T + ${tRow.t} min`;
 
     const cons = p.taal.conservation;
     const cBadge = el('twinConservation');
     if (cBadge) {
-      cBadge.textContent = `Conservation: ${Math.round(cons.total_arrivals)} in = ${Math.round(cons.served_plus_alt)} served + ${Math.round(cons.queued_end + cons.in_transit_end)} active`;
+      const ok = Boolean(cons.verified);
+      cBadge.className = `source-pill ${ok ? 'real-data' : ''}`;
+      cBadge.textContent = `${ok ? '✓' : '⚠'} Mass: ${Math.round(cons.total_arrivals)} in = ${Math.round(cons.served_plus_alt)} out + ${Math.round(cons.queued_end + cons.in_transit_end)} active (err ${cons.error ?? 0})`;
     }
 
     const svg = el('twinGraphSvg');
@@ -224,6 +248,258 @@
         <p style="font-size:0.78rem;color:var(--text-secondary);margin-top:4px;">${esc(info.note)}</p>
       `;
     }
+
+    // Keep synchronized visualizations in step with Twin tick
+    renderCascadeFlowSvg(p, bRow, tRow);
+    renderMetroSchematic(p, bRow, tRow);
+    renderTransformerCutaway(p, bRow, tRow);
+    updateDepotVppBars(p, tRow);
+    drawParallelTimeSeries(p);
+  }
+
+  // ---------------- Synchronized Cascade Flow SVG ----------------
+  function renderCascadeFlowSvg(p, bRow, tRow) {
+    const svg = el('cascadeFlowSvg');
+    if (!svg) return;
+    const derated = Math.max(1, p.taal.thermal.derated_kva);
+    const stages = [
+      { id: 'c_exit', x: 18, label: 'Monument Exit', lag: 'T+0m', val: `${Math.round(tRow.gate_in)}/m`, base: `${Math.round(bRow.gate_in)}/m`, r: tRow.gate_in / Math.max(1, twinState.params.gate_capacity_per_min) },
+      { id: 'c_gate', x: 192, label: 'Gate Queue', lag: '+8m walk', val: `${Math.round(tRow.gate_q)} ppl`, base: `${Math.round(bRow.gate_q)} ppl`, r: tRow.gate_q / 1000 },
+      { id: 'c_metro', x: 366, label: 'Metro Platform', lag: '+20m rail', val: `${tRow.metro_density} p/m²`, base: `${bRow.metro_density} p/m²`, r: tRow.metro_density / 2.5 },
+      { id: 'c_ev', x: 540, label: 'EV Chargers', lag: '+50m swap', val: `${Math.round(tRow.charger_kw)} kW`, base: `${Math.round(bRow.charger_kw)} kW`, r: tRow.charger_kw / 450 },
+      { id: 'c_grid', x: 714, label: '11kV Feeder', lag: '+90m heat', val: `${Math.round(tRow.feeder_kva)} kVA`, base: `${Math.round(bRow.feeder_kva)} kVA`, r: tRow.feeder_kva / derated },
+    ];
+    if (!svg.dataset.initialized) {
+      let html = '';
+      for (let i = 0; i < stages.length - 1; i++) {
+        const a = stages[i], b = stages[i + 1];
+        const d = `M${a.x + 144},82 L${b.x},82`;
+        html += `<path d="${d}" stroke="var(--border)" stroke-width="4" fill="none" />`;
+        html += `<path id="cf_edge_${i}" d="${d}" class="twin-edge-flow" stroke="var(--success)" stroke-width="3" style="--flow-dur:1.8s;" />`;
+        html += `<text x="${(a.x + 144 + b.x) / 2}" y="68" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">${b.lag}</text>`;
+      }
+      for (const s of stages) {
+        html += `<g>
+          <rect id="cf_bg_${s.id}" x="${s.x}" y="38" width="144" height="88" rx="9" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="2" />
+          <text x="${s.x + 12}" y="60" font-size="11" font-weight="800" fill="var(--heading-top)">${s.label}</text>
+          <text id="cf_val_${s.id}" x="${s.x + 12}" y="82" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--success)"></text>
+          <text id="cf_base_${s.id}" x="${s.x + 12}" y="99" font-size="9.5" font-family="JetBrains Mono, monospace" fill="var(--text-muted)"></text>
+          <rect x="${s.x + 12}" y="110" width="120" height="6" rx="3" fill="var(--bg-subtle)" />
+          <rect id="cf_bar_${s.id}" x="${s.x + 12}" y="110" width="8" height="6" rx="3" fill="var(--success)" />
+        </g>`;
+      }
+      svg.innerHTML = html;
+      svg.dataset.initialized = '1';
+    }
+    stages.forEach((s, i) => {
+      const col = nodeColor(s.r);
+      const clamped = Math.min(1, Math.max(0.04, s.r));
+      const bg = svg.querySelector(`#cf_bg_${s.id}`);
+      const vt = svg.querySelector(`#cf_val_${s.id}`);
+      const bt = svg.querySelector(`#cf_base_${s.id}`);
+      const br = svg.querySelector(`#cf_bar_${s.id}`);
+      if (bg) bg.setAttribute('stroke', col);
+      if (vt) { vt.textContent = `TAAL: ${s.val}`; vt.setAttribute('fill', col); }
+      if (bt) bt.textContent = `Base: ${s.base}`;
+      if (br) { br.setAttribute('width', String(Math.round(clamped * 120))); br.setAttribute('fill', col); }
+      if (i < stages.length - 1) {
+        const edge = svg.querySelector(`#cf_edge_${i}`);
+        if (edge) {
+          edge.setAttribute('stroke', col);
+          edge.setAttribute('stroke-width', (2 + clamped * 3.5).toFixed(1));
+          edge.style.setProperty('--flow-dur', (2.6 - clamped * 1.8).toFixed(2) + 's');
+        }
+      }
+    });
+    const rd = el('cascadeReadoutBar');
+    if (rd) {
+      rd.innerHTML = `<strong>At T+${tRow.t} min:</strong> Gate queue <strong>${Math.round(tRow.gate_q)}</strong> (vs Base ${Math.round(bRow.gate_q)}) · Metro <strong>${tRow.metro_density} p/m²</strong> · EV chargers <strong>${Math.round(tRow.charger_kw)} kW</strong> · 11kV feeder <strong>${Math.round(tRow.feeder_kva)} / ${Math.round(derated)} kVA</strong>. <em>Charger surge lags ~50 min behind gate release.</em>`;
+    }
+  }
+
+  // ---------------- Honest Stacked Waiting-Time SVG ----------------
+  function renderStackedWaitChart(res) {
+    const svg = el('stackedWaitSvg');
+    if (!svg) return;
+    const bf = res.baseline.metrics.forced_wait_person_min;
+    const tf = res.taal.metrics.forced_wait_person_min;
+    const tv = res.taal.metrics.voluntary_delay_person_min;
+    const maxVal = Math.max(1, bf, tf + tv) * 1.12;
+    const bw = 96;
+    const barBase = 140;
+    const plotH = 104;
+    const hBf = Math.max(2, (bf / maxVal) * plotH);
+    const hTf = Math.max(2, (tf / maxVal) * plotH);
+    const hTv = Math.max(2, (tv / maxVal) * plotH);
+
+    svg.innerHTML = `
+      <line x1="36" y1="${barBase}" x2="395" y2="${barBase}" stroke="var(--border-strong)" stroke-width="1.5" />
+      <rect x="78" y="${barBase - hBf}" width="${bw}" height="${hBf}" rx="4" fill="var(--danger)" opacity="0.88" />
+      <text x="${78 + bw / 2}" y="${barBase - hBf - 6}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--heading-top)">${Math.round(bf).toLocaleString()}</text>
+      <text x="${78 + bw / 2}" y="${barBase + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)">Baseline</text>
+
+      <rect x="236" y="${barBase - hTf}" width="${bw}" height="${hTf}" rx="2" fill="var(--success)" opacity="0.9" />
+      <rect x="236" y="${barBase - hTf - hTv}" width="${bw}" height="${hTv}" rx="4" fill="var(--warning)" opacity="0.85" />
+      <text x="${236 + bw / 2}" y="${barBase - hTf - hTv - 6}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--heading-top)">${Math.round(tf + tv).toLocaleString()}</text>
+      <text x="${236 + bw / 2}" y="${barBase + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)">TAAL Total</text>
+
+      <rect x="36" y="10" width="10" height="10" rx="2" fill="var(--danger)" />
+      <text x="50" y="19" font-size="9" fill="var(--text-secondary)">Base Forced</text>
+      <rect x="130" y="10" width="10" height="10" rx="2" fill="var(--success)" />
+      <text x="144" y="19" font-size="9" fill="var(--text-secondary)">TAAL Forced (${Math.round(tf).toLocaleString()})</text>
+      <rect x="276" y="10" width="10" height="10" rx="2" fill="var(--warning)" />
+      <text x="290" y="19" font-size="9" fill="var(--text-secondary)">Voluntary (${Math.round(tv).toLocaleString()})</text>
+    `;
+  }
+
+  // ---------------- Synchronized Dual Time-Series Canvas ----------------
+  function drawParallelTimeSeries(res) {
+    const cv = el('parallelTsCanvas');
+    if (!cv || !res) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const bLine = res.baseline.timeline || [];
+    const tLine = res.taal.timeline || [];
+    if (!bLine.length) return;
+    const padL = 42, padR = 12, padT = 22, padB = 26;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const maxQ = Math.max(100, ...bLine.map((r) => r.gate_q), ...tLine.map((r) => r.gate_q)) * 1.1;
+
+    ctx.strokeStyle = cssVar('--border');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    const drawSeries = (arr, field, col, dashed = false) => {
+      ctx.save();
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      arr.forEach((r, idx) => {
+        const x = padL + (idx / Math.max(1, arr.length - 1)) * pw;
+        const y = h - padB - (r[field] / maxQ) * ph;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = col;
+      ctx.lineWidth = dashed ? 1.8 : 2.3;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawSeries(bLine, 'gate_q', cssVar('--danger'), true);
+    drawSeries(tLine, 'gate_q', cssVar('--success'), false);
+
+    // Moving playhead synced to Twin scrubber
+    const px = padL + (twinState.tickIdx / Math.max(1, bLine.length - 1)) * pw;
+    ctx.strokeStyle = cssVar('--accent-saffron');
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(px, padT); ctx.lineTo(px, h - padB);
+    ctx.stroke();
+
+    ctx.fillStyle = cssVar('--text-muted');
+    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+    ctx.fillText('0', 28, h - padB + 3);
+    ctx.fillText(String(Math.round(maxQ)), 4, padT + 6);
+    ctx.fillText('T+0m', padL, h - 8);
+    ctx.fillText(`T+${bLine[bLine.length - 1].t}m`, w - 48, h - 8);
+    ctx.fillStyle = cssVar('--danger'); ctx.fillText('-- Base Q', padL + 8, 13);
+    ctx.fillStyle = cssVar('--success'); ctx.fillText('— TAAL Q', padL + 78, 13);
+    ctx.fillStyle = cssVar('--accent-saffron'); ctx.fillText(`● T+${twinState.tickIdx}m`, w - 62, 13);
+  }
+
+  // ---------------- Metro Yellow & Violet Line Schematic ----------------
+  function renderMetroSchematic(p, bRow, tRow) {
+    const svg = el('metroSchematicSvg');
+    if (!svg) return;
+    const baseD = Math.min(1, bRow.metro_density / 2.8);
+    const taalD = Math.min(1, tRow.metro_density / 2.8);
+    const cPrim = nodeColor(baseD);
+    const cAlt = nodeColor(taalD * 0.72);
+    svg.innerHTML = `
+      <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface)" rx="6" />
+      <!-- Yellow Line -->
+      <line x1="36" y1="62" x2="424" y2="62" stroke="#eab308" stroke-width="7" stroke-linecap="round" />
+      <text x="20" y="42" font-size="9.5" font-weight="800" fill="#a16207">YELLOW LINE · CHANDNI CHOWK CORRIDOR</text>
+      <!-- Violet Line -->
+      <line x1="36" y1="138" x2="424" y2="138" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" />
+      <text x="20" y="168" font-size="9.5" font-weight="800" fill="#6d28d9">VIOLET LINE · LAL QILA RELIEF CORRIDOR</text>
+      <!-- Transfer arrow showing credit shift -->
+      <path d="M230,72 L230,126" stroke="var(--success)" stroke-width="3" stroke-dasharray="5 4" class="twin-edge-flow" style="--flow-dur:1.3s;" />
+      <rect x="240" y="88" width="118" height="22" rx="4" fill="var(--success-soft)" stroke="var(--success)" />
+      <text x="299" y="102" text-anchor="middle" font-size="9" font-weight="700" fill="var(--success)">+40 Cr Shift Option</text>
+      <!-- Stations -->
+      <circle cx="90" cy="62" r="9" fill="var(--bg-surface)" stroke="#eab308" stroke-width="3" />
+      <text x="90" y="84" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Kashmere Gate</text>
+      <circle cx="230" cy="62" r="12" fill="${cPrim}" stroke="var(--bg-surface)" stroke-width="3" />
+      <text x="230" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--heading-top)">Chandni Chowk (${bRow.metro_density} p/m² Base)</text>
+      <circle cx="370" cy="62" r="9" fill="var(--bg-surface)" stroke="#eab308" stroke-width="3" />
+      <text x="370" y="84" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Chawri Bazar</text>
+
+      <circle cx="90" cy="138" r="9" fill="var(--bg-surface)" stroke="#7c3aed" stroke-width="3" />
+      <text x="90" y="122" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Kashmere Gate</text>
+      <circle cx="230" cy="138" r="12" fill="${cAlt}" stroke="var(--bg-surface)" stroke-width="3" />
+      <text x="230" y="182" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--heading-top)">Lal Qila (${tRow.metro_density} p/m² TAAL)</text>
+      <circle cx="370" cy="138" r="9" fill="var(--bg-surface)" stroke="#7c3aed" stroke-width="3" />
+      <text x="370" y="122" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Jama Masjid</text>
+    `;
+  }
+
+  // ---------------- IEEE C57.91-Inspired Transformer Thermal Cutaway ----------------
+  function renderTransformerCutaway(p, bRow, tRow) {
+    const svg = el('transformerCutawaySvg');
+    if (!svg) return;
+    const derated = Math.max(1, p.taal.thermal.derated_kva);
+    const loadRatio = tRow.feeder_kva / derated;
+    const oilTemp = Math.round(twinState.params.ambient_temp_c + loadRatio * 34);
+    const hotSpot = Math.round(oilTemp + loadRatio * 26);
+    const fillPct = Math.min(1, Math.max(0.18, loadRatio));
+    const col = loadRatio >= 1 ? '#dc2626' : (loadRatio >= 0.8 ? '#d97706' : '#0d9488');
+    const barW = Math.round(fillPct * 150);
+
+    svg.innerHTML = `
+      <rect x="0" y="0" width="460" height="190" fill="var(--bg-surface)" rx="6" />
+      <!-- Cooling Fins -->
+      <rect x="44" y="48" width="16" height="106" rx="3" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="200" y="48" width="16" height="106" rx="3" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <!-- Transformer Tank -->
+      <rect x="60" y="38" width="140" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2.2" />
+      <!-- Calibrated Oil Heat Level -->
+      <rect x="66" y="${158 - Math.round(fillPct * 108)}" width="128" height="${Math.round(fillPct * 108)}" rx="4" fill="${col}" opacity="0.28" />
+      <!-- HV/LV Copper Windings -->
+      <rect x="86" y="64" width="26" height="74" rx="4" fill="${col}" opacity="0.82" />
+      <rect x="148" y="64" width="26" height="74" rx="4" fill="${col}" opacity="0.82" />
+      <line x1="112" y1="74" x2="148" y2="74" stroke="var(--heading-top)" stroke-width="2" />
+      <line x1="112" y1="128" x2="148" y2="128" stroke="var(--heading-top)" stroke-width="2" />
+      <!-- Bushings -->
+      <rect x="93" y="18" width="12" height="20" rx="2" fill="var(--border-strong)" />
+      <rect x="155" y="18" width="12" height="20" rx="2" fill="var(--border-strong)" />
+      <text x="130" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--heading-top)">${Math.round(tRow.feeder_kva)} kVA</text>
+      <text x="130" y="120" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono, monospace" fill="var(--text-secondary)">${Math.round(loadRatio * 100)}% derated</text>
+      <!-- Telemetry Readout Panel -->
+      <text x="242" y="48" font-size="10" font-weight="800" fill="var(--heading-top)">THERMAL STATE (T+${tRow.t}m)</text>
+      <text x="242" y="72" font-size="9.5" fill="var(--text-secondary)">Ambient: <tspan font-weight="700" fill="var(--heading-top)">${twinState.params.ambient_temp_c}°C</tspan></text>
+      <text x="242" y="92" font-size="9.5" fill="var(--text-secondary)">Est. Top-Oil: <tspan font-weight="700" fill="var(--heading-top)">${oilTemp}°C</tspan></text>
+      <text x="242" y="112" font-size="9.5" fill="var(--text-secondary)">Est. Hot-Spot: <tspan font-weight="700" fill="${col}">${hotSpot}°C</tspan> (110°C ref)</text>
+      <text x="242" y="132" font-size="9.5" fill="var(--text-secondary)">Safe Derated: <tspan font-weight="700" fill="var(--heading-top)">${Math.round(derated)} kVA</tspan></text>
+      <rect x="242" y="146" width="150" height="10" rx="5" fill="var(--bg-subtle)" />
+      <rect x="242" y="146" width="${barW}" height="10" rx="5" fill="${col}" />
+      <text x="242" y="172" font-size="8.5" fill="var(--text-muted)">* Simplified thermal proxy (not certified SCADA)</text>
+    `;
+  }
+
+  function updateDepotVppBars(p, tRow) {
+    const soc = Number(tRow.battery_soc || 72);
+    const loadPct = Math.round((tRow.feeder_kva / Math.max(1, p.taal.thermal.derated_kva)) * 100);
+    const curt = loadPct >= 85;
+    const d1 = el('depot1Bar'), d2 = el('depot2Bar'), d3 = el('depot3Bar');
+    if (d1) d1.style.width = `${Math.max(15, Math.min(100, soc))}%`;
+    if (d2) d2.style.width = `${Math.max(20, Math.min(100, soc + 8))}%`;
+    if (d3) d3.style.width = `${Math.max(20, Math.min(100, curt ? 90 : 58))}%`;
+    if (el('depot3State')) el('depot3State').textContent = curt ? 'Curtailing!' : 'Standby';
+    if (el('depot1Text')) el('depot1Text').textContent = `${Math.round(soc)}% fleet SoC · charger draw ${Math.round(tRow.charger_kw)} kW.`;
   }
 
   function renderParallelTable(res) {
@@ -276,16 +552,16 @@
     twinState.playing = false;
     if (twinState.timer) clearInterval(twinState.timer);
     twinState.timer = null;
-    const btn = el('twinPlayBtn');
-    if (btn) btn.textContent = '▶ Play';
+    if (el('twinPlayBtn')) el('twinPlayBtn').textContent = '▶ Play';
+    if (el('cascadePlayBtn')) el('cascadePlayBtn').textContent = '▶ Play';
   }
 
   function startPlay() {
     if (!twinState.parallel) return;
     stopPlay();
     twinState.playing = true;
-    const btn = el('twinPlayBtn');
-    if (btn) btn.textContent = '⏸ Pause';
+    if (el('twinPlayBtn')) el('twinPlayBtn').textContent = '⏸ Pause';
+    if (el('cascadePlayBtn')) el('cascadePlayBtn').textContent = '⏸ Pause';
     const intervalMs = Math.max(40, Math.round(360 / twinState.speed));
     twinState.timer = setInterval(() => {
       const len = twinState.parallel.baseline.timeline.length;
@@ -390,11 +666,18 @@
         clearInterval(poll);
         const r = st.result;
         if (box) {
-          box.className = 'callout success';
-          box.innerHTML = `<strong>Monte Carlo (${r.runs} seeded runs, base=${r.base_seed}):</strong>
-            Peak queue p10/p50/p90 — Base <strong>${r.baseline_peak_queue.p10} / ${r.baseline_peak_queue.p50} / ${r.baseline_peak_queue.p90}</strong> vs
-            TAAL <strong>${r.taal_peak_queue.p10} / ${r.taal_peak_queue.p50} / ${r.taal_peak_queue.p90}</strong>.
-            TAAL achieved lower peak queue in <strong>${r.taal_lower_peak_queue_pct}%</strong> of runs.`;
+          const b = r.baseline_peak_queue, t = r.taal_peak_queue;
+          const maxM = Math.max(1, b.p90, t.p90) * 1.08;
+          const row = (lbl, obj, col) => {
+            const l = (obj.p10 / maxM) * 100;
+            const w = Math.max(2, ((obj.p90 - obj.p10) / maxM) * 100);
+            const m = (obj.p50 / maxM) * 100;
+            return `<div class="mc-bar-row"><strong>${lbl}</strong><div class="mc-track"><div class="mc-range-band" style="left:${l}%;width:${w}%;background:${col};"></div><div class="mc-median-pin" style="left:${m}%;background:${col};"></div></div><span>${obj.p10}–${obj.p90}</span></div>`;
+          };
+          box.className = 'mc-result-wrap';
+          box.innerHTML = `<div><strong>Monte Carlo Uncertainty (${r.runs} seeded runs, base=${r.base_seed}):</strong> TAAL achieved lower peak queue in <strong>${r.taal_lower_peak_queue_pct}%</strong> of runs (p10–p90 band, median pin).</div>
+            ${row('Baseline', b, 'var(--danger)')}
+            ${row('TAAL', t, 'var(--success)')}`;
         }
       } else if (st.status === 'failed') {
         clearInterval(poll);
@@ -432,6 +715,9 @@
                 <button type="button" class="btn-primary" data-int-act="execute" data-int-id="${it.id}">Execute in Twin</button>
                 <button type="button" class="btn-danger-ghost" data-int-act="rollback" data-int-id="${it.id}">Rollback</button>
                </div>`);
+      const steps = Array.isArray(it.evaluation_steps) && it.evaluation_steps.length
+        ? `<div class="eval-trace-strip">${it.evaluation_steps.map((st) => `<div class="eval-step-chip ${esc(st.status || 'neutral')}"><strong>${esc(st.step)}</strong><span>${esc(st.detail)}</span></div>`).join('')}</div>`
+        : '';
       return `
         <div class="int-card ${cls}">
           <div class="int-card-head">
@@ -441,6 +727,7 @@
           <p class="panel-desc">${esc(it.action)}</p>
           <div class="place-row-meta"><strong>Benefit:</strong> ${esc(it.expected_benefit)} · <strong>Trade-off:</strong> ${esc(it.inconvenience)}</div>
           ${fails}
+          ${steps}
           ${actions}
         </div>`;
     }).join('');
@@ -520,6 +807,164 @@
         <p>RMSE drop: <strong>${ols.oos_rmse_reduction_pct}%</strong> (MAE ${ols.model_a.test.mae} → ${ols.model_b.test.mae}). <em>${esc(ols.source)}</em>.</p>
       </div>
     `;
+    drawOlsScatter(ols);
+    drawReflexiveConvergenceSvg(rs, ru);
+  }
+
+  function drawOlsScatter(ols) {
+    const cv = el('olsScatterCanvas');
+    if (!cv || !ols || !ols.model_a?.test_points?.length) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 42, padR = 14, padT = 20, padB = 28;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const ptsA = ols.model_a.test_points;
+    const ptsB = ols.model_b.test_points;
+    const allVals = [...ptsA, ...ptsB].flatMap((pt) => [pt.actual, pt.pred]);
+    const minV = Math.min(...allVals) * 0.9;
+    const maxV = Math.max(...allVals) * 1.05;
+    const mapX = (v) => padL + ((v - minV) / Math.max(1e-6, maxV - minV)) * pw;
+    const mapY = (v) => h - padB - ((v - minV) / Math.max(1e-6, maxV - minV)) * ph;
+
+    // 45-degree ideal line
+    ctx.strokeStyle = cssVar('--border-strong');
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, padT); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = cssVar('--border');
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+    ptsA.forEach((pt) => {
+      ctx.fillStyle = cssVar('--warning');
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.arc(mapX(pt.actual), mapY(pt.pred), 3.6, 0, Math.PI * 2); ctx.fill();
+    });
+    ptsB.forEach((pt) => {
+      ctx.fillStyle = cssVar('--success');
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath(); ctx.arc(mapX(pt.actual), mapY(pt.pred), 4.0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = cssVar('--warning'); ctx.fillText('● Model A (Vol)', padL + 8, 12);
+    ctx.fillStyle = cssVar('--success'); ctx.fillText('● Model B (Vol+DPI)', padL + 112, 12);
+    ctx.fillStyle = cssVar('--text-muted'); ctx.fillText('Actual Stress →', w / 2 - 36, h - 8);
+  }
+
+  function drawReflexiveConvergenceSvg(rs, ru) {
+    const svg = el('reflexiveConvSvg');
+    if (!svg) return;
+    const tStable = rs.trace || [];
+    const tUnstable = ru.trace || [];
+    const mapX = (i, n) => 38 + (i / Math.max(1, n - 1)) * 380;
+    const mapY = (v) => 176 - Math.min(1, Math.max(0, v)) * 138;
+    const pathOf = (arr) => arr.map((pt, i) => `${i === 0 ? 'M' : 'L'}${mapX(i, arr.length).toFixed(1)},${mapY(pt.share_a).toFixed(1)}`).join(' ');
+    svg.innerHTML = `
+      <line x1="38" y1="38" x2="38" y2="176" stroke="var(--border)" stroke-width="1.2" />
+      <line x1="38" y1="176" x2="418" y2="176" stroke="var(--border)" stroke-width="1.2" />
+      <line x1="38" y1="${mapY(0.5)}" x2="418" y2="${mapY(0.5)}" stroke="var(--border-strong)" stroke-dasharray="3 3" />
+      ${tUnstable.length ? `<path d="${pathOf(tUnstable)}" fill="none" stroke="var(--danger)" stroke-width="2" opacity="0.82" />` : ''}
+      ${tStable.length ? `<path d="${pathOf(tStable)}" fill="none" stroke="var(--success)" stroke-width="2.6" />` : ''}
+      <text x="46" y="20" font-size="9.5" font-weight="700" fill="var(--success)">— Damped Stable (${rs.status})</text>
+      <text x="230" y="20" font-size="9.5" font-weight="700" fill="var(--danger)">— Unstable Demo (${ru.status})</text>
+      <text x="8" y="42" font-size="9" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">1.0</text>
+      <text x="8" y="179" font-size="9" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">0.0</text>
+      <text x="228" y="196" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">Fixed-Point Iteration →</text>
+    `;
+  }
+
+  // ---------------- QR / LAN Reachability Modal ----------------
+  async function openQrModal() {
+    const modal = el('qrModal');
+    if (!modal) return;
+    modal.hidden = false;
+    try {
+      const info = await api('/api/network-info');
+      if (el('qrLanUrl')) el('qrLanUrl').textContent = info.visitor_url_lan;
+      if (el('qrLocalLink')) el('qrLocalLink').href = info.visitor_url_local;
+      const badge = el('qrExposureBadge');
+      if (badge) {
+        badge.textContent = info.lan_exposed ? 'LAN Reachable' : 'Localhost Only';
+      }
+      if (el('qrHintText')) {
+        el('qrHintText').textContent = info.lan_exposed
+          ? 'Open the LAN URL above on a phone connected to the same Wi-Fi to participate live.'
+          : 'Server bound to localhost only; use the 2-tab fallback or restart with HOST=0.0.0.0 for same-Wi-Fi phone demos.';
+      }
+      const copyBtn = el('btnCopyLanUrl');
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(info.visitor_url_lan);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy LAN URL'; }, 1600);
+          } catch (_) {}
+        };
+      }
+    } catch (err) {
+      if (el('qrLanUrl')) el('qrLanUrl').textContent = `Error: ${err.message}`;
+    }
+  }
+
+  // ---------------- 6-Act Orchestrated Jury Demo Stepper ----------------
+  const JURY_ACTS = [
+    { tab: 'problem', title: 'ACT 1 — THE PROBLEM', note: 'Same 6,000 people exiting Red Fort at 21:00 creates a synchronized cascade across Metro, e-rickshaws, chargers, and 11kV feeders.', action: () => {} },
+    { tab: 'dpi', title: 'ACT 2 — CONSEQUENCES & DPI', note: 'Decision-Phase Index R₁ spikes in Unison. Toggle Bimodal test to verify why R₂ catches dual-wave cancellation.', action: () => { window.TAAL_API?.setMode('unison'); } },
+    { tab: 'twin', title: 'ACT 3 — INTERVENTION INTELLIGENCE', note: 'Generating candidate interventions against hard Resident Shield & HHI ≤ 0.38 constraints (auto-vetoing unsafe alley routing).', action: async () => { await api('/api/interventions/generate', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor(), seed: 42, params: twinState.params }) }); await loadInterventions(); } },
+    { tab: 'twin', title: 'ACT 4 — TRANSFORMATION (PLAYING)', note: 'Running matched Parallel Realities (Seed 42). Watch Baseline vs. TAAL animated flows, stacked wait trade-offs, and mass conservation.', action: async () => { twinState.seed = 42; twinState.params = { ...twinState.params, crowd_size: 6000, spread_min: 5.0, compliance: 0.60, diversity: 0.88, ambient_temp_c: 46.0 }; syncLabInputs(); await runParallel(); twinState.tickIdx = 0; startPlay(); } },
+    { tab: 'validation', title: 'ACT 5 — RESEARCH EVIDENCE', note: 'Chronological 70/30 out-of-sample OLS scatter, reflexive convergence trace, and honest synthetic-experiment provenance labels.', action: () => { loadScienceDiagnostics().catch(() => {}); } },
+    { tab: 'twin', title: 'ACT 6 — HUMAN FEEDBACK LOOP', note: 'Simulating one ESP32 edge-counter packet and opening the QR/2-tab visitor loop so judges can accept/swap-back live via SSE.', action: async () => { await api('/api/sensors/simulate-tick', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor() }) }); await loadVisitorAndSensors(); openQrModal(); } },
+  ];
+  let demoIdx = -1;
+  let demoPlaying = false;
+  let demoTimer = null;
+
+  function renderDemoBar() {
+    const bar = el('juryDemoBar');
+    if (!bar) return;
+    if (demoIdx < 0) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const act = JURY_ACTS[demoIdx];
+    const pills = el('juryActPills');
+    if (pills) {
+      pills.innerHTML = JURY_ACTS.map((_, i) => `<button type="button" class="jury-act-pill ${i === demoIdx ? 'active' : (i < demoIdx ? 'done' : '')}" data-jd-go="${i}">Act ${i + 1}</button>`).join('');
+      pills.querySelectorAll('[data-jd-go]').forEach((b) => b.addEventListener('click', () => jumpDemoAct(Number(b.dataset.jdGo))));
+    }
+    if (el('jdTitle')) el('jdTitle').textContent = act.title;
+    if (el('jdNote')) el('jdNote').textContent = act.note;
+    if (el('jdPlay')) el('jdPlay').textContent = demoPlaying ? '⏸ Pause' : '▶ Auto-Advance';
+  }
+
+  async function jumpDemoAct(idx) {
+    demoIdx = Math.max(0, Math.min(JURY_ACTS.length - 1, idx));
+    const act = JURY_ACTS[demoIdx];
+    goTab(act.tab);
+    renderDemoBar();
+    try {
+      await act.action();
+    } catch (err) {
+      if (el('jdNote')) el('jdNote').textContent = `Recovery notice: ${err.message}`;
+    }
+  }
+
+  function stopDemoAuto() {
+    demoPlaying = false;
+    if (demoTimer) clearInterval(demoTimer);
+    demoTimer = null;
+    renderDemoBar();
+  }
+
+  function startDemo() {
+    demoPlaying = true;
+    jumpDemoAct(0);
+    if (demoTimer) clearInterval(demoTimer);
+    demoTimer = setInterval(() => {
+      if (!demoPlaying) return;
+      if (demoIdx >= JURY_ACTS.length - 1) { stopDemoAuto(); return; }
+      jumpDemoAct(demoIdx + 1);
+    }, 18000);
   }
 
   function connectSSE() {
@@ -537,9 +982,21 @@
   // ---------------- Wire Controls on Boot ----------------
   function bindEvents() {
     el('twinPlayBtn')?.addEventListener('click', () => (twinState.playing ? stopPlay() : startPlay()));
+    el('cascadePlayBtn')?.addEventListener('click', () => (twinState.playing ? stopPlay() : startPlay()));
     el('twinResetBtn')?.addEventListener('click', () => { stopPlay(); twinState.tickIdx = 0; renderTwinTick(); });
     el('twinSpeedSel')?.addEventListener('change', (e) => { twinState.speed = Number(e.target.value); if (twinState.playing) startPlay(); });
     el('twinScrubber')?.addEventListener('input', (e) => { stopPlay(); twinState.tickIdx = Number(e.target.value); renderTwinTick(); });
+    el('cascadeScrubber')?.addEventListener('input', (e) => { stopPlay(); twinState.tickIdx = Number(e.target.value); renderTwinTick(); });
+    el('btnShowQrModal')?.addEventListener('click', () => openQrModal());
+    el('btnOpenQrFromCard')?.addEventListener('click', () => openQrModal());
+    el('btnCloseQrModal')?.addEventListener('click', () => { if (el('qrModal')) el('qrModal').hidden = true; });
+    el('btnLaunchDemoOverview')?.addEventListener('click', () => startDemo());
+    el('jdPrev')?.addEventListener('click', () => { stopDemoAuto(); jumpDemoAct(demoIdx - 1); });
+    el('jdNext')?.addEventListener('click', () => { stopDemoAuto(); jumpDemoAct(demoIdx + 1); });
+    el('jdPlay')?.addEventListener('click', () => {
+      if (demoPlaying) { stopDemoAuto(); } else { demoPlaying = true; renderDemoBar(); if (!demoTimer) demoTimer = setInterval(() => { if (demoIdx >= JURY_ACTS.length - 1) stopDemoAuto(); else jumpDemoAct(demoIdx + 1); }, 18000); }
+    });
+    el('jdExit')?.addEventListener('click', () => { stopDemoAuto(); demoIdx = -1; renderDemoBar(); });
 
     el('btnExportParallel')?.addEventListener('click', () => {
       if (!twinState.parallel) return;
@@ -585,25 +1042,8 @@
       await loadVisitorAndSensors();
     });
 
-    // One-click real guided 3-minute Jury Demo (exercises REAL APIs!)
-    el('btnRunJuryDemo')?.addEventListener('click', async () => {
-      const btn = el('btnRunJuryDemo');
-      if (btn) btn.textContent = 'Running real demo…';
-      try {
-        twinState.seed = 42;
-        twinState.params = { ...twinState.params, crowd_size: 6000, spread_min: 5.0, compliance: 0.60, diversity: 0.88, ambient_temp_c: 46.0 };
-        syncLabInputs();
-        await runParallel();
-        await api('/api/interventions/generate', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor(), seed: 42, params: twinState.params }) });
-        await loadInterventions();
-        await api('/api/sensors/simulate-tick', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor() }) });
-        await loadVisitorAndSensors();
-        twinState.tickIdx = 0;
-        startPlay();
-      } finally {
-        if (btn) btn.textContent = '▶ Run 3-Min Jury Demo';
-      }
-    });
+    // One-click real guided 6-Act Jury Demo (exercises REAL APIs!)
+    el('btnRunJuryDemo')?.addEventListener('click', () => startDemo());
 
     el('corridorSelect')?.addEventListener('change', () => {
       runParallel().catch(() => {});

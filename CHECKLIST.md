@@ -13,7 +13,13 @@
 | Visitor Feedback & Phase Credits | Missing | Mobile `/visitor` page, anti-herding allocation, idempotent earn/swap-back/redeem ledger | `POST /api/visitor/*`, `GET /api/credits/ledger`, SSE `/api/stream` |
 | ESP32 Sensor Ingestion | C++ spec only | Device registry, duplicate `packet_id` guard, simulator button | `POST /api/sensors/ingest`, `POST /api/sensors/simulate-tick` |
 | Custom Place & CSV/JSON Upload | Missing | Full CRUD + drag-drop upload + DPDP PII scrubber + Laplace DP `ε=0.5` | `POST /api/corridors`, `POST /api/ingest/upload` |
-| Accessibility & Localization | Static dark-blue page | Dharti civic portal, 4 themes, `A-/A/A+`, EN/HI/PA Nikki-style voice assistant | `web/styles.css`, `web/assistant.js` |
+| Accessibility & Localization | Static dark-blue page | Compact Dharti civic header, 4 themes, `A-/A/A+`, EN/HI/PA Nikki-style voice assistant w/ live context status | `web/styles.css`, `web/assistant.js` |
+| Overview Signature Morph | Hero photo only | Interactive `UNISON → POLYRHYTHM` animated particle wave morph + clickable KPIs | `web/app.js` (`overviewPulseCanvas`) |
+| 6-Act Orchestrated Jury Demo | One-shot demo trigger | Docked `Act 1..6` stepper (`Prev / Play / Pause / Next / Exit`), deterministic seed=42, QR/2-tab Act 6 | `web/twin.js` (`JURY_ACTS`) |
+| Cascade, Metro & Thermal Schematics | Static cards | Twin-synced animated SVG flow network, Yellow/Violet Metro schematic, IEEE-inspired thermal cutaway, VPP bars | `web/twin.js`, `web/index.html` |
+| Scientific Plots & 7-Step Trace | Text-only cards | Out-of-sample OLS Actual vs Predicted scatter, reflexive convergence SVG, MC p10/p50/p90 bands, persisted 7-step intervention trace | `backend/store.py`, `web/twin.js` |
+| Data Studio Pipeline | Direct upload button | 6-step pipeline bar (`Source → Preview → Validate → Privacy → Commit → Analysis`), CSV/JSON preview w/ PII flags, in-page confirm modal | `web/app.js`, `web/index.html` |
+| QR / LAN Reachability | Hardcoded `/visitor` link | `GET /api/network-info` detecting LAN IP & localhost-only exposure w/ copy URL & 2-tab fallback modal | `backend/server.py`, `web/twin.js` |
 
 ## Real vs. Simulated Integrations
 - **Real (local working)**: SQLite persistence, REST + SSE API, Kuramoto/queue/thermal/OLS/reflexive/Monte Carlo math, PII scrubber + Laplace DP, idempotent visitor sessions & demo credit ledger, sensor packet dedup, CSV/JSON upload.
