@@ -1445,25 +1445,31 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding-left: 12px;
+  gap: 8px;
+  padding-left: 16px;
   border-left: 1.5px solid var(--border-strong);
-  margin-bottom: 5px;
+  align-self: center;
+  padding-top: 2px;
+  padding-bottom: 6px;
   flex-shrink: 0;
 }
 
 .nav-side-btn {
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.77rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
   font-weight: 700;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
+  line-height: 1.2;
+  padding: 8px 16px;
+  border-radius: 6px;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
   transition: all 0.15s ease;
 }
 
