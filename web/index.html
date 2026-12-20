@@ -92,6 +92,11 @@
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="places">Places &amp; Gallery</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="validation">Validation</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="data">+ Add Data</button>
+
+        <div class="nav-side-group" aria-label="Story and open math">
+          <button class="nav-side-btn problem-btn" role="tab" aria-selected="false" data-tab="problem">The Problem</button>
+          <button class="nav-side-btn math-btn" role="tab" aria-selected="false" data-tab="math">How Math Works</button>
+        </div>
       </nav>
       <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     </div>
@@ -974,6 +979,297 @@
               <tr><td colspan="7">No uploads or API events ingested yet.</td></tr>
             </tbody>
           </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 9. THE PROBLEM (SEPARATE STORY SECTION) ==================== -->
+    <section id="view-problem" class="view-section" role="tabpanel" aria-label="The Problem">
+      <div class="story-hero reveal">
+        <div>
+          <span class="story-clock">21:00:00 · RED FORT, OLD DELHI</span>
+          <h1>The show ends. Everyone stands up together. And Delhi loses 40 minutes.</h1>
+          <p>
+            Picture <strong>6,000 people</strong> stepping out of the Red Fort sound-and-light show in the exact same five minutes.
+            Within minutes, Lahore Gate chokes, Metro escalators stall into human walls, e-rickshaws fight for one narrow lane outside Chandni Chowk, drivers rush to plug in depleted batteries later, and the neighborhood feeder transformer takes the punch.
+            <strong>Delhi doesn't have too many visitors—it has too many visitors pressing the exact same button at the exact same minute.</strong>
+          </p>
+        </div>
+        <div class="feature-photo" style="height: 230px;">
+          <img src="images/red-fort.jpg" alt="Red Fort exit rush context at twilight">
+          <div class="feature-photo-overlay">
+            <strong>One Clock, Five Failures</strong>
+            <span>Same 6,000 people. Completely different chaos depending on timing.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Beat E-Rickshaw × Metro × Grid Jam Storyboard -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>How One Exit Triggers the E-Rickshaw × Metro × Grid Jam</h2>
+            <p class="panel-desc">The proposed cascade effect TAAL is designed to measure, forecast, and break up.</p>
+          </div>
+          <span class="tag">Research Hypothesis</span>
+        </div>
+
+        <div class="story-timeline">
+          <div class="story-step">
+            <span class="story-step-num">STEP 01 · T + 0m</span>
+            <h3>Monument Exit</h3>
+            <p>The show lights dim. Thousands of strangers surge toward Lahore Gate at once—one giant pulse instead of four calm waves.</p>
+          </div>
+          <div class="story-step">
+            <span class="story-step-num">STEP 02 · T + 8m</span>
+            <h3>Metro Congestion</h3>
+            <p>Security lines back up, escalators turn into slow staircases, and platform crowds jump from calm to shoulder-to-shoulder.</p>
+          </div>
+          <div class="story-step">
+            <span class="story-step-num">STEP 03 · T + 20m</span>
+            <h3>E-Rickshaw Jam</h3>
+            <p>Every family wants a ride home <em>right now</em>. E-rickshaws pile three-deep across narrow heritage lanes shared with residents and traders.</p>
+          </div>
+          <div class="story-step">
+            <span class="story-step-num">STEP 04 · T + 50m</span>
+            <h3>Charging Spike</h3>
+            <p>After hauling peak trips back-to-back, fleets drain together and plug into fast chargers simultaneously instead of staggered slots.</p>
+          </div>
+          <div class="story-step">
+            <span class="story-step-num">STEP 05 · T + 90m</span>
+            <h3>Feeder Overload</h3>
+            <p>On a 46°C Delhi night, local 11kV transformers lose thermal headroom—risking local outages even when citywide power supply is fine.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Interactive 6,000-Visitor Bar Comparison (From PDF Page 5) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Same 6,000 Visitors. Radically Different Timing.</h2>
+            <p class="panel-desc">Toggle between synchronized unison and evenly spread timing across 8 intervals—notice the total headcount never drops.</p>
+          </div>
+          <div class="segmented-control" style="min-width: 260px;">
+            <button type="button" class="btn-segment active" id="probSyncBtn">All at Once</button>
+            <button type="button" class="btn-segment" id="probSpreadBtn">Spread (8 Intervals)</button>
+          </div>
+        </div>
+
+        <div class="interval-bars" id="intervalBars" aria-label="6000 visitor distribution chart"></div>
+        <p class="panel-desc" id="intervalCaption">
+          <strong>Synchronized:</strong> All <strong>6,000</strong> visitors hit interval 4 at once (peak = 6,000 in one window). Gates, Metro, and e-rickshaw stands drown immediately.
+        </p>
+      </article>
+
+      <!-- All 9 Delhi Pacemakers (From PDF Page 6) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Why Synchronization Keeps Happening in Delhi</h2>
+            <p class="panel-desc">Nine everyday "pacemakers" force thousands of unrelated citizens onto the exact same clock.</p>
+          </div>
+          <span class="tag">9 Pacemakers</span>
+        </div>
+        <div class="pacemaker-grid">
+          <div class="pacemaker-card"><strong>Red Fort Show Ending</strong><span>Thousands exit Lahore Gate simultaneously.</span></div>
+          <div class="pacemaker-card"><strong>Akshardham Water Show</strong><span>Sudden road &amp; Blue Line transport wave.</span></div>
+          <div class="pacemaker-card"><strong>India Gate Evening Cool-Down</strong><span>Everyone waits for summer heat to break.</span></div>
+          <div class="pacemaker-card"><strong>Monument Closing Times</strong><span>Sunset closures trigger simultaneous departures.</span></div>
+          <div class="pacemaker-card"><strong>Hotel Noon Checkouts</strong><span>Paharganj &amp; Aerocity release guests together.</span></div>
+          <div class="pacemaker-card"><strong>Heat, Fog, AQI &amp; GRAP</strong><span>Weather compresses outdoor trips into narrow hours.</span></div>
+          <div class="pacemaker-card"><strong>Festivals &amp; National Days</strong><span>Diwali, Ramlila, and Republic Day sync the city.</span></div>
+          <div class="pacemaker-card"><strong>School &amp; Office Dispersal</strong><span>Fixed daily bells create predictable crush waves.</span></div>
+          <div class="pacemaker-card"><strong>Market Closing Times</strong><span>Old Delhi bazaars spill traders &amp; shoppers together.</span></div>
+        </div>
+      </article>
+
+      <!-- Who Pays the Price + The Two Missing Gaps -->
+      <div class="grid-2">
+        <article class="panel reveal">
+          <div class="panel-head"><h2>Who Gets Hit by the Jam</h2><span class="tag">Real Impact</span></div>
+          <div class="card-stack">
+            <div class="item-card"><h3>Daily Commuters</h3><p>Stuck in longer Metro queues and stalled last-mile exits just trying to get home after work.</p></div>
+            <div class="item-card"><h3>E-Rickshaw Drivers</h3><p>Unpredictable idle waits, drained batteries during surges, and frantic charging rushes that hurt daily earnings.</p></div>
+            <div class="item-card"><h3>Old Delhi Residents &amp; Traders</h3><p>Narrow shared lanes flood with horns, gridlock, blocked parking, and risk of local feeder faults—for crowds they didn't cause.</p></div>
+            <div class="item-card"><h3>Tourists &amp; Visitors</h3><p>A memorable heritage evening ends in 20–40 minutes of heat, squeezing, and frustrating waits.</p></div>
+          </div>
+        </article>
+
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head"><h2>Why Existing Tools Miss It</h2><span class="tag">2 Core Gaps</span></div>
+          <div class="callout"><strong>1. The Prediction Gap:</strong> Google Maps shows traffic now, timed tickets cap <em>entry</em> only, and smart tariffs see grid load—nobody forecasts the <strong>Metro → e-rickshaw → charger → feeder</strong> cascade before it forms.</div>
+          <div class="callout success"><strong>2. The Protection Gap:</strong> Surge pricing pushes cost onto commuters, and naive route warnings dump jams into quiet residential alleys. TAAL keeps residents shielded by design.</div>
+          <div class="item-card">
+            <h3>Honest Research Note</h3>
+            <p>Public figures (8,748 MW peak Delhi demand, 82.45 lakh Metro trips, 4,400+ consumers hit by a local feeder fault) show the <em>scale</em> of the problem. The exact Red Fort → feeder lag times are our <strong>research hypothesis</strong> to be measured during Days 1–30 field counts.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 10. HOW MATH WORKS (OPEN & FAIR MATH) ==================== -->
+    <section id="view-math" class="view-section" role="tabpanel" aria-label="How Math Works">
+      <div class="section-intro reveal">
+        <div>
+          <div class="eyebrow">Open, Transparent &amp; Fair</div>
+          <h1>How Every Number on TAAL Is Calculated</h1>
+          <p>Zero hidden magic, zero black-box weights. Every formula below runs openly inside <code>backend/taal_math.py</code> so anyone can check, verify, or challenge our math.</p>
+        </div>
+        <span class="tag" id="mathDataBadge">Open Equations</span>
+      </div>
+
+      <!-- Interactive DPI Playground (Inspired by PDF Page 9) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Try It Yourself: Decision-Phase Index (DPI) Playground</h2>
+            <p class="panel-desc">Drag the slider to see how lining up visitor decisions changes <code>R(t)</code>—from completely scattered (0.00) to everyone acting together (1.00).</p>
+          </div>
+          <span class="tag">Interactive Illustration</span>
+        </div>
+
+        <div class="playground-grid">
+          <div class="mini-dial-wrap">
+            <svg id="miniDpiSvg" viewBox="0 0 180 180" width="170" height="170" aria-label="Interactive DPI illustration circle">
+              <circle cx="90" cy="90" r="72" fill="none" stroke="var(--border-strong)" stroke-width="2" />
+              <line x1="90" y1="18" x2="90" y2="162" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" />
+              <line x1="18" y1="90" x2="162" y2="90" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" />
+              <g id="miniDots"></g>
+              <line id="miniVec" x1="90" y1="90" x2="90" y2="90" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" />
+              <circle cx="90" cy="90" r="4" fill="var(--heading-top)" />
+            </svg>
+            <div style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--heading-top);" id="miniRVal">0.90</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);" id="miniRLabel">High alignment</div>
+          </div>
+
+          <div class="card-stack">
+            <div class="math-eq-box">R(t) = |(1 / N) × Σ e^(i·θⱼ)|  &nbsp;where&nbsp;  θⱼ = 2π × (tⱼ mod P) / P</div>
+            <p class="panel-desc">
+              Think of a clock circle. Every dot is one person's exit time. Put the dots evenly around the clock and their arrows cancel out—<strong>R ≈ 0</strong> (calm). Stack everyone at the same spot and all arrows point the same way—<strong>R ≈ 1</strong> (crush).
+            </p>
+            <div class="slider-control">
+              <div class="slider-head">
+                <span>Dispersed (0)</span>
+                <strong id="miniAlignLabel">Alignment: 75%</strong>
+                <span>Synchronized (100)</span>
+              </div>
+              <input type="range" id="miniDpiSlider" min="0" max="100" value="75" aria-label="Illustrative alignment slider">
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">* This playground is a math illustration. The live <code>DPI Dial</code> tab uses actual backend corridor timestamps.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- All Core Equations Explained Simply -->
+      <div class="math-card-grid reveal">
+        <article class="math-explain-card">
+          <h3>1. Decision-Phase Index (DPI)</h3>
+          <div class="math-eq-box">R(t) = √[(mean cos θ)² + (mean sin θ)²]</div>
+          <span class="math-live-pill" id="mLiveDpi">Live R(t): —</span>
+          <p><strong>Plain English:</strong> Measures how tightly people's timing lines up on a 60-minute event window (or 24-hour clock). <strong>Why it's fair:</strong> Everyone counts equally—no personal tracking, just timestamps.</p>
+        </article>
+
+        <article class="math-explain-card">
+          <h3>2. Mean Phase (Ψ) &amp; Variance (1 − R)</h3>
+          <div class="math-eq-box">Ψ = atan2(Σ sin θ, Σ cos θ)  |  V = 1 − R</div>
+          <span class="math-live-pill" id="mLivePsi">Live Ψ: —</span>
+          <p><strong>Plain English:</strong> <strong>Ψ</strong> tells operators the average peak minute; <strong>1 − R</strong> tells how spread out people are (0 = jammed together, 1 = nicely dispersed).</p>
+        </article>
+
+        <article class="math-explain-card">
+          <h3>3. Minute-by-Minute Queue</h3>
+          <div class="math-eq-box">Q(t) = max(0, Q(t−1) + a(t) − C)</div>
+          <span class="math-live-pill" id="mLiveQueue">Live Peak Q: —</span>
+          <p><strong>Plain English:</strong> Just like water in a bucket. If <code>a(t)</code> people arrive and only <code>C</code> people pass through the gate each minute, the leftover waits in the queue. Max wait = <code>Peak Q ÷ C</code>.</p>
+        </article>
+
+        <article class="math-explain-card">
+          <h3>4. Effective Capacity Gain</h3>
+          <div class="math-eq-box">Max N such that Peak Q(N) ≤ Threshold</div>
+          <span class="math-live-pill" id="mLiveCap">Live Gain: —</span>
+          <p><strong>Plain English:</strong> Uses binary search to find the biggest crowd the exact same gates can serve before queues cross the limit (e.g., 1,000 people). Compares Unison vs. Polyrhythm directly.</p>
+        </article>
+
+        <article class="math-explain-card">
+          <h3>5. IEEE C57.91 Transformer Derating</h3>
+          <div class="math-eq-box">kVA_safe = kVA_rated × (1 − 0.015 × ΔT)  (T &gt; 30°C)</div>
+          <span class="math-live-pill" id="mLiveTherm">Live Safe Limit: —</span>
+          <p><strong>Plain English:</strong> Oil-cooled transformers shed heat slower on a hot Delhi day. Above 30°C, every +1°C cuts safe capacity by ~1.5% (capped at 40%). At 46°C, a 1,000 kVA unit only safely handles ~760 kVA.</p>
+        </article>
+
+        <article class="math-explain-card">
+          <h3>6. Sync-vs-Volume Hypothesis Test (OLS)</h3>
+          <div class="math-eq-box">Model A: S = β₀ + β₁V  &nbsp;vs&nbsp;  Model B: S = β₀ + β₁V + β₂R</div>
+          <span class="math-live-pill" id="mLiveOls">Live ΔR²: —</span>
+          <p><strong>Plain English:</strong> Fair head-to-head race. If adding DPI (<code>R</code>) lowers prediction error (RMSE) by <strong>≥15%</strong> and improves R² / AIC over headcount (<code>V</code>) alone, synchrony truly matters.</p>
+        </article>
+      </div>
+
+      <!-- Reflexive Forecasting Loop (From PDF Page 10) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>7. Reflexive Forecasting — Avoiding Backfire Jams</h2>
+            <p class="panel-desc">If TAAL says "Gate A is busy, go to Gate B", everyone rushes to Gate B and breaks Gate B. Reflexive forecasting checks the feedback loop first: <code>p* = F(p*, g(p*))</code>.</p>
+          </div>
+          <span class="tag">Feedback Check</span>
+        </div>
+        <div class="feedback-loop-strip">
+          <span class="loop-box">1. Predict crowd</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-box">2. Draft guidance g(p)</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-box">3. Visitors react</span>
+          <span class="loop-arrow">→</span>
+          <span class="loop-box">4. Demand shifts</span>
+          <span class="loop-arrow">↺ Repeat until stable</span>
+        </div>
+      </article>
+
+      <!-- Herding Detector Interactive Demo (From PDF Pages 13–14) -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>8. Anti-Herding Index (HHI = Σ sₖ²) — Balanced vs. Herded</h2>
+            <p class="panel-desc">Toggle to see how pushing everyone onto one "best" option spikes concentration. <strong>Honest note:</strong> HHI has an <em>upper limit</em> (lower is better, e.g., ≤ 0.38); Shannon entropy has a <em>lower floor</em> (higher is better).</p>
+          </div>
+          <div class="segmented-control" style="min-width: 240px;">
+            <button type="button" class="btn-segment active" id="herdBalancedBtn">Balanced (25% each)</button>
+            <button type="button" class="btn-segment" id="herdSkewBtn">Herded (85% one)</button>
+          </div>
+        </div>
+        <div class="herd-bars" id="herdDemoBars"></div>
+        <p class="panel-desc" id="herdCaption"><strong>H = 0.250</strong> — Distributed evenly across 4 options (0.25² × 4 = 0.25). Safe, no recommendation herding.</p>
+      </article>
+
+      <!-- DPDP Differential Privacy Card -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>9. Differential Privacy (DPDP Act 2023)</h2>
+          <span class="tag">Laplace Noise ε = 0.5</span>
+        </div>
+        <p class="panel-desc">
+          First, any personal column (<code>name</code>, <code>phone</code>, <code>email</code>, <code>aadhaar</code>, <code>ip</code>) is automatically stripped on upload. When enabled, tiny zero-mean Laplace noise <code>Lap(0, 1/ε)</code> is added to each aggregate bucket count—so totals remain reliable while no individual record can be reconstructed.
+        </p>
+      </article>
+
+      <!-- Plain-English Glossary -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>Plain-English Glossary of Terms</h2>
+          <span class="tag">No Jargon</span>
+        </div>
+        <div class="glossary-grid">
+          <div class="glossary-item"><strong>Phase Coherence</strong><p>How closely strangers happen to do the same thing at the exact same minute.</p></div>
+          <div class="glossary-item"><strong>Polyrhythm</strong><p>Musical term for multiple staggered beats—here, spreading crowds across calm waves instead of one loud crash.</p></div>
+          <div class="glossary-item"><strong>Pacemaker</strong><p>Any external clock (show ending, sunset, checkout time, heatwave) that lines people up together.</p></div>
+          <div class="glossary-item"><strong>Cascade Lag</strong><p>The delay between a crowd leaving a venue and the ripple hitting Metro, rickshaws, chargers, and power feeders.</p></div>
+          <div class="glossary-item"><strong>Equal-Delight Score (EDS)</strong><p>Rates alternative places so nobody feels downgraded—only ≥ 0.82 options appear in the Polyrhythm Menu.</p></div>
+          <div class="glossary-item"><strong>Resident Shield</strong><p>Hard automatic veto that stops routing noise or overflow traffic into protected residential lanes.</p></div>
+          <div class="glossary-item"><strong>Regret Budget &amp; Swap-Back</strong><p>Caps extra inconvenience for cooperating visitors and lets them swap back if an alternate disappoints.</p></div>
+          <div class="glossary-item"><strong>BESS / Swap VPP</strong><p>Battery banks and e-rickshaw swap hubs that absorb daytime solar and cut evening transformer load.</p></div>
+          <div class="glossary-item"><strong>TRL 2–3 → TRL 4</strong><p>Technology Readiness Level: proof-of-concept / simulation today, aiming for lab &amp; field-calibrated validation next.</p></div>
         </div>
       </article>
     </section>
