@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nic-classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAAL Visitor Pass — Mobile Recommendation &amp; Demo Credits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .visitor-shell { max-width: 480px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+    .visitor-card { background: var(--bg-surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
+    .visitor-demo-banner { background: var(--warning-soft); border: 1px solid var(--warning); color: var(--warning); font-size: 0.78rem; font-weight: 700; padding: 8px 12px; border-radius: 6px; text-align: center; }
+    .visitor-opt-box { background: var(--secondary-soft); border: 1.5px solid var(--secondary); border-radius: 10px; padding: 14px; }
+    .visitor-opt-box h2 { font-size: 1.08rem; color: var(--heading-top); margin-bottom: 4px; }
+    .visitor-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 0.75rem; }
+    .visitor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .visitor-balance { font-family: var(--font-mono); font-size: 2rem; font-weight: 800; color: var(--heading-top); }
+    .tx-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; }
+    .tx-row { display: flex; justify-content: space-between; gap: 8px; background: var(--bg-subtle); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); }
+    .tx-pos { color: var(--success); font-weight: 700; font-family: var(--font-mono); }
+    .tx-neg { color: var(--danger); font-weight: 700; font-family: var(--font-mono); }
+    .btn-full { width: 100%; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="gov-tricolor-ribbon" aria-hidden="true"></div>
+  <div class="gov-top-bar">
+    <div class="gov-top-inner" style="max-width:480px;padding:6px 16px;">
+      <span class="gov-emblem-en">TAAL <span class="hindi-title" lang="hi">ताल</span> · VISITOR PASS</span>
+      <a href="/" class="gov-skip-link">Operator Portal →</a>
+    </div>
+  </div>
+
+  <main class="visitor-shell">
+    <div class="visitor-demo-banner">
+      SIMULATED DEMONSTRATION — Phase Credits are demo points, not real money.
+    </div>
+
+    <section class="visitor-card" id="startCard">
+      <div class="eyebrow">Anti-Herding Diversified Choice</div>
+      <h1 style="font-size:1.35rem;color:var(--heading-top);font-weight:800;">Get Your Staggered Exit Wave</h1>
+      <p class="panel-desc">Receive a voluntary, equal-quality alternative assigned by TAAL's capacity-aware diversity lottery. Your choice updates the operator dashboard live.</p>
+      <div class="form-field">
+        <label for="vName">Display Name (optional)</label>
+        <input id="vName" type="text" placeholder="e.g. Guest Family #4" maxlength="40">
+      </div>
+      <div class="form-field">
+        <label for="vCorridor">Active Corridor</label>
+        <select id="vCorridor"></select>
+      </div>
+      <button type="button" class="btn-primary btn-full" id="btnStartSession">Get Diversified Recommendation</button>
+    </section>
+
+    <section class="visitor-card" id="sessionCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="tag" id="vSessionId">vis-—</span>
+        <span class="source-pill real-data" id="vStatusBadge">PENDING</span>
+      </div>
+
+      <div class="visitor-opt-box">
+        <span class="node-role">Assigned Voluntary Alternative</span>
+        <h2 id="vOptTitle">—</h2>
+        <p class="panel-desc" id="vOptPerk">—</p>
+        <div class="visitor-meta">
+          <span class="tag" id="vDelayTag">+0 min wave</span>
+          <span class="tag" id="vCredTag">+0 Demo Cr</span>
+        </div>
+      </div>
+
+      <div class="visitor-actions">
+        <button type="button" class="btn-primary" id="btnAccept">Accept &amp; Earn</button>
+        <button type="button" class="btn-secondary" id="btnReject">Keep Original</button>
+      </div>
+      <button type="button" class="btn-danger-ghost btn-full" id="btnSwapBack">Invoke Swap-Back Guarantee (Reverses Credits)</button>
+      <p id="vFeedback" style="font-size:0.84rem;color:var(--text-secondary);min-height:18px;"></p>
+    </section>
+
+    <section class="visitor-card" id="walletCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div>
+          <span class="node-role">Demo Phase Credits Balance</span>
+          <div class="visitor-balance" id="vBalance">0</div>
+        </div>
+        <button type="button" class="btn-secondary" id="btnRedeem">Redeem 20 (Demo)</button>
+      </div>
+      <div class="tx-list" id="vTxList"></div>
+      <button type="button" class="btn-secondary btn-full" id="btnNewSession">Start Another Visitor Session</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const KEY = 'taal_visitor_session_id';
+      const urlParams = new URLSearchParams(window.location.search);
+      let sessionId = urlParams.get('session') || localStorage.getItem(KEY) || '';
+      const defaultCorridor = urlParams.get('corridor') || 'chandni-chowk-red-fort';
+
+      async function api(path, opts) {
+        const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      }
+
+      async function loadCorridors() {
+        const data = await api('/api/corridors');
+        const sel = document.getElementById('vCorridor');
+        sel.innerHTML = (data.corridors || []).map(c =>
+          `<option value="${c.id}" ${c.id === defaultCorridor ? 'selected' : ''}>${c.name}</option>`
+        ).join('');
+      }
+
+      function renderSession(s) {
+        document.getElementById('startCard').style.display = 'none';
+        document.getElementById('sessionCard').style.display = 'flex';
+        document.getElementById('walletCard').style.display = 'flex';
+        document.getElementById('vSessionId').textContent = s.session_id;
+        document.getElementById('vStatusBadge').textContent = s.status.toUpperCase();
+        document.getElementById('vOptTitle').textContent = s.option_title;
+        document.getElementById('vOptPerk').textContent = s.perk;
+        document.getElementById('vDelayTag').textContent = `+${s.delay_min} min wave`;
+        document.getElementById('vCredTag').textContent = `+${s.credits_offered} Demo Cr`;
+        document.getElementById('vBalance').textContent = s.credit_balance;
+
+        const txWrap = document.getElementById('vTxList');
+        txWrap.innerHTML = (s.transactions || []).length
+          ? s.transactions.map(t => `
+              <div class="tx-row">
+                <span>${t.reason}</span>
+                <span class="${t.amount >= 0 ? 'tx-pos' : 'tx-neg'}">${t.amount >= 0 ? '+' : ''}${t.amount}</span>
+              </div>`).join('')
+          : '<div class="tx-row"><span>No credit transactions yet.</span><span>—</span></div>';
+      }
+
+      async function createSession() {
+        const label = document.getElementById('vName').value.trim() || 'Visitor';
+        const cid = document.getElementById('vCorridor').value;
+        const data = await api('/api/visitor/session', { method: 'POST', body: JSON.stringify({ corridor_id: cid, visitor_label: label }) });
+        sessionId = data.session.session_id;
+        localStorage.setItem(KEY, sessionId);
+        renderSession(data.session);
+      }
+
+      async function respond(decision) {
+        try {
+          const data = await api('/api/visitor/respond', { method: 'POST', body: JSON.stringify({ session_id: sessionId, decision }) });
+          renderSession(data.session);
+          const msgs = {
+            accept: 'Accepted! Duplicate clicks are safely blocked — live operator dashboard updated.',
+            reject: 'Recorded. You may proceed on the original schedule with zero penalty.',
+            swap_back: 'Swap-back guarantee invoked — earned demo credits reversed cleanly.'
+          };
+          document.getElementById('vFeedback').textContent = msgs[decision];
+        } catch (err) {
+          document.getElementById('vFeedback').textContent = err.message;
+        }
+      }
+
+      document.getElementById('btnStartSession').addEventListener('click', () => createSession().catch(e => alert(e.message)));
+      document.getElementById('btnAccept').addEventListener('click', () => respond('accept'));
+      document.getElementById('btnReject').addEventListener('click', () => respond('reject'));
+      document.getElementById('btnSwapBack').addEventListener('click', () => respond('swap_back'));
+      document.getElementById('btnRedeem').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/visitor/redeem', { method: 'POST', body: JSON.stringify({ session_id: sessionId, amount: 20, merchant: 'Paranthe Wali Gali (Demo)' }) });
+          renderSession(data.session);
+          document.getElementById('vFeedback').textContent = 'Simulated 20-credit demo voucher redeemed!';
+        } catch (err) {
+          document.getElementById('vFeedback').textContent = err.message;
+        }
+      });
+      document.getElementById('btnNewSession').addEventListener('click', () => {
+        localStorage.removeItem(KEY);
+        sessionId = '';
+        document.getElementById('sessionCard').style.display = 'none';
+        document.getElementById('walletCard').style.display = 'none';
+        document.getElementById('startCard').style.display = 'flex';
+        document.getElementById('vFeedback').textContent = '';
+      });
+
+      loadCorridors().then(async () => {
+        if (sessionId) {
+          try {
+            const data = await api(`/api/visitor/session/${encodeURIComponent(sessionId)}`);
+            renderSession(data.session);
+          } catch (_) {
+            localStorage.removeItem(KEY);
+            sessionId = '';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

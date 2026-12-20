@@ -431,6 +431,152 @@
 
       <article class="panel reveal">
         <div class="panel-head">
+          <div>
+            <h2>Living Digital Twin &amp; Parallel Realities</h2>
+            <p class="panel-desc">Time-stepped conservation-verified simulation running Baseline vs. TAAL on identical seed, demand, and infrastructure. Click any node to inspect.</p>
+          </div>
+          <div class="btn-row">
+            <span class="sse-pill"><span class="sse-dot"></span><span id="sseStatus">CONNECTING</span></span>
+            <button type="button" class="btn-primary" id="btnRunJuryDemo">▶ Run 3-Min Jury Demo</button>
+          </div>
+        </div>
+
+        <div class="twin-toolbar">
+          <button type="button" class="btn-primary" id="twinPlayBtn">▶ Play</button>
+          <button type="button" class="btn-secondary" id="twinResetBtn">↺ Reset</button>
+          <select id="twinSpeedSel" class="corridor-select" aria-label="Simulation speed">
+            <option value="1">1× Speed</option>
+            <option value="4" selected>4× Speed</option>
+            <option value="10">10× Speed</option>
+          </select>
+          <input type="range" id="twinScrubber" class="twin-scrubber" min="0" max="89" value="0" aria-label="Simulation timeline scrubber">
+          <span class="tag" id="twinClockLbl">T + 0 min</span>
+          <span class="source-pill real-data" id="twinConservation">Conservation check…</span>
+        </div>
+
+        <div class="twin-svg-wrap">
+          <svg id="twinGraphSvg" viewBox="0 0 720 260" aria-label="Interactive corridor graph digital twin"></svg>
+        </div>
+        <div class="callout" id="twinNodeInspector">Click any node above to inspect its live Baseline vs. TAAL metrics.</div>
+      </article>
+
+      <!-- Parallel Realities Side-by-Side Comparison -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Parallel Realities: Matched Baseline vs. TAAL</h2>
+            <p class="panel-desc">Identical demand, infrastructure, and seed—only policy differs. Voluntary exit delays are honestly included so waiting cannot be hidden.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="btnExportParallel">Export Comparison JSON</button>
+        </div>
+        <div class="callout success" id="parallelVerdict">Computing matched simulation…</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Metric</th><th>Baseline (No TAAL)</th><th>TAAL Policy</th><th>Delta (Honest)</th></tr>
+            </thead>
+            <tbody id="parallelBody"><tr><td colspan="4">Loading matched comparison…</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- What-If Scenario Lab + Monte Carlo -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>What-If Scenario Laboratory</h2>
+            <p class="panel-desc">Stress-test TAAL under 8 realistic presets—including low compliance and herding failure—or save custom reproducible seeds to SQLite.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="btnSaveScenario">Save Scenario</button>
+            <button type="button" class="btn-primary" id="btnRunMC">Run 100-Run Monte Carlo</button>
+          </div>
+        </div>
+        <div class="preset-strip" id="presetStrip"></div>
+        <div class="controls-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="slider-control">
+            <div class="slider-head"><span>Visitor Volume</span><strong id="labCrowdLbl">6000</strong></div>
+            <input type="range" id="labCrowd" min="1000" max="12000" step="200" value="6000">
+          </div>
+          <div class="slider-control">
+            <div class="slider-head"><span>Compliance</span><strong id="labCompLbl">60%</strong></div>
+            <input type="range" id="labCompliance" min="10" max="100" step="5" value="60">
+          </div>
+          <div class="slider-control">
+            <div class="slider-head"><span>Rec Diversity</span><strong id="labDivLbl">88%</strong></div>
+            <input type="range" id="labDiversity" min="10" max="100" step="5" value="88">
+          </div>
+          <div class="slider-control">
+            <div class="slider-head"><span>Gate Capacity</span><strong id="labGateLbl">150/m</strong></div>
+            <input type="range" id="labGateCap" min="60" max="260" step="5" value="150">
+          </div>
+          <div class="slider-control">
+            <div class="slider-head"><span>Ambient Heat</span><strong id="labAmbLbl">46°C</strong></div>
+            <input type="range" id="labAmbient" min="25" max="50" step="1" value="46">
+          </div>
+          <div class="form-field">
+            <label for="labSeed">Reproducible Seed</label>
+            <input type="number" id="labSeed" value="42" min="1" max="99999">
+          </div>
+        </div>
+        <div class="callout" id="mcResultBox" style="display:none;"></div>
+        <div class="place-list" id="savedScenariosList"></div>
+      </article>
+
+      <!-- Intervention Engine + Resident Shield -->
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Intervention Engine &amp; Resident Shield Gate</h2>
+            <p class="panel-desc">Generates candidate policies, automatically rejects any violating hard Resident Shield or Herding rules, and logs every operator action.</p>
+          </div>
+          <button type="button" class="btn-primary" id="btnGenInterventions">Generate &amp; Evaluate Candidates</button>
+        </div>
+        <div class="card-stack" id="interventionsList"></div>
+      </article>
+
+      <!-- Live Visitor Feedback Loop & Hardware Sensor Simulator -->
+      <div class="grid-2">
+        <article class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <h2>Live Visitor QR Feedback Loop</h2>
+              <p class="panel-desc">Open the mobile visitor page in a second tab to accept, reject, or invoke swap-back. Updates arrive here live via SSE.</p>
+            </div>
+            <a href="/visitor" target="_blank" class="btn-primary">Open /visitor ↗</a>
+          </div>
+          <div class="visitor-counts-grid">
+            <div class="mini-stat"><div class="mini-stat-label">Pending</div><div class="mini-stat-value" id="vcPending">0</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Accepted</div><div class="mini-stat-value text-success" id="vcAccepted">0</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Rejected</div><div class="mini-stat-value" id="vcRejected">0</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Swap-Back</div><div class="mini-stat-value text-danger" id="vcSwapped">0</div></div>
+          </div>
+        </article>
+
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head">
+            <div>
+              <h2>ESP32 Edge Counters &amp; Audit</h2>
+              <p class="panel-desc">Deduplicated hardware ingestion pathway (<code>POST /api/sensors/ingest</code>). Simulated devices are clearly labeled.</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btnSimSensor">Simulate ESP32 Tick</button>
+          </div>
+          <div class="place-list" id="sensorDevicesList"></div>
+        </article>
+      </div>
+
+      <article class="panel reveal">
+        <div class="panel-head"><h2>Decision &amp; Guardrail Audit Trail</h2><span class="tag">SQLite Persistent</span></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Action</th><th>Actor</th><th>Summary</th><th>UTC Time</th></tr></thead>
+            <tbody id="auditLogBody"><tr><td colspan="4">Loading audit log…</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel reveal">
+        <div class="panel-head">
           <h2>Active Corridor Nodes</h2>
           <span class="tag">Live State</span>
         </div>
@@ -715,6 +861,19 @@
         </div>
         <a id="downloadReportBtn" class="btn-secondary" href="#" download>Download JSON Report</a>
       </div>
+
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Advanced Scientific Diagnostics</h2>
+            <p class="panel-desc">Explicitly tests failure modes and methodological rigor: bimodal DPI cancellation, damped vs. oscillating reflexive solver, cross-correlation lag CI, and leakage-free chronological 70/30 OLS.</p>
+          </div>
+          <span class="tag">Zero Data Leakage</span>
+        </div>
+        <div class="formula-grid" id="scienceDiagBox" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <div class="formula-card">Loading scientific diagnostics…</div>
+        </div>
+      </article>
 
       <article class="panel reveal">
         <div class="panel-head">
@@ -1330,6 +1489,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script src="twin.js"></script>
   <script src="assistant.js"></script>
 </body>
 </html>
