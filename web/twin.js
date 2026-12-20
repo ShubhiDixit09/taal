@@ -875,36 +875,64 @@
     `;
   }
 
-  // ---------------- QR / LAN Reachability Modal ----------------
+  // ---------------- Visitor Portal Reachability Modal ----------------
   async function openQrModal() {
     const modal = el('qrModal');
     if (!modal) return;
     modal.hidden = false;
-    try {
-      const info = await api('/api/network-info');
-      if (el('qrLanUrl')) el('qrLanUrl').textContent = info.visitor_url_lan;
-      if (el('qrLocalLink')) el('qrLocalLink').href = info.visitor_url_local;
-      const badge = el('qrExposureBadge');
-      if (badge) {
-        badge.textContent = info.lan_exposed ? 'LAN Reachable' : 'Localhost Only';
+    const sameTabUrl = new URL('/visitor', window.location.origin).href;
+    const host = window.location.hostname.toLowerCase();
+    const isLoopback = ['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(host);
+    const isHosted = !isLoopback && window.location.protocol === 'https:';
+    let phoneUrl = sameTabUrl;
+    let reachable = !isLoopback;
+
+    // Render and other hostnames already have a browser-reachable origin.
+    // Only discover the server's LAN address when opened on a local machine.
+    if (isLoopback) {
+      try {
+        const info = await api('/api/network-info');
+        reachable = Boolean(info.lan_exposed);
+        if (reachable && info.visitor_url_lan) phoneUrl = info.visitor_url_lan;
+      } catch (_) {
+        // Keep the working same-browser URL if LAN discovery is unavailable.
       }
-      if (el('qrHintText')) {
-        el('qrHintText').textContent = info.lan_exposed
-          ? 'Open the LAN URL above on a phone connected to the same Wi-Fi to participate live.'
-          : 'Server bound to localhost only; use the 2-tab fallback or restart with HOST=0.0.0.0 for same-Wi-Fi phone demos.';
+    }
+
+    const description = modal.querySelector('.panel-desc');
+    if (description) description.textContent = isHosted
+      ? 'Open or share the public HTTPS visitor link on any phone, even on a different network.'
+      : 'Open the visitor portal in a second tab, or use the phone link on the same Wi-Fi.';
+    const urlEl = el('qrLanUrl');
+    if (urlEl) {
+      urlEl.textContent = phoneUrl;
+      if (urlEl.previousElementSibling) {
+        urlEl.previousElementSibling.textContent = isHosted ? 'Public Visitor URL' : 'Phone Visitor URL';
       }
-      const copyBtn = el('btnCopyLanUrl');
-      if (copyBtn) {
-        copyBtn.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(info.visitor_url_lan);
-            copyBtn.textContent = 'Copied!';
-            setTimeout(() => { copyBtn.textContent = 'Copy LAN URL'; }, 1600);
-          } catch (_) {}
-        };
-      }
-    } catch (err) {
-      if (el('qrLanUrl')) el('qrLanUrl').textContent = `Error: ${err.message}`;
+    }
+    if (el('qrLocalLink')) el('qrLocalLink').href = sameTabUrl;
+    const badge = el('qrExposureBadge');
+    if (badge) badge.textContent = isHosted ? 'Public HTTPS' : (reachable ? 'LAN Reachable' : 'Localhost Only');
+    if (el('qrHintText')) {
+      el('qrHintText').textContent = isHosted
+        ? 'Share this public link to test recommendations, demo credits and live operator feedback.'
+        : reachable
+          ? 'Open this link on a phone connected to the same Wi-Fi to participate live.'
+          : 'Server bound to localhost only; use the second-tab fallback or restart with TAAL_HOST=0.0.0.0 for same-Wi-Fi phone demos.';
+    }
+    const copyBtn = el('btnCopyLanUrl');
+    if (copyBtn) {
+      const copyLabel = 'Copy Visitor URL';
+      copyBtn.textContent = copyLabel;
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(phoneUrl);
+          copyBtn.textContent = 'Copied!';
+        } catch (_) {
+          copyBtn.textContent = 'Copy the URL shown above';
+        }
+        setTimeout(() => { copyBtn.textContent = copyLabel; }, 1600);
+      };
     }
   }
 
