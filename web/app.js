@@ -2,8 +2,8 @@
 // Connects every metric, animation, and form directly to the real Python + SQLite math backend.
 (function () {
   const VALID_TABS = ['overview', 'cascade', 'systems', 'community', 'validation', 'data'];
-  const VALID_THEMES = ['sandstone', 'yamuna', 'charbagh', 'haveli'];
-  const THEME_STORAGE_KEY = 'taal_theme';
+  const VALID_THEMES = ['ember', 'lagoon', 'matcha', 'silk'];
+  const THEME_STORAGE_KEY = 'taal_theme_v2';
 
   const root = document.documentElement;
   const API_BASE = '';
@@ -79,7 +79,7 @@
   const themeButtons = document.querySelectorAll('[data-theme-set]');
 
   function applyTheme(theme) {
-    const next = VALID_THEMES.includes(theme) ? theme : 'sandstone';
+    const next = VALID_THEMES.includes(theme) ? theme : 'ember';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
     themeButtons.forEach((btn) => {
@@ -90,8 +90,8 @@
     if (state.analysis) drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
   }
 
-  let savedTheme = 'sandstone';
-  try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'sandstone'; } catch (_) {}
+  let savedTheme = 'ember';
+  try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'ember'; } catch (_) {}
   applyTheme(savedTheme);
   themeButtons.forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet)));
 
