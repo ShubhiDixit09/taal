@@ -963,6 +963,22 @@
     requestAnimationFrame(drawKuramoto);
   }
 
+  // ---------------- Local Assistant Bridge ----------------
+  window.TAAL_API = {
+    goToTab: (tab) => activateTab(tab),
+    setTheme: (theme) => applyTheme(theme),
+    setMode: (mode) => {
+      const target = mode === 'polyrhythm' ? 'polyrhythm' : 'unison';
+      state.mode = target;
+      document.getElementById('btnUnison')?.classList.toggle('active', target === 'unison');
+      document.getElementById('btnPolyrhythm')?.classList.toggle('active', target === 'polyrhythm');
+      document.getElementById('btnUnison')?.setAttribute('aria-pressed', String(target === 'unison'));
+      document.getElementById('btnPolyrhythm')?.setAttribute('aria-pressed', String(target === 'polyrhythm'));
+      loadAnalysis().catch((e) => showToast(e.message));
+    },
+    getAnalysis: () => state.analysis,
+  };
+
   // ---------------- Boot ----------------
   const initialHash = window.location.hash.replace('#', '');
   activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
