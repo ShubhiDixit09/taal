@@ -35,6 +35,8 @@
         places: 'Navigated to Places — showing the Delhi monument gallery, Twin Moments, cool corridors, and merchant boosters.',
         validation: 'Navigated to Validation — showing the live OLS Sync-vs-Volume regression and corridor scorecard.',
         data: 'Navigated to + Add Data — you can create a custom street/place, upload CSV/JSON, or push live API batches.',
+        problem: 'Navigated to The Problem — showing the e-rickshaw × Metro × grid jam story, 6,000-visitor comparison bars, and 9 Delhi pacemakers.',
+        math: 'Navigated to How Math Works — showing every TAAL formula in plain English, interactive DPI/HHI demos, and the glossary.',
       },
       modeSwitched: (m) => `Switched simulation mode to ${m === 'polyrhythm' ? 'Polyrhythm (staggered waves)' : 'Unison (baseline surge)'}. All live metrics are recalculating now.`,
       themeSwitched: (t) => `Switched visual theme to ${t}.`,
@@ -105,6 +107,8 @@
         places: 'दिल्ली स्थान (Places) पेज खुल गया है — यहाँ स्मारक गैलरी, छायादार रास्ते और लोकल व्यापारी क्रेडिट हैं।',
         validation: 'वैलिडेशन (Validation) पेज खुल गया है — यहाँ OLS रिग्रेशन और लाइव स्कोरकार्ड है।',
         data: '+ डेटा जोड़ें (Add Data) पेज खुल गया है — यहाँ आप नई जगह जोड़ सकते हैं, CSV/JSON अपलोड कर सकते हैं या API डेटा भेज सकते हैं।',
+        problem: 'समस्या (The Problem) पेज खुल गया है — यहाँ ई-रिक्शा, मेट्रो और ग्रिड जाम की पूरी कहानी और 9 पेसमेकर हैं।',
+        math: 'गणित कैसे काम करता है (How Math Works) पेज खुल गया है — यहाँ सभी फ़ॉर्मूले आसान भाषा और लाइव उदाहरणों के साथ हैं।',
       },
       modeSwitched: (m) => `सिमुलेशन मोड ${m === 'polyrhythm' ? 'पॉलीरिद्म (चरणबद्ध लहरें)' : 'यूनिसन (एकसाथ भीड़)'} में बदल दिया गया है। सभी आँकड़े अपडेट हो रहे हैं।`,
       themeSwitched: (t) => `थीम ${t} में बदल दी गई है।`,
@@ -175,6 +179,8 @@
         places: 'ਦਿੱਲੀ ਸਥਾਨ (Places) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਸਮਾਰਕ ਗੈਲਰੀ, ਛਾਂਦਾਰ ਰਸਤੇ ਅਤੇ ਲੋਕਲ ਕ੍ਰੈਡਿਟ ਹਨ।',
         validation: 'ਵੈਲੀਡੇਸ਼ਨ ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ OLS ਰਿਗ੍ਰੇਸ਼ਨ ਅਤੇ ਸਕੋਰਕਾਰਡ ਹੈ।',
         data: '+ ਡੇਟਾ ਜੋੜੋ (Add Data) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਤੁਸੀਂ ਨਵੀਂ ਥਾਂ ਜੋੜ ਸਕਦੇ ਹੋ, CSV/JSON ਅਪਲੋਡ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ API ਡੇਟਾ ਭੇਜ ਸਕਦੇ ਹੋ।',
+        problem: 'ਸਮੱਸਿਆ (The Problem) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਈ-ਰਿਕਸ਼ਾ, ਮੈਟਰੋ ਅਤੇ ਗ੍ਰਿਡ ਜਾਮ ਦੀ ਪੂਰੀ ਕਹਾਣੀ ਹੈ।',
+        math: 'ਗਣਿਤ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ (How Math Works) ਪੇਜ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਇੱਥੇ ਸਾਰੇ ਫ਼ਾਰਮੂਲੇ ਆਸਾਨ ਭਾਸ਼ਾ ਵਿੱਚ ਹਨ।',
       },
       modeSwitched: (m) => `ਸਿਮੂਲੇਸ਼ਨ ਮੋਡ ${m === 'polyrhythm' ? 'ਪੌਲੀਰਿਦਮ (ਵੱਖ-ਵੱਖ ਲਹਿਰਾਂ)' : 'ਯੂਨਿਸਨ (ਇਕੱਠੀ ਭੀੜ)'} ਵਿੱਚ ਬਦਲ ਦਿੱਤਾ ਗਿਆ ਹੈ।`,
       themeSwitched: (t) => `ਥੀਮ ${t} ਵਿੱਚ ਬਦਲ ਦਿੱਤੀ ਗਈ ਹੈ।`,
@@ -392,6 +398,14 @@
       }
       api.goToTab?.('data');
       return { text: t.navDone.data, refusal: false };
+    }
+    if (hasAny(q, ['the problem', 'e-rickshaw jam', 'metro jam', 'rickshaw jam', 'why taal', 'समस्या', 'ਸਮੱਸਿਆ']) || (navIntent && hasAny(q, ['problem', 'story', 'jam']))) {
+      api.goToTab?.('problem');
+      return { text: t.navDone.problem, refusal: false };
+    }
+    if (hasAny(q, ['how math works', 'explain math', 'all formulas', 'formulas', 'glossary', 'calculation', 'calculations', 'गणित', 'ਗਣਿਤ']) || (navIntent && hasAny(q, ['math', 'formula', 'calculations']))) {
+      api.goToTab?.('math');
+      return { text: t.navDone.math, refusal: false };
     }
     if (hasAny(q, ['dpi dial', 'observatory', 'kuramoto dial', 'डीपीआई डायल', 'ਡੀਪੀਆਈ ਡਾਇਲ']) || (navIntent && hasAny(q, ['dpi', 'dial', 'clock']))) {
       api.goToTab?.('dpi');
