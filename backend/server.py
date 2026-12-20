@@ -164,9 +164,12 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Not found"}, 404)
             return
         mime, _ = mimetypes.guess_type(str(target))
+        content_type = mime or "application/octet-stream"
+        if content_type.startswith("text/") or content_type in ("application/json", "application/javascript"):
+            content_type += "; charset=utf-8"
         data = target.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", f"{mime or 'application/octet-stream'}; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
