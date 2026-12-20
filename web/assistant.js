@@ -354,8 +354,17 @@
   }
 
   // ---------------- Strict TAAL-Only Local Intent Engine ----------------
+  function matchesTerm(text, term) {
+    // Use strict word boundaries for short/ASCII terms so e.g. "api" never matches "capital"
+    if (/^[a-z0-9\s\-&()²\.\/]+$/i.test(term)) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(text);
+    }
+    return text.includes(term);
+  }
+
   function hasAny(text, words) {
-    return words.some((w) => text.includes(w));
+    return words.some((w) => matchesTerm(text, w));
   }
 
   function processQuery(raw) {
