@@ -15,6 +15,7 @@ Run from repo root:
 from __future__ import annotations
 
 import csv
+import gzip
 import io
 import json
 import mimetypes
@@ -42,8 +43,9 @@ import simulation  # noqa: E402
 import store       # noqa: E402
 import taal_math   # noqa: E402
 
-HOST = os.environ.get("TAAL_HOST", "127.0.0.1")
-PORT = int(os.environ.get("TAAL_PORT", "8000"))
+_IS_CLOUD = bool(os.environ.get("RENDER") or os.environ.get("PORT"))
+HOST = os.environ.get("TAAL_HOST") or ("0.0.0.0" if _IS_CLOUD else "127.0.0.1")
+PORT = int(os.environ.get("TAAL_PORT") or os.environ.get("PORT") or "8000")
 
 CSV_TEMPLATE = """timestamp,node,event_type,count
 20:54,lahore_gate,exit,140
@@ -82,6 +84,11 @@ def broadcast_event(event_type: str, payload: Dict[str, Any]) -> None:
 def _start_mc_job(params: Dict[str, Any], runs: int, seed: int) -> str:
     job_id = f"mc-{uuid.uuid4().hex[:8]}"
     with _MC_LOCK:
+        # Keep memory bounded across long-running cloud uptime
+        if len(_MC_JOBS) >= 50:
+            done_keys = [k for k, v in _MC_JOBS.items() if v.get("status") != "running"]
+            for k in done_keys[:20]:
+                _MC_JOBS.pop(k, None)
         _MC_JOBS[job_id] = {"job_id": job_id, "status": "running", "runs": runs, "result": None, "error": None}
 
     def _worker() -> None:
@@ -182,27 +189,58 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         sys.stdout.write(f"[TAAL] {self.address_string()} - {format % args}\n")
 
+    def _accepts_gzip(self) -> bool:
+        enc = self.headers.get("Accept-Encoding", "")
+        return "gzip" in enc.lower()
+
+    def _add_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+
+    def _write_body(self, body: bytes) -> None:
+        if getattr(self, "_head_only", False):
+            return
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+
     def _send_json(self, payload: Any, status: int = 200) -> None:
         body = json.dumps(payload).encode("utf-8")
+        use_gz = len(body) >= 1024 and self._accepts_gzip()
+        if use_gz:
+            body = gzip.compress(body, compresslevel=5)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self._add_security_headers()
         self.end_headers()
-        self.wfile.write(body)
+        self._write_body(body)
 
     def _send_text(self, text: str, content_type: str, status: int = 200, download_name: Optional[str] = None) -> None:
         body = text.encode("utf-8")
+        use_gz = len(body) >= 1024 and self._accepts_gzip() and not download_name
+        if use_gz:
+            body = gzip.compress(body, compresslevel=5)
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
+        self._add_security_headers()
         self.end_headers()
-        self.wfile.write(body)
+        self._write_body(body)
 
     def _read_json_body(self) -> Dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0"))
@@ -218,29 +256,57 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
             clean = "index.html"
         elif clean in ("visitor", "visitor/"):
             clean = "visitor.html"
+        elif clean == "favicon.ico":
+            clean = "favicon.svg"
         target = (WEB_DIR / clean).resolve()
         if not str(target).startswith(str(WEB_DIR.resolve())) or not target.is_file():
+            if rel_path.lstrip("/") == "favicon.ico":
+                self.send_response(204)
+                self.end_headers()
+                return
             self._send_json({"error": "Not found"}, 404)
             return
+        ext = target.suffix.lower()
         mime, _ = mimetypes.guess_type(str(target))
-        content_type = mime or "application/octet-stream"
-        if content_type.startswith("text/") or content_type in ("application/json", "application/javascript"):
+        if ext == ".svg":
+            content_type = "image/svg+xml"
+        else:
+            content_type = mime or "application/octet-stream"
+        is_text = content_type.startswith("text/") or content_type in ("application/json", "application/javascript", "image/svg+xml")
+        if is_text and "charset=" not in content_type and ext != ".svg":
             content_type += "; charset=utf-8"
         data = target.read_bytes()
+        use_gz = is_text and len(data) >= 1024 and self._accepts_gzip()
+        if use_gz:
+            data = gzip.compress(data, compresslevel=5)
+        if ext in (".jpg", ".jpeg", ".png", ".webp", ".svg", ".ico"):
+            cache_ctrl = "public, max-age=86400"
+        elif ext in (".css", ".js"):
+            cache_ctrl = "public, max-age=300"
+        else:
+            cache_ctrl = "no-cache"
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        if use_gz:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", cache_ctrl)
+        self._add_security_headers()
         self.end_headers()
-        self.wfile.write(data)
+        self._write_body(data)
 
     def _handle_sse(self) -> None:
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
         self.send_header("Connection", "keep-alive")
         self.send_header("Access-Control-Allow-Origin", "*")
+        self._add_security_headers()
         self.end_headers()
+        if getattr(self, "_head_only", False):
+            return
 
         client_q: "queue.Queue[str]" = queue.Queue(maxsize=32)
         with _SSE_LOCK:
@@ -263,10 +329,17 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                 if client_q in _SSE_CLIENTS:
                     _SSE_CLIENTS.remove(client_q)
 
+    def do_HEAD(self) -> None:
+        self._head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self._head_only = False
+
     def do_OPTIONS(self) -> None:
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
@@ -290,7 +363,39 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/network-info":
-                # Best-effort local LAN IP so phones can reach /visitor on the same Wi-Fi
+                # Prefer public HTTPS URL when running behind a cloud reverse proxy (e.g. Render)
+                render_ext = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+                fwd_proto = self.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower()
+                fwd_host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").split(",")[0].strip()
+                host_only = fwd_host.split(":")[0].lower()
+                is_local_host = host_only in ("", "127.0.0.1", "localhost", "0.0.0.0", "::1")
+
+                if render_ext:
+                    public_url = f"{render_ext}/visitor"
+                    self._send_json({
+                        "host": HOST,
+                        "port": PORT,
+                        "is_public": True,
+                        "visitor_url_local": public_url,
+                        "visitor_url_lan": public_url,
+                        "lan_exposed": True,
+                    })
+                    return
+
+                if not is_local_host and not host_only.startswith(("10.", "192.168.", "172.")):
+                    proto = fwd_proto if fwd_proto in ("http", "https") else "https"
+                    public_url = f"{proto}://{fwd_host}/visitor"
+                    self._send_json({
+                        "host": HOST,
+                        "port": PORT,
+                        "is_public": True,
+                        "visitor_url_local": public_url,
+                        "visitor_url_lan": public_url,
+                        "lan_exposed": True,
+                    })
+                    return
+
+                # Local / same-Wi-Fi LAN discovery
                 lan_ip = "127.0.0.1"
                 try:
                     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -302,6 +407,7 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                 self._send_json({
                     "host": HOST,
                     "port": PORT,
+                    "is_public": False,
                     "lan_ip": lan_ip,
                     "visitor_url_local": f"http://127.0.0.1:{PORT}/visitor",
                     "visitor_url_lan": f"http://{lan_ip}:{PORT}/visitor",
@@ -380,8 +486,8 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                 mode = qs.get("mode", ["unison"])[0]
                 if mode not in ("unison", "polyrhythm"):
                     mode = "unison"
-                comp_ov = float(qs["compliance"][0]) if "compliance" in qs else None
-                amb_ov = float(qs["ambient"][0]) if "ambient" in qs else None
+                comp_ov = max(0.0, min(1.0, float(qs["compliance"][0]))) if "compliance" in qs else None
+                amb_ov = max(10.0, min(55.0, float(qs["ambient"][0]))) if "ambient" in qs else None
                 events = db.get_events(cid)
                 self._send_json(taal_math.analyze_corridor(corridor, mode=mode, compliance_override=comp_ov, ambient_override=amb_ov, ingested_events=events))
                 return
@@ -412,6 +518,8 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                 return
 
             self._serve_static(path)
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, 400)
         except Exception as exc:
             self._send_json({"error": str(exc)}, 500)
 

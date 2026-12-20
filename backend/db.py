@@ -7,6 +7,7 @@ ingested aggregate event timestamps, and ingestion audit logs.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -15,7 +16,8 @@ from typing import Any, Dict, List, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
-DB_PATH = DATA_DIR / "taal.db"
+_ENV_DB = os.environ.get("TAAL_DB_PATH", "").strip()
+DB_PATH = Path(_ENV_DB) if _ENV_DB else (DATA_DIR / "taal.db")
 
 DEFAULT_CORRIDORS: List[Dict[str, Any]] = [
     {
@@ -88,9 +90,10 @@ DEFAULT_CORRIDORS: List[Dict[str, Any]] = [
 
 
 def get_conn() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH))
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH), timeout=15.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=15000;")
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
     return conn

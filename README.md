@@ -1,5 +1,6 @@
 # TAAL ताल — Turning Delhi's Unison into Polyrhythm
 
+> **Live Prototype:** [https://taal-uznh.onrender.com/](https://taal-uznh.onrender.com/) · **Mobile Visitor Pass:** [https://taal-uznh.onrender.com/visitor](https://taal-uznh.onrender.com/visitor)  
 > **Delhi Technological University (DTU)** · Team ShriHarivansh  
 > **Seva First Innovation Challenge 2026** · Theme: *Local Community-Level Innovation*  
 > **Pilot Corridor:** Chandni Chowk – Red Fort Heritage Corridor, Old Delhi  
@@ -38,7 +39,7 @@ python backend/server.py
 python -m unittest tests/test_backend_suite.py -v
 ```
 
-Latest verified run: **13/13 tests passed in 0.776s**, covering Kuramoto `R1`/`R2`, bimodal cancellation warning, empty windows, deterministic replay, conservation, honest herding failure detection, reflexive fixed-point convergence + oscillation fallback, cross-correlation lag recovery, chronological 70/30 OLS, Resident Shield auto-veto & rollback, idempotent visitor credits & swap-back reversal, sensor packet deduplication, PII scrubbing, scenario persistence, and Monte Carlo percentiles.
+Latest verified run: **14/14 tests passed**, covering Kuramoto `R1`/`R2`, bimodal cancellation warning, empty windows, deterministic replay, conservation error check, honest herding failure detection, reflexive fixed-point convergence + oscillation fallback, cross-correlation lag recovery, chronological 70/30 OLS with test scatter points, Resident Shield auto-veto & persisted 7-step trace rollback, idempotent visitor credits & swap-back reversal, sensor packet deduplication, PII scrubbing, scenario persistence, and Monte Carlo percentiles.
 
 ---
 
@@ -65,13 +66,14 @@ DATA INGESTION (CSV / JSON / API / Simulated ESP32)
 
 ---
 
-## 3-Minute Jury Demonstration Guide
-1. Open **`http://127.0.0.1:8000/`** → show **The Problem** tab (5-stage photo flowchart + 6,000-visitor bar toggle).
-2. Click **`DPI Dial`** → toggle **Unison ↔ Polyrhythm** and drag **Wave Compliance** & **Ambient Temp** sliders.
-3. Click **`Corridor Twin`** → click **`▶ Run 3-Min Jury Demo`** (runs matched Parallel Realities, generates candidate interventions, shows **Resident Shield auto-rejecting** residential alley diversion, ticks simulated ESP32 sensor, and plays the live SVG graph).
-4. Try the **`Concentrated Herding Failure`** preset in the What-If Lab to show honest failure reporting (`HHI > 0.38`).
-5. Click **`Open /visitor ↗`** in a second tab → **Accept** a diversified wave → watch `Accepted` count & Parallel Realities update **live via SSE**, then test **Swap-Back Guarantee** (credit reversal!).
-6. Click **`Validation`** to inspect bimodal DPI cancellation, damped vs. oscillating reflexive solver, lag CI, and chronological 70/30 OLS.
+## 6-Act Jury Demonstration Guide
+1. Open **`https://taal-uznh.onrender.com/`** (or `http://127.0.0.1:8000/` locally) and click **`▶ 6-Act Jury Demo`**.
+2. **Act 1 — The Problem:** 6,000-visitor exit surge & 5-stage cascade flowchart.
+3. **Act 2 — Consequences & DPI:** Unison `R₁` spike + toggle **Bimodal Cancellation (`R₁ vs R₂`)**.
+4. **Act 3 — Intervention Intelligence:** live `POST /api/interventions/generate`, Resident Shield auto-veto & persisted 7-step trace.
+5. **Act 4 — Transformation:** matched Parallel Realities (Seed 42), honest stacked forced-vs-voluntary waiting trade-off, live mass conservation.
+6. **Act 5 — Research Evidence:** 70/30 out-of-sample OLS scatter, reflexive convergence SVG, synthetic-data disclosure.
+7. **Act 6 — Human Feedback Loop:** simulated ESP32 edge-counter tick + QR/HTTPS modal for live `/visitor` SSE acceptance & swap-back reversal.
 
 ---
 

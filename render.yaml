@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: taal
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python backend/server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: TAAL_HOST
+        value: 0.0.0.0

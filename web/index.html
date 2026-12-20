@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TAAL ताल — Delhi Crowd &amp; Energy Coordination Portal</title>
+  <meta name="description" content="TAAL (Turning Delhi's Unison into Polyrhythm) — Decision-Phase Index, Digital Twin, Parallel Realities & Resident Shield prototype for the Chandni Chowk–Red Fort pilot corridor.">
+  <meta property="og:title" content="TAAL ताल — Delhi Crowd & Energy Coordination Portal">
+  <meta property="og:description" content="Measure phase coherence, forecast transport-to-grid cascades, and simulate voluntary polyrhythm interventions with hard Resident Shield guardrails.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://taal-uznh.onrender.com/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -737,7 +743,7 @@
       <div class="places-gallery reveal">
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/red-fort.jpg" alt="Red Fort (Lal Qila) at twilight">
+            <img src="images/red-fort.jpg" loading="lazy" alt="Red Fort (Lal Qila) at twilight">
             <span class="photo-card-pill">Pilot Pacemaker</span>
           </div>
           <div class="photo-card-body">
@@ -749,7 +755,7 @@
 
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/humayuns-tomb.jpg" alt="Humayun's Tomb Mughal Gardens at golden hour">
+            <img src="images/humayuns-tomb.jpg" loading="lazy" alt="Humayun's Tomb Mughal Gardens at golden hour">
             <span class="photo-card-pill">EDS 0.95</span>
           </div>
           <div class="photo-card-body">
@@ -761,7 +767,7 @@
 
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/sunder-nursery.jpg" alt="Sunder Nursery Heritage Park reflecting pool">
+            <img src="images/sunder-nursery.jpg" loading="lazy" alt="Sunder Nursery Heritage Park reflecting pool">
             <span class="photo-card-pill">EDS 0.95</span>
           </div>
           <div class="photo-card-body">
@@ -773,7 +779,7 @@
 
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/india-gate.jpg" alt="India Gate along Kartavya Path at dusk">
+            <img src="images/india-gate.jpg" loading="lazy" alt="India Gate along Kartavya Path at dusk">
             <span class="photo-card-pill">Built-in Corridor</span>
           </div>
           <div class="photo-card-body">
@@ -785,7 +791,7 @@
 
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/akshardham.jpg" alt="Akshardham Temple complex at twilight">
+            <img src="images/akshardham.jpg" loading="lazy" alt="Akshardham Temple complex at twilight">
             <span class="photo-card-pill">Built-in Corridor</span>
           </div>
           <div class="photo-card-body">
@@ -797,7 +803,7 @@
 
         <article class="photo-card">
           <div class="photo-card-img">
-            <img src="images/chandni-chowk.jpg" alt="Shaded vaulted katra arcade in Chandni Chowk">
+            <img src="images/chandni-chowk.jpg" loading="lazy" alt="Shaded vaulted katra arcade in Chandni Chowk">
             <span class="photo-card-pill">Cool Corridor</span>
           </div>
           <div class="photo-card-body">
@@ -1142,7 +1148,7 @@
             <span class="tag">POST /api/ingest/events</span>
           </div>
           <p class="panel-desc">Push real-time aggregate timestamp batches from ESP32 sensors, Metro APIs, or external government feeds.</p>
-          <pre class="code-snippet" id="curlSnippet">curl -X POST http://127.0.0.1:8000/api/ingest/events \
+          <pre class="code-snippet" id="curlSnippet">curl -X POST https://taal-uznh.onrender.com/api/ingest/events \
   -H "Content-Type: application/json" \
   -d '{"corridor_id":"chandni-chowk-red-fort","events":[{"timestamp":"21:00","node":"gate_1","count":450}]}'</pre>
           <div class="btn-row">
@@ -1555,14 +1561,14 @@
         <h2 id="qrModalTitle">Open Visitor Portal on Phone / Second Tab</h2>
         <button type="button" class="btn-secondary" id="btnCloseQrModal">Close</button>
       </div>
-      <p class="panel-desc">A phone scanning <code>127.0.0.1</code> cannot reach your computer. Use the LAN URL below when on the same Wi-Fi, or use the two-tab fallback.</p>
+      <p class="panel-desc" id="qrModalDesc">Open the visitor portal on any phone or a second browser tab to test live SSE feedback.</p>
       <div class="qr-info-grid">
         <div class="insp-row"><span>Same-Computer Tab</span><a id="qrLocalLink" href="/visitor" target="_blank">/visitor ↗</a></div>
-        <div class="insp-row"><span>Phone LAN URL</span><strong id="qrLanUrl">Detecting…</strong></div>
+        <div class="insp-row"><span id="qrLanLabel">Phone / Share URL</span><strong id="qrLanUrl">Detecting…</strong></div>
         <div class="insp-row"><span>Server Exposure</span><span id="qrExposureBadge" class="tag">Checking…</span></div>
       </div>
       <div class="btn-row" style="margin-top:8px;">
-        <button type="button" class="btn-primary" id="btnCopyLanUrl">Copy LAN URL</button>
+        <button type="button" class="btn-primary" id="btnCopyLanUrl">Copy Visitor URL</button>
         <a href="/visitor" target="_blank" class="btn-secondary">Open 2nd Tab Demo ↗</a>
       </div>
       <p class="place-row-meta" id="qrHintText" style="margin-top:8px;"></p>
