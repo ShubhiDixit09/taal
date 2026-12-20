@@ -346,12 +346,12 @@
     setText('obsN', d.total_visitors.toLocaleString());
     setText('obsHhi', `${d.herding.hhi.toFixed(3)} ${d.herding.herding_risk ? '(Risk)' : '(OK)'}`);
 
-    // Feed real animation targets to Kuramoto Canvas
-    state.targetVecR = k24.r;
-    state.targetVecPsi = k24.psi_rad;
+    // Feed real 60-min pacemaker-window animation targets to Kuramoto Canvas
+    state.targetVecR = kw.r;
+    state.targetVecPsi = kw.psi_rad;
     state.displayWinR = kw.r;
     state.displayPsiText = k24.mean_time;
-    state.targetHist = k24.histogram && k24.histogram.length === 24 ? k24.histogram : new Array(24).fill(0);
+    state.targetHist = kw.histogram && kw.histogram.length === 24 ? kw.histogram : new Array(24).fill(0);
 
     const pList = d.particle_phases_rad || [];
     if (pList.length) {
@@ -884,11 +884,11 @@
     kCtx.font = '500 11px "JetBrains Mono", monospace';
     kCtx.textAlign = 'center';
     kCtx.textBaseline = 'middle';
-    for (let hr = 0; hr < 24; hr += 3) {
-      const ang = (hr / 24) * Math.PI * 2 - Math.PI / 2;
+    for (let m = 0; m < 60; m += 10) {
+      const ang = (m / 60) * Math.PI * 2 - Math.PI / 2;
       const tx = cx + (R_MAIN + 50) * Math.cos(ang);
       const ty = cy + (R_MAIN + 50) * Math.sin(ang);
-      kCtx.fillText(`${String(hr).padStart(2, '0')}:00`, tx, ty);
+      kCtx.fillText(`+${m}m`, tx, ty);
 
       // Tick mark
       kCtx.beginPath();
@@ -958,7 +958,7 @@
 
     kCtx.fillStyle = mutedColor;
     kCtx.font = '500 10px "Plus Jakarta Sans", sans-serif';
-    kCtx.fillText('Outer petals = hourly crowd density', cx, 14);
+    kCtx.fillText('Outer petals = 60-min wave density', cx, 14);
 
     requestAnimationFrame(drawKuramoto);
   }

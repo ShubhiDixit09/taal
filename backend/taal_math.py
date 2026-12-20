@@ -581,8 +581,8 @@ def analyze_corridor(
             kuramoto_win = compute_kuramoto(rel_ts, period_sec=3600.0, weights=weights)
             kuramoto_24h = compute_kuramoto(ts_24h, period_sec=86400.0, weights=weights)
             wave_shares = [1.0]
-            # Extract absolute particle sample angles for clock animation (max 140 points)
-            particle_phases_rad = _sample_particle_phases(ts_24h, weights, 86400.0, 140)
+            # Extract window-local particle sample angles (60-min pacemaker dial)
+            particle_phases_rad = _sample_particle_phases(rel_ts, weights, 3600.0, 140)
             eff_crowd = total_real_count
         else:
             # Apply real polyrhythmic wave dispersion to the ACTUAL ingested crowd timestamps
@@ -614,7 +614,7 @@ def analyze_corridor(
             kuramoto_win = compute_kuramoto(new_rel_ts, period_sec=3600.0, weights=new_weights)
             kuramoto_24h = compute_kuramoto(new_ts_24h, period_sec=86400.0, weights=new_weights)
             wave_shares = [((1.0 - compliance) + compliance / num_waves) if w == 0 else (compliance / num_waves) for w in range(num_waves)]
-            particle_phases_rad = _sample_particle_phases(new_ts_24h, new_weights, 86400.0, 140)
+            particle_phases_rad = _sample_particle_phases(new_rel_ts, new_weights, 3600.0, 140)
             eff_crowd = total_real_count
     else:
         arrivals, rel_ts, weights, wave_shares = generate_synthetic_arrivals_per_min(
@@ -624,7 +624,7 @@ def analyze_corridor(
         ts_24h = [(show_start_sec - 1200.0 + r) % 86400.0 for r in rel_ts]
         kuramoto_win = compute_kuramoto(rel_ts, period_sec=3600.0, weights=weights)
         kuramoto_24h = compute_kuramoto(ts_24h, period_sec=86400.0, weights=weights)
-        particle_phases_rad = _sample_particle_phases(ts_24h, weights, 86400.0, 140)
+        particle_phases_rad = _sample_particle_phases(rel_ts, weights, 3600.0, 140)
         eff_crowd = crowd_size
 
     # Real queue simulation on active mode AND baseline comparison
