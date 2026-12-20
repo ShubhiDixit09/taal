@@ -2,8 +2,9 @@
 // Connects every metric, animation, and form directly to the real Python + SQLite math backend.
 (function () {
   const VALID_TABS = ['overview', 'dpi', 'cascade', 'twin', 'systems', 'places', 'validation', 'data'];
-  const VALID_THEMES = ['ember', 'lagoon', 'matcha', 'silk'];
-  const THEME_STORAGE_KEY = 'taal_theme_v2';
+  const VALID_THEMES = ['nic-classic', 'forest-civic', 'royal-plum', 'midnight-gov'];
+  const THEME_STORAGE_KEY = 'taal_theme_v3';
+  const FONT_SCALE_KEY = 'taal_font_scale';
 
   const CORRIDOR_MEDIA = {
     'chandni-chowk-red-fort': {
@@ -100,7 +101,7 @@
   const themeButtons = document.querySelectorAll('[data-theme-set]');
 
   function applyTheme(theme) {
-    const next = VALID_THEMES.includes(theme) ? theme : 'ember';
+    const next = VALID_THEMES.includes(theme) ? theme : 'nic-classic';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
     themeButtons.forEach((btn) => {
@@ -111,10 +112,25 @@
     if (state.analysis) drawQueueChart(state.analysis.queue.queue_series, state.analysis.effective_capacity.threshold_queue);
   }
 
-  let savedTheme = 'ember';
-  try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'ember'; } catch (_) {}
+  let savedTheme = 'nic-classic';
+  try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'nic-classic'; } catch (_) {}
   applyTheme(savedTheme);
   themeButtons.forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet)));
+
+  // ---------------- Accessibility Font Scale (A- / A / A+) ----------------
+  const scaleButtons = document.querySelectorAll('[data-font-scale]');
+  function applyFontScale(scale) {
+    const val = Math.max(0.85, Math.min(1.18, Number(scale) || 1));
+    root.style.setProperty('--page-font-scale', String(val));
+    try { localStorage.setItem(FONT_SCALE_KEY, String(val)); } catch (_) {}
+    scaleButtons.forEach((btn) => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.fontScale) - val) < 0.01);
+    });
+  }
+  let savedScale = 1;
+  try { savedScale = Number(localStorage.getItem(FONT_SCALE_KEY)) || 1; } catch (_) {}
+  applyFontScale(savedScale);
+  scaleButtons.forEach((btn) => btn.addEventListener('click', () => applyFontScale(btn.dataset.fontScale)));
 
   // ---------------- Scroll Effects (Progress Bar + Reveal Observer) ----------------
   const scrollProgress = document.getElementById('scrollProgress');

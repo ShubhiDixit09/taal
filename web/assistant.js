@@ -69,7 +69,7 @@
           ? `Current Herding Index (HHI) is ${d.herding.hhi.toFixed(3)} (${d.herding.herding_risk ? 'Risk above 0.38' : 'Healthy diversity'}). Normalized entropy is ${(d.herding.normalized_entropy * 100).toFixed(0)}%.`
           : 'TAAL prevents recommendation herding using quota-based lottery alternatives, a diversity floor, and an HHI monitor (kill-switch above 0.38).',
       themesHelp:
-        'TAAL has 4 custom themes in the top-right navbar: Solar Dusk (obsidian/vermilion), Petrol Lagoon (teal/mint), Stone Mill (oat cream/matcha), and Silk Cobalt (pearl/cobalt). You can also ask me to switch to any of them.',
+        'TAAL has 4 civic portal themes in the top bar: Civic Navy & Saffron (default), Forest Civic Green, Royal Heritage Plum, and Evening Civic Slate. Ask me to switch to any of them!',
       menuHelp:
         'I can help you with: navigation (Overview, Cascade, Transit & Energy, Visitors & Mohalla, Validation, Add Data), live metrics (DPI, wait time, transformer load, OLS, HHI), mode switching (Unison / Polyrhythm), themes, privacy, and CSV/API ingestion.',
       speechLocale: 'en-IN',
@@ -139,7 +139,7 @@
           ? `वर्तमान हर्डिंग इंडेक्स (HHI) = ${d.herding.hhi.toFixed(3)} और डाइवर्सिटी एन्ट्रॉपी ${(d.herding.normalized_entropy * 100).toFixed(0)}% है।`
           : 'हर्डिंग रोकने के लिए कोटा लॉटरी और HHI निगरानी (0.38 सीमा) उपयोग होती है।',
       themesHelp:
-        'इस साइट में 4 थीम हैं: Solar Dusk, Petrol Lagoon, Stone Mill और Silk Cobalt। आप ऊपर दाईं ओर से या मुझसे कहकर थीम बदल सकते हैं।',
+        'इस पोर्टल में 4 थीम हैं: Civic Navy (डिफ़ॉल्ट), Forest Civic Green, Royal Heritage Plum और Evening Civic Slate। आप मुझसे कहकर भी थीम बदल सकते हैं।',
       menuHelp:
         'मैं पेज नेविगेशन, लाइव DPI, इंतज़ार समय, ट्रांसफ़ॉर्मर लोड, OLS वैलिडेशन, प्राइवेसी, मोड और थीम बदलने तथा डेटा अपलोड की जानकारी में मदद कर सकता हूँ।',
       speechLocale: 'hi-IN',
@@ -209,7 +209,7 @@
           ? `ਮੌਜੂਦਾ ਹਰਡਿੰਗ ਇੰਡੈਕਸ (HHI) = ${d.herding.hhi.toFixed(3)} ਅਤੇ ਵੰਨ-ਸੁਵੰਨਤਾ ${(d.herding.normalized_entropy * 100).toFixed(0)}% ਹੈ।`
           : 'TAAL ਹਰਡਿੰਗ ਰੋਕਣ ਲਈ ਲਾਟਰੀ ਵੰਡ ਅਤੇ HHI ਨਿਗਰਾਨੀ ਵਰਤਦਾ ਹੈ।',
       themesHelp:
-        'ਇਸ ਵੈੱਬਸਾਈਟ ਵਿੱਚ 4 ਥੀਮ ਹਨ: Solar Dusk, Petrol Lagoon, Stone Mill ਅਤੇ Silk Cobalt। ਤੁਸੀਂ ਮੈਨੂੰ ਕਹਿ ਕੇ ਵੀ ਥੀਮ ਬਦਲ ਸਕਦੇ ਹੋ।',
+        'ਇਸ ਪੋਰਟਲ ਵਿੱਚ 4 ਥੀਮ ਹਨ: Civic Navy (ਡਿਫ਼ਾਲਟ), Forest Civic Green, Royal Heritage Plum ਅਤੇ Evening Civic Slate। ਤੁਸੀਂ ਮੈਨੂੰ ਕਹਿ ਕੇ ਵੀ ਥੀਮ ਬਦਲ ਸਕਦੇ ਹੋ।',
       menuHelp:
         'ਮੈਂ ਪੇਜ ਨੈਵੀਗੇਸ਼ਨ, ਲਾਈਵ DPI, ਉਡੀਕ ਸਮਾਂ, ਟ੍ਰਾਂਸਫ਼ਾਰਮਰ ਲੋਡ, OLS, ਪ੍ਰਾਈਵੇਸੀ, ਮੋਡ/ਥੀਮ ਬਦਲਣ ਅਤੇ ਡੇਟਾ ਅਪਲੋਡ ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।',
       speechLocale: 'pa-IN',
@@ -432,22 +432,22 @@
       return { text: t.modeSwitched('unison'), refusal: false };
     }
 
-    // 4. Theme Switching
-    if (hasAny(q, ['solar dusk', 'ember'])) {
-      api.setTheme?.('ember');
-      return { text: t.themeSwitched('Solar Dusk'), refusal: false };
+    // 4. Theme Switching (Civic Portal Themes)
+    if (hasAny(q, ['civic navy', 'navy', 'default theme', 'classic'])) {
+      api.setTheme?.('nic-classic');
+      return { text: t.themeSwitched('Civic Navy & Saffron'), refusal: false };
     }
-    if (hasAny(q, ['petrol lagoon', 'lagoon'])) {
-      api.setTheme?.('lagoon');
-      return { text: t.themeSwitched('Petrol Lagoon'), refusal: false };
+    if (hasAny(q, ['forest', 'green theme', 'forest civic'])) {
+      api.setTheme?.('forest-civic');
+      return { text: t.themeSwitched('Forest Civic Green'), refusal: false };
     }
-    if (hasAny(q, ['stone mill', 'matcha'])) {
-      api.setTheme?.('matcha');
-      return { text: t.themeSwitched('Stone Mill'), refusal: false };
+    if (hasAny(q, ['plum', 'royal plum', 'heritage plum', 'purple theme'])) {
+      api.setTheme?.('royal-plum');
+      return { text: t.themeSwitched('Royal Heritage Plum'), refusal: false };
     }
-    if (hasAny(q, ['silk cobalt', 'silk', 'cobalt'])) {
-      api.setTheme?.('silk');
-      return { text: t.themeSwitched('Silk Cobalt'), refusal: false };
+    if (hasAny(q, ['slate', 'evening', 'dark mode', 'midnight'])) {
+      api.setTheme?.('midnight-gov');
+      return { text: t.themeSwitched('Evening Civic Slate'), refusal: false };
     }
     if (hasAny(q, ['theme', 'color', 'colour', 'dark mode', 'light mode', 'थीम', 'ਥੀਮ', 'ਰੰਗ', 'रंग'])) {
       return { text: t.themesHelp, refusal: false };
