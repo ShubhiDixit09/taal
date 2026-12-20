@@ -1004,43 +1004,72 @@
         </div>
       </div>
 
-      <!-- 5-Beat E-Rickshaw × Metro × Grid Jam Storyboard -->
+      <!-- Exact Visual Vertical Cascade Flowchart (From User Reference) -->
       <article class="panel reveal">
         <div class="panel-head">
           <div>
-            <h2>How One Exit Triggers the E-Rickshaw × Metro × Grid Jam</h2>
-            <p class="panel-desc">The proposed cascade effect TAAL is designed to measure, forecast, and break up.</p>
+            <h2>What problem did we identify?</h2>
+            <p class="panel-desc">Imagine 6,000 people attending a show at Red Fort. The show ends, and thousands of people leave at almost exactly the same time. This creates a sudden spike in demand across multiple connected systems.</p>
           </div>
           <span class="tag">Research Hypothesis</span>
         </div>
 
-        <div class="story-timeline">
-          <div class="story-step">
-            <span class="story-step-num">STEP 01 · T + 0m</span>
-            <h3>Monument Exit</h3>
-            <p>The show lights dim. Thousands of strangers surge toward Lahore Gate at once—one giant pulse instead of four calm waves.</p>
+        <div class="problem-flowchart-box">
+          <div class="pflow-row">
+            <img class="pflow-thumb" src="images/flow-monument-exit.png" alt="Monument exit crowd at Red Fort">
+            <div class="pflow-text">
+              <h3>Monument exit</h3>
+              <p>Thousands of visitors leave simultaneously.</p>
+            </div>
           </div>
-          <div class="story-step">
-            <span class="story-step-num">STEP 02 · T + 8m</span>
-            <h3>Metro Congestion</h3>
-            <p>Security lines back up, escalators turn into slow staircases, and platform crowds jump from calm to shoulder-to-shoulder.</p>
+
+          <div class="pflow-arrow" aria-hidden="true">↓</div>
+
+          <div class="pflow-row">
+            <img class="pflow-thumb" src="images/flow-metro-congestion.png" alt="Metro station passenger congestion">
+            <div class="pflow-text">
+              <h3>Metro congestion</h3>
+              <p>Passenger queues and pressure on transport increase.</p>
+            </div>
           </div>
-          <div class="story-step">
-            <span class="story-step-num">STEP 03 · T + 20m</span>
-            <h3>E-Rickshaw Jam</h3>
-            <p>Every family wants a ride home <em>right now</em>. E-rickshaws pile three-deep across narrow heritage lanes shared with residents and traders.</p>
+
+          <div class="pflow-arrow" aria-hidden="true">↓</div>
+
+          <div class="pflow-row">
+            <img class="pflow-thumb" src="images/flow-erickshaw-demand.png" alt="E-rickshaw demand outside monument">
+            <div class="pflow-text">
+              <h3>E-rickshaw demand</h3>
+              <p>More visitors require local transport at the same time.</p>
+            </div>
           </div>
-          <div class="story-step">
-            <span class="story-step-num">STEP 04 · T + 50m</span>
-            <h3>Charging Spike</h3>
-            <p>After hauling peak trips back-to-back, fleets drain together and plug into fast chargers simultaneously instead of staggered slots.</p>
+
+          <div class="pflow-arrow" aria-hidden="true">↓</div>
+
+          <div class="pflow-row">
+            <img class="pflow-thumb" src="images/flow-charging-demand.png" alt="E-rickshaw EV charging station">
+            <div class="pflow-text">
+              <h3>Charging demand</h3>
+              <p>Vehicle charging requirements may subsequently become concentrated.</p>
+            </div>
           </div>
-          <div class="story-step">
-            <span class="story-step-num">STEP 05 · T + 90m</span>
-            <h3>Feeder Overload</h3>
-            <p>On a 46°C Delhi night, local 11kV transformers lose thermal headroom—risking local outages even when citywide power supply is fine.</p>
+
+          <div class="pflow-arrow" aria-hidden="true">↓</div>
+
+          <div class="pflow-row">
+            <img class="pflow-thumb" src="images/flow-electricity-infra.png" alt="Local electrical distribution transformer">
+            <div class="pflow-text">
+              <h3>Electricity infrastructure</h3>
+              <p>Local feeders and transformers could experience additional load.</p>
+            </div>
           </div>
         </div>
+
+        <p class="panel-desc" style="margin-top: 4px;">
+          This is the <strong>cascade effect</strong> our team wants to investigate and prevent.
+        </p>
+        <p class="panel-desc" style="color: var(--text-muted); font-size: 0.84rem;">
+          The complete cascade is currently a research hypothesis. It has not yet been established through end-to-end field measurement in Delhi.
+        </p>
       </article>
 
       <!-- Interactive 6,000-Visitor Bar Comparison (From PDF Page 5) -->

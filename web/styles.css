@@ -1842,3 +1842,65 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     padding: 12px 6px 8px;
   }
 }
+
+/* ==========================================================================
+   Visual Vertical Problem Flowchart (Exact Photo Card Layout)
+   ========================================================================== */
+
+.problem-flowchart-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 780px;
+}
+
+.pflow-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pflow-thumb {
+  width: 112px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.pflow-text h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--heading-top);
+  margin-bottom: 3px;
+}
+
+.pflow-text p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.pflow-arrow {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+  padding: 2px 0;
+}
+
+@media (max-width: 560px) {
+  .problem-flowchart-box {
+    padding: 16px;
+  }
+  .pflow-thumb {
+    width: 88px;
+    height: 66px;
+  }
+}
