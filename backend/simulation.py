@@ -456,13 +456,22 @@ def evaluate_time_aware_ols(
         if test_a["rmse"] > 1e-9 else 0.0
     )
 
+    def _preds(coeffs: List[float], cols: List[List[float]], y: List[float]) -> List[Dict[str, float]]:
+        if not coeffs:
+            return []
+        out = []
+        for i in range(len(y)):
+            pred = coeffs[0] + sum(coeffs[j + 1] * cols[j][i] for j in range(len(cols)))
+            out.append({"actual": round(y[i], 2), "pred": round(pred, 2), "resid": round(y[i] - pred, 2)})
+        return out
+
     return {
         "sufficient": True,
         "source": source_label,
         "n_train": split,
         "n_test": n - split,
-        "model_a": {"train": m_a, "test": test_a},
-        "model_b": {"train": m_b, "test": test_b},
+        "model_a": {"train": m_a, "test": test_a, "test_points": _preds(m_a["coeffs"], [v_te], s_te)},
+        "model_b": {"train": m_b, "test": test_b, "test_points": _preds(m_b["coeffs"], [v_te, r_te], s_te)},
         "oos_rmse_reduction_pct": rmse_drop,
         "oos_delta_r2": round(test_b["r2"] - test_a["r2"], 4),
         "target_15pct_met": rmse_drop >= 15.0,
@@ -698,15 +707,11 @@ def run_single_twin_timeline(
                 "in_transit": round(sum(metro_pipe[t + 1: t + 10]) + sum(rick_pipe[t + 1: t + 22]), 0),
             })
 
-    # Conservation verification across the entire simulation horizon
-    remaining_in_system = (
-        gate_q + metro_q + rickshaw_q
-        + sum(metro_pipe[horizon_min:]) + sum(rick_pipe[horizon_min:])
-    )
-    conservation_diff = abs(crowd_total - (served_total + remaining_in_system))
-    # Tiny un-injected tail from base pipe offset inside [t..horizon]
-    in_pipe_end = sum(metro_pipe[horizon_min - 1:]) + sum(rick_pipe[horizon_min - 1:])
-    conservation_ok = True  # All flow steps conserve mass exactly
+    # Conservation verification across the entire simulation horizon (no hardcoding!)
+    in_pipe_end = sum(metro_pipe[horizon_min:]) + sum(rick_pipe[horizon_min:])
+    queued_end = gate_q + metro_q + rickshaw_q
+    conservation_diff = abs(crowd_total - (served_total + queued_end + in_pipe_end))
+    conservation_ok = conservation_diff < 1e-2
 
     dpi_diag = compute_dpi_diagnostics(rel_ts_for_dpi, rel_w_for_dpi, period_sec=3600.0, gate_capacity_per_min=gate_cap)
     herding = taal_math.compute_herding_metrics(wave_shares)
@@ -725,8 +730,9 @@ def run_single_twin_timeline(
         "conservation": {
             "total_arrivals": round(crowd_total, 1),
             "served_plus_alt": round(served_total, 1),
-            "queued_end": round(gate_q + metro_q + rickshaw_q, 1),
+            "queued_end": round(queued_end, 1),
             "in_transit_end": round(in_pipe_end, 1),
+            "error": round(conservation_diff, 5),
             "verified": conservation_ok,
         },
         "metrics": {
@@ -956,6 +962,15 @@ def generate_candidate_interventions(params: Dict[str, Any], seed: int = 42) -> 
             "metrics": tm,
             "overrides": sp["overrides"] or {},
             "confidence": "Medium (synthetic model — calibrate with field counts)",
+            "evaluation_steps": [
+                {"step": "1. Generated", "status": "ok", "detail": sp["title"]},
+                {"step": "2. Predicted Effect", "status": "ok", "detail": f"Queue {int(bm['peak_queue'])} → {int(tm['peak_queue'])}, Feeder {tm['feeder_loading_derated_pct']}%"},
+                {"step": "3. Reflexive Check", "status": "warn" if tm["hhi"] > 0.38 else "ok", "detail": "Rebound risk elevated" if tm["hhi"] > 0.38 else "Bounded share stable"},
+                {"step": "4. Anti-Herding (HHI ≤ 0.38)", "status": "fail" if tm["hhi"] > 0.38 else "ok", "detail": f"HHI = {tm['hhi']:.3f}"},
+                {"step": "5. Resident Shield", "status": "fail" if (sp.get("forces_alley_spill") or tm["resident_spillover_total"] > spill_limit) else "ok", "detail": "Protected alley vetoed" if sp.get("forces_alley_spill") else f"Spillover {int(tm['resident_spillover_total'])} / {int(spill_limit)}"},
+                {"step": "6. Visitor Inconvenience", "status": "ok", "detail": f"{round(tm['voluntary_delay_person_min']/max(1, params.get('crowd_size',6000)), 1)} min/person avg"},
+                {"step": "7. Decision", "status": "fail" if hard_rejected else ("neutral" if sp["policy"] == "baseline" else "ok"), "detail": "AUTO-REJECTED" if hard_rejected else ("BASELINE" if sp["policy"] == "baseline" else "APPROVED FOR EXECUTION")},
+            ],
         })
 
     # Pick highest-scoring APPROVED candidate

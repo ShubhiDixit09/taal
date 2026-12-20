@@ -22,6 +22,7 @@ import os
 import queue
 import random
 import re
+import socket
 import sys
 import threading
 import uuid
@@ -285,6 +286,26 @@ class TaalRequestHandler(BaseHTTPRequestHandler):
                     "engine": "TAAL Competition Backend v3 (SQLite + SSE + Digital Twin)",
                     "version": "3.0",
                     "external_apis": "none (100% local offline capable)",
+                })
+                return
+
+            if path == "/api/network-info":
+                # Best-effort local LAN IP so phones can reach /visitor on the same Wi-Fi
+                lan_ip = "127.0.0.1"
+                try:
+                    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    s.connect(("8.8.8.8", 80))
+                    lan_ip = s.getsockname()[0]
+                    s.close()
+                except Exception:
+                    pass
+                self._send_json({
+                    "host": HOST,
+                    "port": PORT,
+                    "lan_ip": lan_ip,
+                    "visitor_url_local": f"http://127.0.0.1:{PORT}/visitor",
+                    "visitor_url_lan": f"http://{lan_ip}:{PORT}/visitor",
+                    "lan_exposed": HOST in ("0.0.0.0", "::"),
                 })
                 return
 
