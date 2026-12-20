@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Sticky Accessible Navigation Bar -->
+  <!-- Sticky Accessible 8-Tab Navigation Bar -->
   <header class="navbar">
     <div class="navbar-inner">
       <a href="#overview" class="brand" data-nav="overview">
@@ -23,9 +23,11 @@
 
       <nav class="nav-links" id="navLinks" aria-label="Primary sections" role="tablist">
         <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="cascade">Cascade &amp; Twin</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="dpi">DPI Dial</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="cascade">Cascade</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="twin">Corridor Twin</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="systems">Transit &amp; Energy</button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="community">Visitors &amp; Mohalla</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="places">Places</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="validation">Validation</button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="data">+ Add Data</button>
       </nav>
@@ -45,35 +47,45 @@
   </header>
 
   <main class="page-shell">
-    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <!-- ==================== 1. OVERVIEW ==================== -->
     <section id="view-overview" class="view-section active" role="tabpanel" aria-label="Overview">
-      <div class="hero-card reveal">
-        <div class="hero-copy">
-          <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU</div>
-          <h1>Turning unison into polyrhythm.</h1>
-          <p>
-            Destinations stress out from <strong>synchronized decisions</strong>, not total headcount.
-            Every metric below is computed in real time from the corridor profile or your uploaded timestamps.
-          </p>
+      <div class="hero-card hero-visual reveal">
+        <div class="hero-visual-body">
+          <div>
+            <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU</div>
+            <h1>Turning Delhi's unison into polyrhythm.</h1>
+            <p>
+              Destinations stress out from <strong>synchronized visitor decisions</strong>, not total headcount.
+              Measure phase coherence, forecast transport-to-grid cascades, and spread demand without hurting trips or residents.
+            </p>
+          </div>
 
-          <!-- Live Place / Corridor Selector -->
           <div class="corridor-bar">
             <label class="corridor-select-wrap">
               <span class="corridor-select-label">Place</span>
               <select id="corridorSelect" class="corridor-select" aria-label="Select active corridor"></select>
             </label>
             <span class="source-pill" id="dataSourceBadge">Connecting…</span>
-            <button class="btn-secondary" data-jump="data">+ Add Custom Place / CSV</button>
           </div>
-        </div>
 
-        <div class="mode-panel">
-          <span class="mode-label">Simulation Mode</span>
-          <div class="segmented-control" role="group" aria-label="Operating mode">
-            <button id="btnUnison" class="btn-segment active" aria-pressed="true">Unison</button>
-            <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
+          <div class="hero-mode-inline">
+            <div class="segmented-control" role="group" aria-label="Operating mode">
+              <button id="btnUnison" class="btn-segment active" aria-pressed="true">Unison</button>
+              <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
+            </div>
+            <button class="btn-primary" data-jump="dpi">Open DPI Dial →</button>
           </div>
           <p class="mode-note" id="modeNote">Loading live corridor calculation…</p>
+        </div>
+
+        <div class="hero-media">
+          <img id="heroCorridorImg" src="images/red-fort.jpg" alt="Active Delhi heritage corridor at twilight">
+          <div class="hero-media-caption">
+            <div>
+              <strong id="heroImgTitle">Red Fort · Lahore Gate</strong>
+              <span id="heroImgSub">Old Delhi · Sound &amp; Light Exit Pilot</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -115,21 +127,64 @@
         </article>
       </div>
 
-      <!-- UPGRADED FEATURE 1: Decision-Phase Index Observatory -->
+      <!-- Spacious Workspace Directory -->
       <article class="panel reveal">
         <div class="panel-head">
           <div>
-            <h2>Decision-Phase Index R(t) Observatory</h2>
-            <p class="panel-desc">
-              Live Kuramoto 60-minute pacemaker dial computed from real event timestamps or wave profiles. Outer petals show angular crowd density; the vector arrow tracks phase coherence R(t) and mean time Ψ.
-            </p>
+            <h2>Platform Modules</h2>
+            <p class="panel-desc">Each system has its own dedicated page for clarity—no congested scrolling.</p>
           </div>
-          <span class="tag" id="dpiTag">Feature 1 · Live Math</span>
+          <span class="tag">7 Workspaces</span>
         </div>
 
+        <div class="explore-grid-3">
+          <button class="explore-card" data-jump="dpi">
+            <div class="explore-title">DPI Dial Observatory <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">Interactive 60-minute Kuramoto phase clock, wave sliders, and live queue trajectory.</p>
+          </button>
+          <button class="explore-card" data-jump="cascade">
+            <div class="explore-title">Cascade Lag Map <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">90-minute propagation delays from monument exit to Metro, chargers, and feeder peak.</p>
+          </button>
+          <button class="explore-card" data-jump="twin">
+            <div class="explore-title">Corridor Digital Twin <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">Node-level state, protected residential mohallas, and live Resident Shield veto checks.</p>
+          </button>
+          <button class="explore-card" data-jump="systems">
+            <div class="explore-title">Transit &amp; Energy <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">DMRC Yellow/Violet splitter, IEEE C57.91 transformer derating, and swap VPP depots.</p>
+          </button>
+          <button class="explore-card" data-jump="places">
+            <div class="explore-title">Delhi Places &amp; Gallery <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">Twin Moments monument gallery, shaded katra cool routes, and local merchant boosters.</p>
+          </button>
+          <button class="explore-card" data-jump="validation">
+            <div class="explore-title">Validation &amp; Prior Art <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">Live OLS Sync-vs-Volume regression, scorecard invariants, and prior-art benchmark matrix.</p>
+          </button>
+          <button class="explore-card" data-jump="data">
+            <div class="explore-title">+ Add Custom Data <span class="explore-arrow">→</span></div>
+            <p class="explore-desc">Create new streets/places, upload CSV/JSON logs, or stream live API edge-counter batches.</p>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. DPI DIAL OBSERVATORY ==================== -->
+    <section id="view-dpi" class="view-section" role="tabpanel" aria-label="DPI Dial Observatory">
+      <div class="section-intro reveal">
+        <div>
+          <div class="eyebrow">Feature 1 · Live Phase Physics</div>
+          <h1>Decision-Phase Index Observatory</h1>
+          <p>Visualizes how tightly visitor decisions cluster in a 60-minute pacemaker window. Outer density petals, particles, and the vector arrow recompute live from the backend.</p>
+        </div>
+        <span class="tag" id="dpiTag">Live Math</span>
+      </div>
+
+      <article class="panel reveal">
         <div class="dpi-observatory">
           <div class="dpi-canvas-wrap">
-            <canvas id="kuramotoCanvas" width="440" height="400" aria-label="Interactive Kuramoto phase coherence observatory"></canvas>
+            <canvas id="kuramotoCanvas" width="460" height="420" aria-label="Interactive Kuramoto phase coherence observatory"></canvas>
             <div class="legend-row">
               <span class="legend-item"><i class="dot dot-w1"></i> Wave 1</span>
               <span class="legend-item"><i class="dot dot-w2"></i> Wave 2</span>
@@ -166,7 +221,6 @@
           </div>
         </div>
 
-        <!-- Real-Time Backend Parameter Sliders -->
         <div class="controls-strip">
           <div class="slider-control">
             <div class="slider-head">
@@ -185,70 +239,56 @@
         </div>
       </article>
 
-      <!-- Live Queue Curve + Explore Cards -->
-      <div class="grid-2">
-        <article class="panel reveal">
-          <div class="panel-head">
-            <div>
-              <h2>Live Queue Trajectory</h2>
-              <p class="panel-desc">Minute-by-minute deterministic queue Q(t) = max(0, Q(t−1) + a(t) − C) computed by the backend.</p>
-            </div>
-            <span class="tag" id="queueOverloadTag">— min overload</span>
+      <article class="panel reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Live Queue Trajectory</h2>
+            <p class="panel-desc">Minute-by-minute deterministic queue Q(t) = max(0, Q(t−1) + a(t) − C) compared against the corridor queue threshold.</p>
           </div>
-          <div class="queue-chart-wrap">
-            <canvas id="queueCanvas" width="520" height="160" aria-label="Queue trajectory chart"></canvas>
-          </div>
-          <p class="panel-desc" id="queueSummary">Peak inflow and queue summary loading…</p>
-        </article>
+          <span class="tag" id="queueOverloadTag">— min overload</span>
+        </div>
+        <div class="queue-chart-wrap">
+          <canvas id="queueCanvas" width="900" height="190" aria-label="Queue trajectory chart"></canvas>
+        </div>
+        <p class="panel-desc" id="queueSummary">Peak inflow and queue summary loading…</p>
+      </article>
 
-        <article class="panel reveal reveal-delay-1">
-          <div class="panel-head">
-            <div>
-              <h2>Explore TAAL</h2>
-              <p class="panel-desc">Every section reflects the currently selected place and real-time backend state.</p>
-            </div>
-            <span class="tag">5 Views</span>
-          </div>
-          <div class="explore-grid">
-            <button class="explore-card" data-jump="cascade">
-              <div class="explore-title">Cascade &amp; Twin <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">Lag timeline, platform density, and protected residential lanes.</p>
-            </button>
-            <button class="explore-card" data-jump="systems">
-              <div class="explore-title">Transit &amp; Energy <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">IEEE C57.91 transformer derating, hot-spot temp &amp; aging factor.</p>
-            </button>
-            <button class="explore-card" data-jump="community">
-              <div class="explore-title">Visitors &amp; Mohalla <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">Twin Moments menu, cool corridors, and local merchant boosters.</p>
-            </button>
-            <button class="explore-card" data-jump="data">
-              <div class="explore-title">Add Custom Data <span class="explore-arrow">→</span></div>
-              <p class="explore-desc">Create new streets/places, upload CSV/JSON, or push live API batches.</p>
-            </button>
-          </div>
-        </article>
+      <div class="formula-grid reveal">
+        <div class="formula-card">
+          <span class="node-role">Kuramoto Order Parameter</span>
+          <div class="formula-expr">R(t) = |(1/N) Σ e^(iθⱼ)|</div>
+          <p>Measures synchrony from 0 (completely spread waves) to 1 (everyone acting at the exact same minute).</p>
+        </div>
+        <div class="formula-card">
+          <span class="node-role">Queue Evolution</span>
+          <div class="formula-expr">Q(t) = max(0, Q(t−1) + a(t) − C)</div>
+          <p>Tracks real overflow whenever incoming exit rate a(t) exceeds gate throughput C.</p>
+        </div>
+        <div class="formula-card">
+          <span class="node-role">Anti-Herding Guard</span>
+          <div class="formula-expr">HHI = Σ sₖ² ≤ 0.38</div>
+          <p>Verifies staggered waves and alternatives stay balanced instead of creating a secondary crush.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: CASCADE & TWIN ==================== -->
-    <section id="view-cascade" class="view-section" role="tabpanel" aria-label="Cascade and Twin">
+    <!-- ==================== 3. CASCADE LAG MAP ==================== -->
+    <section id="view-cascade" class="view-section" role="tabpanel" aria-label="Cascade Lag Map">
       <div class="section-intro reveal">
         <div>
-          <div class="eyebrow">Measure &amp; Simulate</div>
-          <h1>Cascade &amp; Corridor Twin</h1>
-          <p id="cascadeSubtitle">Propagation delays from venue exit to 11kV transformer stress.</p>
+          <div class="eyebrow">Cross-System Forecasting</div>
+          <h1>90-Minute Cascade Lag Map</h1>
+          <p id="cascadeSubtitle">How one synchronized exit propagates through gates, transit, EV chargers, and the 11kV distribution transformer.</p>
         </div>
+        <span class="tag">DISCOM Lookahead</span>
       </div>
 
       <div class="grid-2">
         <article class="panel reveal">
           <div class="panel-head">
-            <h2>Cascade Lag Map</h2>
-            <span class="tag">90m Lookahead</span>
+            <h2>Propagation Chain</h2>
+            <span class="tag">Live Computed</span>
           </div>
-          <p class="panel-desc">Real-time predicted loads propagated across coupled nodes.</p>
-
           <div class="cascade-list">
             <div class="cascade-item">
               <span class="time-chip">T + 0 min</span>
@@ -257,7 +297,7 @@
                 <p id="casRelease">Loading…</p>
               </div>
             </div>
-            <div class="cascade-link">↓ +8 min lag</div>
+            <div class="cascade-link">↓ +8 min walking lag</div>
             <div class="cascade-item">
               <span class="time-chip">T + 8 min</span>
               <div class="cascade-body">
@@ -265,7 +305,7 @@
                 <p id="casGate">Loading…</p>
               </div>
             </div>
-            <div class="cascade-link">↓ +12 min lag</div>
+            <div class="cascade-link">↓ +12 min transit lag</div>
             <div class="cascade-item">
               <span class="time-chip">T + 20 min</span>
               <div class="cascade-body">
@@ -273,7 +313,7 @@
                 <p id="casMetro">Loading…</p>
               </div>
             </div>
-            <div class="cascade-link">↓ +30 min lag</div>
+            <div class="cascade-link">↓ +30 min battery depletion lag</div>
             <div class="cascade-item">
               <span class="time-chip">T + 50 min</span>
               <div class="cascade-body">
@@ -281,7 +321,7 @@
                 <p id="casCharger">Loading…</p>
               </div>
             </div>
-            <div class="cascade-link">↓ +40 min lag</div>
+            <div class="cascade-link">↓ +40 min thermal accumulation</div>
             <div class="cascade-item">
               <span class="time-chip peak">T + 90 min</span>
               <div class="cascade-body peak">
@@ -292,60 +332,105 @@
           </div>
         </article>
 
-        <article class="panel reveal reveal-delay-1">
-          <div class="panel-head">
-            <h2 id="twinTitle">Corridor Twin Schematic</h2>
-            <span class="tag">Live State</span>
-          </div>
-          <p class="panel-desc">Dynamic node statuses computed from the selected place and operating mode.</p>
-
-          <div class="corridor-grid">
-            <div class="node-card">
-              <span class="node-role">Venue</span>
-              <div class="node-name" id="mapVenueName">—</div>
-              <div class="node-stat" id="mapRedFort">—</div>
-            </div>
-            <div class="node-card">
-              <span class="node-role">Chokepoint</span>
-              <div class="node-name">Main Exit Gate</div>
-              <div class="node-stat" id="mapGate">—</div>
-            </div>
-            <div class="node-card">
-              <span class="node-role">Transit</span>
-              <div class="node-name" id="mapPrimaryStation">—</div>
-              <div class="node-stat" id="mapMetro">—</div>
-            </div>
-            <div class="node-card protected">
-              <span class="node-role">Protected Lane</span>
-              <div class="node-name" id="mapLane1">—</div>
-              <span class="veto-chip" id="mapShieldBadge">SHIELD ACTIVE</span>
-            </div>
-            <div class="node-card protected">
-              <span class="node-role">Protected Lane</span>
-              <div class="node-name" id="mapLane2">—</div>
-              <span class="veto-chip" id="mapNoiseChip">NOISE: — dB</span>
-            </div>
-            <div class="node-card grid-node">
-              <span class="node-role">Grid Node</span>
-              <div class="node-name">11kV Feeder &amp; BESS</div>
-              <div class="node-stat" id="mapBattery">—</div>
+        <div class="card-stack" style="gap: 22px;">
+          <div class="feature-photo reveal reveal-delay-1">
+            <img id="cascadePhoto" src="images/red-fort.jpg" alt="Heritage monument pacemaker site">
+            <div class="feature-photo-overlay">
+              <strong>Pacemaker Origin (T + 0 min)</strong>
+              <span>Staggering exits at the source flattens every downstream peak up to 90 minutes later.</span>
             </div>
           </div>
 
-          <div class="callout success" id="shieldCallout">
-            <strong>Resident Shield:</strong> Loading live evaluation…
-          </div>
-        </article>
+          <article class="panel reveal reveal-delay-2">
+            <div class="panel-head">
+              <h2>Why Early Warning Matters</h2>
+              <span class="tag">Grid Coupling</span>
+            </div>
+            <p class="panel-desc">Conventional crowd apps detect stress only after queues form at T+8m. Conventional power monitors see transformer stress only at T+90m. TAAL connects both systems at T+0m so operators and DISCOMs act before overload begins.</p>
+            <div class="callout">
+              <strong>Action window:</strong> Gate staggering activates at T+0m, DMRC headway splitting alerts at T+10m, and BESS / battery-swap curtailment triggers before T+50m.
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: TRANSIT & ENERGY ==================== -->
+    <!-- ==================== 4. CORRIDOR TWIN ==================== -->
+    <section id="view-twin" class="view-section" role="tabpanel" aria-label="Corridor Twin">
+      <div class="section-intro reveal">
+        <div>
+          <div class="eyebrow">Digital Twin &amp; Guardrails</div>
+          <h1 id="twinTitle">Corridor Digital Twin</h1>
+          <p>Live node-by-node state for the active place, enforcing automatic Resident Shield vetoes on quiet lanes and feeder limits.</p>
+        </div>
+      </div>
+
+      <div class="feature-photo reveal" style="height: 260px;">
+        <img id="twinBannerImg" src="images/chandni-chowk.jpg" alt="Historic Old Delhi shaded heritage corridor">
+        <div class="feature-photo-overlay">
+          <strong id="twinBannerTitle">Chandni Chowk – Red Fort Corridor</strong>
+          <span>Balancing heritage tourists, Metro commuters, e-rickshaws, and residential mohallas together.</span>
+        </div>
+      </div>
+
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>Active Corridor Nodes</h2>
+          <span class="tag">Live State</span>
+        </div>
+        <div class="corridor-grid">
+          <div class="node-card">
+            <span class="node-role">Venue</span>
+            <div class="node-name" id="mapVenueName">—</div>
+            <div class="node-stat" id="mapRedFort">—</div>
+          </div>
+          <div class="node-card">
+            <span class="node-role">Chokepoint</span>
+            <div class="node-name">Main Exit Gate</div>
+            <div class="node-stat" id="mapGate">—</div>
+          </div>
+          <div class="node-card">
+            <span class="node-role">Transit</span>
+            <div class="node-name" id="mapPrimaryStation">—</div>
+            <div class="node-stat" id="mapMetro">—</div>
+          </div>
+          <div class="node-card protected">
+            <span class="node-role">Protected Lane</span>
+            <div class="node-name" id="mapLane1">—</div>
+            <span class="veto-chip" id="mapShieldBadge">SHIELD ACTIVE</span>
+          </div>
+          <div class="node-card protected">
+            <span class="node-role">Protected Lane</span>
+            <div class="node-name" id="mapLane2">—</div>
+            <span class="veto-chip" id="mapNoiseChip">NOISE: — dB</span>
+          </div>
+          <div class="node-card grid-node">
+            <span class="node-role">Grid Node</span>
+            <div class="node-name">11kV Feeder &amp; BESS</div>
+            <div class="node-stat" id="mapBattery">—</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>Resident Shield &amp; Mohalla Council</h2>
+          <span class="tag">Zero Cost-Shifting</span>
+        </div>
+        <div class="callout success" id="shieldCallout">
+          <strong>Resident Shield:</strong> Loading live evaluation…
+        </div>
+        <p class="panel-desc">RWAs and local traders hold statutory veto power over any nudge that routes crowds, parking, or noise (&gt;55 dB) into residential mohallas, alongside a 15% revenue share from Phase Credit partnerships.</p>
+      </article>
+    </section>
+
+    <!-- ==================== 5. TRANSIT & ENERGY ==================== -->
     <section id="view-systems" class="view-section" role="tabpanel" aria-label="Transit and Energy">
       <div class="section-intro reveal">
         <div>
           <div class="eyebrow">Coupled Infrastructure</div>
           <h1>Transit &amp; Energy Systems</h1>
-          <p>Live station crowding estimates and exact IEEE C57.91 thermal physics driven by your active ambient temperature slider.</p>
+          <p>Real-time Metro station balancing, IEEE C57.91 transformer thermal derating, and distributed e-rickshaw battery swap VPP coordination.</p>
         </div>
       </div>
 
@@ -355,8 +440,7 @@
             <h2>Dual-Station Transit Splitter</h2>
             <span class="tag">Headway Sync</span>
           </div>
-          <p class="panel-desc">Balances exit pulses between the primary and alternate stations.</p>
-
+          <p class="panel-desc">Balances exit pulses between the primary and alternate stations using Phase Credits.</p>
           <div class="compare-2">
             <div class="station-card crowded">
               <h3 id="sysPrimaryName">Primary Station</h3>
@@ -364,7 +448,6 @@
               <p class="station-stat">Density: <strong id="sysPrimaryDensity">—</strong></p>
               <span class="station-badge badge-danger" id="sysPrimaryStatus">Loading…</span>
             </div>
-
             <div class="station-card clear">
               <h3 id="sysAltName">Alternate Station</h3>
               <p class="station-stat">Suggested Shift: <strong>+40 Phase Credits</strong></p>
@@ -372,10 +455,7 @@
               <span class="station-badge badge-success">Relief Corridor</span>
             </div>
           </div>
-
-          <div class="callout" id="sysTransitCallout">
-            Loading live station balancing guidance…
-          </div>
+          <div class="callout" id="sysTransitCallout">Loading live station balancing guidance…</div>
         </article>
 
         <article class="panel reveal reveal-delay-1">
@@ -383,8 +463,7 @@
             <h2>Transformer Thermal Physics</h2>
             <span class="tag">IEEE C57.91</span>
           </div>
-          <p class="panel-desc">Real-time ambient derating, top-oil, hot-spot winding temperature, and Arrhenius insulation aging.</p>
-
+          <p class="panel-desc">Ambient derating, top-oil, hot-spot winding temperature, and Arrhenius insulation aging.</p>
           <div class="thermal-metrics">
             <div class="mini-stat">
               <div class="mini-stat-label">Ambient Heat</div>
@@ -407,122 +486,170 @@
               <div class="mini-stat-sub" id="thLimitTime">Limit margin —</div>
             </div>
           </div>
-
-          <div class="callout success" id="thStatusCallout">
-            Loading live thermal state…
-          </div>
+          <div class="callout success" id="thStatusCallout">Loading live thermal state…</div>
         </article>
       </div>
+
+      <article class="panel reveal">
+        <div class="panel-head">
+          <h2>E-Rickshaw Battery Swap Virtual Power Plant</h2>
+          <span class="tag">Peak Shaving</span>
+        </div>
+        <div class="grid-3">
+          <div class="item-card">
+            <div class="item-card-top"><h3>Mori Gate Hub</h3><span class="score-chip score-green">Active</span></div>
+            <p>30 swap docks · absorbs daytime solar and pauses grid draw during the evening exit wave.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-top"><h3>Kashmere Gate Hub</h3><span class="score-chip score-green">Active</span></div>
+            <p>42 swap docks · 90-second battery exchange eliminates idle fast-charging queues.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-top"><h3>Asaf Ali Depot</h3><span class="score-chip score-gold">Standby Buffer</span></div>
+            <p>Shaves feeder load automatically when 11kV transformer approaches 85% derated limit.</p>
+          </div>
+        </div>
+      </article>
     </section>
 
-    <!-- ==================== VIEW 4: VISITORS & MOHALLA ==================== -->
-    <section id="view-community" class="view-section" role="tabpanel" aria-label="Visitors and Mohalla">
+    <!-- ==================== 6. DELHI PLACES & GALLERY ==================== -->
+    <section id="view-places" class="view-section" role="tabpanel" aria-label="Delhi Places and Gallery">
       <div class="section-intro reveal">
         <div>
-          <div class="eyebrow">People &amp; Local Economy</div>
-          <h1>Visitors &amp; Mohalla</h1>
-          <p>Equal-quality alternatives, shaded heritage routes, and afternoon incentives backed by Old Delhi family shops.</p>
+          <div class="eyebrow">Heritage Network &amp; Community</div>
+          <h1>Delhi Places, Twin Moments &amp; Cool Corridors</h1>
+          <p>Equal-quality heritage alternatives, shaded katra walkways, and family-owned Old Delhi merchants that help spread demand gracefully.</p>
         </div>
+      </div>
+
+      <!-- Rich Local Monument Image Gallery -->
+      <div class="places-gallery reveal">
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/red-fort.jpg" alt="Red Fort (Lal Qila) at twilight">
+            <span class="photo-card-pill">Pilot Pacemaker</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>Red Fort (Lal Qila)</h3>
+            <p>Sound &amp; Light show exit at Lahore Gate triggers the core 4-wave rolling exit pilot.</p>
+            <div class="photo-card-meta"><span>Peak 21:00</span><span>Old Delhi</span></div>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/humayuns-tomb.jpg" alt="Humayun's Tomb Mughal Gardens at golden hour">
+            <span class="photo-card-pill">EDS 0.95</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>Humayun's Tomb</h3>
+            <p>Charbagh twilight walk with illuminated sandstone arches and low queue congestion.</p>
+            <div class="photo-card-meta"><span>4.7 ★ · 105m</span><span>Quota 23%</span></div>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/sunder-nursery.jpg" alt="Sunder Nursery Heritage Park reflecting pool">
+            <span class="photo-card-pill">EDS 0.95</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>Sunder Nursery</h3>
+            <p>Tranquil Mughal water canals, shaded lawns, and open walkways with zero gate crush.</p>
+            <div class="photo-card-meta"><span>4.8 ★ · 130m</span><span>Quota 29%</span></div>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/india-gate.jpg" alt="India Gate along Kartavya Path at dusk">
+            <span class="photo-card-pill">Built-in Corridor</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>India Gate · Kartavya Path</h3>
+            <p>Post-heat evening gathering wave managed across Central Secretariat and Khan Market stops.</p>
+            <div class="photo-card-meta"><span>Peak 19:30</span><span>Central Delhi</span></div>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/akshardham.jpg" alt="Akshardham Temple complex at twilight">
+            <span class="photo-card-pill">Built-in Corridor</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>Akshardham Water Show</h3>
+            <p>Synchronized evening show dispersal split across Blue and Pink Metro corridors.</p>
+            <div class="photo-card-meta"><span>Peak 20:15</span><span>East Delhi</span></div>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <div class="photo-card-img">
+            <img src="images/chandni-chowk.jpg" alt="Shaded vaulted katra arcade in Chandni Chowk">
+            <span class="photo-card-pill">Cool Corridor</span>
+          </div>
+          <div class="photo-card-body">
+            <h3>Chatta Chowk &amp; Katras</h3>
+            <p>Covered heritage arcades offering passive cooling over sun-baked open asphalt.</p>
+            <div class="photo-card-meta"><span>-5.6°C shade</span><span>Old Delhi</span></div>
+          </div>
+        </article>
       </div>
 
       <div class="grid-2">
         <article class="panel reveal">
           <div class="panel-head">
-            <h2>Polyrhythm Menu</h2>
-            <span class="tag">EDS ≥ 0.82</span>
+            <h2>Cool-Corridor Heat Comparison</h2>
+            <span class="tag">Live Temp Slider</span>
           </div>
-          <p class="panel-desc">Lottery-allocated alternatives with a diversity floor so no single spot gets flooded.</p>
           <div class="card-stack">
-            <div class="item-card">
-              <div class="item-card-top">
-                <h3>Sunder Nursery Heritage Park</h3>
-                <span class="score-chip score-green">EDS 0.95</span>
-              </div>
-              <p>Mughal water canals, shaded lawns, zero gate queues.</p>
-              <div class="item-meta"><span>4.8 ★</span><span>130 min</span><span class="text-accent">Quota 29%</span></div>
+            <div class="route-card open">
+              <h3>Open Arterial (0% Shade)</h3>
+              <div class="route-temp text-danger" id="coolOpenTemp">49.5°C <span>perceived</span></div>
+              <p>Radiant asphalt adds +3.5°C above ambient air temperature.</p>
             </div>
-            <div class="item-card">
-              <div class="item-card-top">
-                <h3>Humayun's Tomb Gardens</h3>
-                <span class="score-chip score-green">EDS 0.95</span>
-              </div>
-              <p>Charbagh twilight walk with illuminated sandstone arches.</p>
-              <div class="item-meta"><span>4.7 ★</span><span>105 min</span><span class="text-accent">Quota 23%</span></div>
-            </div>
-            <div class="item-card">
-              <div class="item-card-top">
-                <h3>Purana Qila &amp; Lake</h3>
-                <span class="score-chip score-green">EDS 0.88</span>
-              </div>
-              <p>Ancient ramparts and evening breeze by the lake.</p>
-              <div class="item-meta"><span>4.5 ★</span><span>90 min</span><span class="text-accent">Quota 15%</span></div>
-            </div>
-            <div class="item-card">
-              <div class="item-card-top">
-                <h3>Lodhi Garden Domes</h3>
-                <span class="score-chip score-green">EDS 0.88</span>
-              </div>
-              <p>15th-century architecture across quiet, breezy parkland.</p>
-              <div class="item-meta"><span>4.7 ★</span><span>85 min</span><span class="text-accent">Quota 22%</span></div>
+            <div class="route-card cool">
+              <h3>Shaded Katra Arcade (85% Shade)</h3>
+              <div class="route-temp text-teal" id="coolShadeTemp">39.8°C <span>perceived</span></div>
+              <p>Vaulted heritage arches provide passive ventilation and evaporative relief.</p>
             </div>
           </div>
         </article>
 
-        <div class="card-stack" style="gap: 22px;">
-          <article class="panel reveal reveal-delay-1">
-            <div class="panel-head">
-              <h2>Cool-Corridor Routing</h2>
-              <span class="tag">-5.6°C Passive</span>
+        <article class="panel reveal reveal-delay-1">
+          <div class="panel-head">
+            <h2>Mohalla Merchant Boosters</h2>
+            <span class="tag">Local Credits</span>
+          </div>
+          <div class="card-stack">
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Pt. Gaya Prasad Shiv Charan</h3>
+                <span class="score-chip score-gold">+40 Cr</span>
+              </div>
+              <p>Paranthe Wali Gali · Free Rabri Lassi (14:30–17:00)</p>
             </div>
-            <p class="panel-desc">Prefers covered katras over exposed asphalt during extreme heat.</p>
-            <div class="card-stack">
-              <div class="route-card open">
-                <h3>Open Arterial (0% Shade)</h3>
-                <div class="route-temp text-danger" id="coolOpenTemp">49.5°C <span>perceived</span></div>
-                <p>Radiant asphalt adds +3.5°C over ambient temperature.</p>
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Mehlawat Spices (Khari Baoli)</h3>
+                <span class="score-chip score-gold">+50 Cr</span>
               </div>
-              <div class="route-card cool">
-                <h3>Shaded Katra Arcade (85% Shade)</h3>
-                <div class="route-temp text-teal" id="coolShadeTemp">39.8°C <span>perceived</span></div>
-                <p>Vaulted corridors with passive ventilation and evaporative cooling.</p>
-              </div>
+              <p>Spice Market · Free saffron sample pouch (13:00–16:00)</p>
             </div>
-          </article>
-
-          <article class="panel reveal reveal-delay-2">
-            <div class="panel-head">
-              <h2>Mohalla Merchant Boosters</h2>
-              <span class="tag">Local Credits</span>
+            <div class="item-card">
+              <div class="item-card-top">
+                <h3>Gulab Singh Johrimal</h3>
+                <span class="score-chip score-gold">+35 Cr</span>
+              </div>
+              <p>Dariba Kalan · Complimentary Ruh Gulab vial (15:00–18:00)</p>
             </div>
-            <div class="card-stack">
-              <div class="item-card">
-                <div class="item-card-top">
-                  <h3>Pt. Gaya Prasad Shiv Charan</h3>
-                  <span class="score-chip score-gold">+40 Cr</span>
-                </div>
-                <p>Paranthe Wali Gali · Free Rabri Lassi (14:30–17:00)</p>
-              </div>
-              <div class="item-card">
-                <div class="item-card-top">
-                  <h3>Mehlawat Spices (Khari Baoli)</h3>
-                  <span class="score-chip score-gold">+50 Cr</span>
-                </div>
-                <p>Spice Market · Free saffron sample pouch (13:00–16:00)</p>
-              </div>
-              <div class="item-card">
-                <div class="item-card-top">
-                  <h3>Gulab Singh Johrimal</h3>
-                  <span class="score-chip score-gold">+35 Cr</span>
-                </div>
-                <p>Dariba Kalan · Complimentary Ruh Gulab vial (15:00–18:00)</p>
-              </div>
-            </div>
-          </article>
-        </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== VIEW 5: VALIDATION ==================== -->
+    <!-- ==================== 7. VALIDATION ==================== -->
     <section id="view-validation" class="view-section" role="tabpanel" aria-label="Validation">
       <div class="section-intro reveal">
         <div>
@@ -533,7 +660,6 @@
         <a id="downloadReportBtn" class="btn-secondary" href="#" download>Download JSON Report</a>
       </div>
 
-      <!-- Live OLS Sync-vs-Volume Proof -->
       <article class="panel reveal">
         <div class="panel-head">
           <div>
@@ -542,7 +668,6 @@
           </div>
           <span class="tag" id="regSourceTag">Computed Live</span>
         </div>
-
         <div class="regression-grid">
           <div class="reg-card">
             <h3>Model A (Volume Only)</h3>
@@ -649,7 +774,7 @@
       </article>
     </section>
 
-    <!-- ==================== VIEW 6: GOVERNMENT DATA STUDIO ==================== -->
+    <!-- ==================== 8. GOVERNMENT DATA STUDIO ==================== -->
     <section id="view-data" class="view-section" role="tabpanel" aria-label="Add Data Studio">
       <div class="section-intro reveal">
         <div>
@@ -660,7 +785,6 @@
       </div>
 
       <div class="grid-2">
-        <!-- Add Custom Place Form -->
         <article class="panel reveal">
           <div class="panel-head">
             <h2>1. Add Custom Place / Street</h2>
@@ -723,7 +847,6 @@
           </form>
         </article>
 
-        <!-- Upload CSV / JSON Document -->
         <article class="panel reveal reveal-delay-1">
           <div class="panel-head">
             <h2>2. Upload CSV / JSON Document</h2>
@@ -752,7 +875,6 @@
         </article>
       </div>
 
-      <!-- Live API Ingestion & Saved Places -->
       <div class="grid-2">
         <article class="panel reveal">
           <div class="panel-head">
@@ -779,7 +901,6 @@
         </article>
       </div>
 
-      <!-- Recent Ingestion Audit Log -->
       <article class="panel reveal">
         <div class="panel-head">
           <h2>Recent Ingestion Audit Log</h2>
