@@ -12,7 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -92,10 +93,10 @@
       <div class="hero-card hero-visual reveal">
         <div class="hero-visual-body">
           <div>
-            <div class="eyebrow">Seva First Innovation Challenge 2026 · Local Community Innovation</div>
+            <div class="eyebrow">Seva First Innovation Challenge 2026 · DTU Pilot</div>
             <h1>Turning Delhi's unison into polyrhythm.</h1>
-            <p>
-              Same <strong>6,000 visitors</strong>, radically different stress. Toggle below to morph live simulated exit pulses from one synchronized crash into staggered polyrhythmic waves.
+            <p id="heroLeadDesc">
+              Destinations choke when visitors act at the <strong>exact same minute</strong>. Watch the same modeled crowd shift from one synchronized spike into staggered calm waves.
             </p>
           </div>
 
@@ -113,26 +114,27 @@
               <button id="btnPolyrhythm" class="btn-segment" aria-pressed="false">Polyrhythm</button>
             </div>
             <button type="button" class="btn-primary" id="btnLaunchDemoOverview">▶ 6-Act Jury Demo</button>
-            <button type="button" class="btn-secondary" data-jump="twin">Open Digital Twin →</button>
+            <button type="button" class="btn-secondary" data-jump="twin">Digital Twin →</button>
           </div>
           <p class="mode-note" id="modeNote">Loading live corridor calculation…</p>
         </div>
 
         <div class="hero-pulse-stage">
           <div class="pulse-stage-head">
-            <span class="pulse-stage-badge" id="pulseStageBadge">UNISON → POLYRHYTHM</span>
+            <span class="pulse-stage-badge" id="pulseStageBadge">PREVIEW · UNISON → POLYRHYTHM</span>
             <div class="pulse-stage-actions">
-              <span class="pulse-stage-meta" id="pulseStageMeta">Seed 42 · Identical 6,000 visitors</span>
+              <span class="pulse-stage-meta" id="pulseStageMeta">Illustrative morph (does not change active KPIs)</span>
               <button type="button" class="pulse-ctrl-btn" id="btnPulseToggle" aria-pressed="true" title="Pause automatic Unison to Polyrhythm conversion">⏸ Pause</button>
             </div>
           </div>
-          <canvas id="overviewPulseCanvas" width="540" height="220" aria-label="Interactive Unison to Polyrhythm visitor wave morph"></canvas>
+          <canvas id="overviewPulseCanvas" width="600" height="260" aria-label="Interactive Unison to Polyrhythm visitor wave morph"></canvas>
           <div class="pulse-stage-foot">
             <img class="pulse-thumb" id="heroCorridorImg" src="images/red-fort.jpg" alt="Active Delhi heritage corridor">
             <div>
               <strong id="heroImgTitle">Red Fort · Lahore Gate</strong>
               <span id="heroImgSub">Old Delhi · Synthetic Pilot Scenario</span>
             </div>
+            <span class="pulse-hover-hint">Hover chart to inspect T+0..60m</span>
           </div>
         </div>
       </div>
@@ -336,21 +338,21 @@
         <span class="tag">Synced to Digital Twin</span>
       </div>
 
-      <!-- Time-Dependent Animated Cascade Flow Network (Driven by real Twin timeline!) -->
+      <!-- Layered Time-Delay Swimlane Chart (Distinct from Spatial Digital Twin!) -->
       <article class="panel reveal">
         <div class="panel-head">
           <div>
-            <h2>Interactive Propagation Flow (Synced to Twin Clock)</h2>
-            <p class="panel-desc">Watch demand pulse across infrastructure in real simulated time. Path width and speed scale with actual flow load.</p>
+            <h2>When Stress Arrives — 90-Minute Delay Swimlanes</h2>
+            <p class="panel-desc">Drag directly across the chart to scrub the shared simulation clock. Dashed red = Baseline, solid emerald = TAAL.</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn-primary" id="cascadePlayBtn">▶ Play</button>
-            <input type="range" id="cascadeScrubber" class="twin-scrubber" min="0" max="89" value="0" style="width:180px;" aria-label="Cascade timeline scrubber">
+            <input type="range" id="cascadeScrubber" class="twin-scrubber" min="0" max="89" value="0" style="width:150px;" aria-label="Cascade timeline scrubber">
             <span class="tag" id="cascadeClockLbl">T + 0 min</span>
           </div>
         </div>
-        <div class="twin-svg-wrap" style="padding:12px;">
-          <svg id="cascadeFlowSvg" viewBox="0 0 880 170" aria-label="Animated time-dependent cascade flow network"></svg>
+        <div class="twin-svg-wrap" style="padding:10px;">
+          <svg id="cascadeFlowSvg" viewBox="0 0 900 310" aria-label="Time-delayed cascade swimlane chart comparing baseline and TAAL"></svg>
         </div>
         <div class="callout" id="cascadeReadoutBar">Loading synchronized flow state…</div>
       </article>
@@ -445,7 +447,7 @@
         </div>
       </div>
 
-      <!-- Compact Living Digital Twin + Side Node Inspector (Fits Above the Fold!) -->
+      <!-- Flagship Miniature Urban Digital Twin + Rich Node Inspector -->
       <article class="panel reveal">
         <div class="twin-toolbar">
           <button type="button" class="btn-primary" id="twinPlayBtn">▶ Play</button>
@@ -455,19 +457,30 @@
             <option value="4" selected>4× Speed</option>
             <option value="10">10× Speed</option>
           </select>
-          <input type="range" id="twinScrubber" class="twin-scrubber" min="0" max="89" value="0" aria-label="Simulation timeline scrubber">
+          <div class="timeline-scrubber-stack">
+            <canvas id="timelineOverviewCanvas" width="680" height="38" aria-hidden="true"></canvas>
+            <input type="range" id="twinScrubber" class="twin-scrubber" min="0" max="45" value="0" aria-label="Simulation timeline scrubber">
+            <div class="timeline-markers" id="timelineMarkers" aria-label="Key simulation events"></div>
+          </div>
           <span class="tag" id="twinClockLbl">T + 0 min</span>
           <span class="source-pill real-data" id="twinConservation">Conservation check…</span>
         </div>
 
         <div class="twin-workspace-grid">
-          <div class="twin-svg-wrap">
-            <svg id="twinGraphSvg" viewBox="0 0 820 265" aria-label="Interactive animated corridor graph digital twin"></svg>
+          <div class="twin-map-shell">
+            <div class="twin-zoom-controls" aria-label="Schematic zoom controls">
+              <button type="button" class="zoom-btn" id="twinZoomOut" title="Zoom out">−</button>
+              <button type="button" class="zoom-btn" id="twinZoomFit" title="Fit to view">Fit</button>
+              <button type="button" class="zoom-btn" id="twinZoomIn" title="Zoom in">+</button>
+            </div>
+            <div class="twin-svg-wrap" id="twinSvgViewport">
+              <svg id="twinGraphSvg" viewBox="0 0 920 410" aria-label="Interactive miniature urban corridor digital twin"></svg>
+            </div>
           </div>
 
           <aside class="twin-inspector-panel" id="twinNodeInspector">
             <h3>Node Inspector</h3>
-            <p class="panel-desc">Click any node in the graph to inspect live Baseline vs. TAAL flows.</p>
+            <p class="panel-desc">Click any infrastructure zone in the schematic to inspect Baseline vs. TAAL flows, limits, and trends.</p>
           </aside>
         </div>
       </article>
@@ -477,10 +490,17 @@
         <div class="panel-head">
           <div>
             <h2>Parallel Realities: Matched Baseline vs. TAAL</h2>
-            <p class="panel-desc">Identical demand, infrastructure, and seed—voluntary exit delays are honestly included.</p>
+            <p class="panel-desc">Drag the divider to compare identical demand, seed, and simulation clock—voluntary delays are honestly included.</p>
           </div>
           <button type="button" class="btn-secondary" id="btnExportParallel">Export JSON</button>
         </div>
+
+        <!-- Draggable Before / After Split Curtain -->
+        <div class="compare-curtain-wrap" id="compareCurtainWrap">
+          <canvas id="parallelCompareCanvas" width="820" height="220" aria-label="Draggable Baseline versus TAAL comparison chart"></canvas>
+          <input type="range" id="compareSplitRange" min="10" max="90" value="50" class="sr-only" aria-label="Adjust Baseline versus TAAL comparison divider">
+        </div>
+
         <div class="parallel-kpi-strip" id="parallelKpiStrip"></div>
         <div class="callout success" id="parallelVerdict">Computing matched simulation…</div>
 
@@ -824,6 +844,17 @@
             <span class="tag">Live Temp Slider</span>
           </div>
           <div class="card-stack">
+            <div class="shade-slider-box">
+              <div class="slider-head">
+                <span>Interactive Shade Mix (Open Asphalt ↔ Covered Katra)</span>
+                <strong id="shadePctLbl">85% shade</strong>
+              </div>
+              <input type="range" id="shadeCompareSlider" min="0" max="100" value="85" aria-label="Interactive shade percentage comparison">
+              <div class="shade-readout-row">
+                <span>Estimated Perceived Temp: <strong id="shadeBlendTemp">39.8°C</strong></span>
+                <span class="text-teal" id="shadeReliefLbl">−9.7°C vs exposed</span>
+              </div>
+            </div>
             <div class="route-card open">
               <h3>Open Arterial (0% Shade)</h3>
               <div class="route-temp text-danger" id="coolOpenTemp">49.5°C <span>perceived</span></div>
@@ -1217,6 +1248,30 @@
         </div>
       </div>
 
+      <!-- Sticky Scroll-Driven Corridor Story (Desktop sticky illustration + 6 chapters) -->
+      <article class="panel reveal problem-scrolly-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Follow One Show Exit Across Old Delhi</h2>
+            <p class="panel-desc">Scroll naturally through the 6 chapters to watch one synchronized pulse ripple from Red Fort into the power grid.</p>
+          </div>
+          <span class="tag">Scroll Story</span>
+        </div>
+        <div class="scrolly-grid">
+          <div class="scrolly-sticky">
+            <svg id="problemStorySvg" viewBox="0 0 516 360" aria-label="Interactive Delhi corridor cascade storytelling illustration"></svg>
+          </div>
+          <div class="scrolly-chapters" id="problemScrollyChapters">
+            <div class="scrolly-step active" data-chapter="0"><span class="scrolly-num">01 · T+0 min</span><h3>Red Fort show concludes</h3><p>Lights fade after the evening sound-and-light show. Everyone decides to head home in the exact same clock window.</p></div>
+            <div class="scrolly-step" data-chapter="1"><span class="scrolly-num">02 · T+8 min</span><h3>Lahore Gate queue builds</h3><p>Gate outflow is fixed (~150/min). Whenever arrivals exceed capacity, leftover visitors stack up inside the queue plaza.</p></div>
+            <div class="scrolly-step" data-chapter="2"><span class="scrolly-num">03 · T+16 min</span><h3>Metro platform surge</h3><p>Pedestrians converge on Chandni Chowk (Yellow Line), compressing escalators and platform occupancy.</p></div>
+            <div class="scrolly-step" data-chapter="3"><span class="scrolly-num">04 · T+20 min</span><h3>E-rickshaw last-mile rush</h3><p>Hundreds request shared rides together along narrow lanes while vehicle batteries steadily deplete.</p></div>
+            <div class="scrolly-step" data-chapter="4"><span class="scrolly-num">05 · T+50 min</span><h3>Delayed EV charging pulse</h3><p>Depleted vehicles plug in together roughly 30 minutes after the ride rush—shifting street crowding into grid load.</p></div>
+            <div class="scrolly-step" data-chapter="5"><span class="scrolly-num">06 · T+90 min</span><h3>11kV transformer &amp; feeder stress</h3><p>On hot 46°C evenings, derated transformers absorb the delayed spike. Staggering exits at T+0m eases the entire chain.</p></div>
+          </div>
+        </div>
+      </article>
+
       <!-- Exact Visual Vertical Cascade Flowchart (From User Reference) -->
       <article class="panel reveal" id="problemFlowchartPanel">
         <div class="panel-head">
@@ -1387,6 +1442,15 @@
 
           <div class="card-stack">
             <div class="math-eq-box">R(t) = |(1 / N) × Σ e^(i·θⱼ)|  &nbsp;where&nbsp;  θⱼ = 2π × (tⱼ mod P) / P</div>
+            <div class="math-var-strip" role="group" aria-label="Interactive equation variables">
+              <button type="button" class="math-var-chip active" data-var-info="<strong>R(t) ∈ [0, 1]</strong> — Decision-Phase Index (Kuramoto order parameter). 0 = evenly dispersed waves, 1 = complete lockstep rush.">R(t)</button>
+              <button type="button" class="math-var-chip" data-var-info="<strong>θⱼ ∈ [0, 2π)</strong> — Each visitor's exit timestamp wrapped onto the pacemaker clock period P (e.g., 60 min).">θⱼ</button>
+              <button type="button" class="math-var-chip" data-var-info="<strong>Ψ (Psi)</strong> — Circular mean phase angle indicating the average peak arrival minute.">Ψ</button>
+              <button type="button" class="math-var-chip" data-var-info="<strong>Q(t) = max(0, Q(t−1)+a(t)−C)</strong> — Discrete-minute queue overflow whenever inflow a(t) exceeds capacity C.">Q(t)</button>
+              <button type="button" class="math-var-chip" data-var-info="<strong>HHI = Σ sₖ² ≤ 0.38</strong> — Anti-herding concentration score. Lower is better (balanced alternatives).">HHI</button>
+              <button type="button" class="math-var-chip" data-var-info="<strong>ΔT = max(0, T_amb − 30°C)</strong> — Excess Delhi heat above 30°C reference driving transformer derating (~1.5%/°C).">ΔT</button>
+            </div>
+            <div class="math-var-tooltip" id="mathVarTooltip"><strong>R(t) ∈ [0, 1]</strong> — Decision-Phase Index (Kuramoto order parameter). 0 = evenly dispersed waves, 1 = complete lockstep rush.</div>
             <p class="panel-desc">
               Think of a clock circle. Every dot is one person's exit time. Put the dots evenly around the clock and their arrows cancel out—<strong>R ≈ 0</strong> (calm). Stack everyone at the same spot and all arrows point the same way—<strong>R ≈ 1</strong> (crush).
             </p>
@@ -1605,6 +1669,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="motion.js"></script>
+  <script src="visuals.js"></script>
   <script src="app.js"></script>
   <script src="twin.js"></script>
   <script src="assistant.js"></script>

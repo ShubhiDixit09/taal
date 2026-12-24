@@ -3585,3 +3585,531 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   box-shadow: 0 0 0 3px var(--accent-saffron), var(--shadow-md);
   transition: box-shadow 0.35s ease;
 }
+
+/* ==========================================================================
+   TAAL v4 Editorial & Interaction Layer
+   Open warm-alabaster canvas, precision typography, sliding indicators,
+   commanding hero graph, scroll-story layout, zoomable twin & mobile fixes.
+   ========================================================================== */
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  padding-bottom: 64px; /* Reserve breathing room so floating assistant never obscures bottom cards */
+}
+
+/* Refined editorial panel elevation (less heavy borders, zero loud top lines) */
+.panel {
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-lg);
+}
+
+.hero-card {
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Bigger commanding hero stage giving UNISON -> POLYRHYTHM true visual weight */
+.hero-visual {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.32fr);
+}
+
+.hero-visual-body {
+  padding: 26px 28px;
+}
+
+.hero-visual-body h1 {
+  font-size: clamp(1.75rem, 2.7vw, 2.38rem);
+  letter-spacing: -0.03em;
+  line-height: 1.09;
+}
+
+.hero-pulse-stage {
+  padding: 16px 20px;
+  gap: 10px;
+}
+
+.pulse-hover-hint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+/* Editorial flat KPI strip (hairline dividers instead of 5 chunky bordered boxes) */
+.kpi-grid {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2px;
+  gap: 0;
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.kpi-card {
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 16px 18px;
+}
+
+.kpi-card:last-child {
+  border-right: none;
+}
+
+.kpi-clickable:hover {
+  transform: none;
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  letter-spacing: -0.025em;
+}
+
+/* Sliding navbar active underline indicator */
+.nav-links {
+  position: relative;
+}
+
+.nav-tab.active {
+  border-bottom-color: transparent;
+}
+
+.nav-sliding-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2.5px;
+  background: var(--accent-saffron);
+  border-radius: 2px 2px 0 0;
+  transition: transform 280ms var(--ease-out-expo), width 280ms var(--ease-out-expo), opacity 180ms ease;
+  pointer-events: none;
+}
+
+/* Smooth sliding pill inside segmented controls */
+.segmented-control {
+  position: relative;
+  overflow: hidden;
+}
+
+.segmented-control.has-sliding-pill .btn-segment {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.segmented-control.has-sliding-pill .btn-segment.active {
+  background: transparent;
+  color: #ffffff;
+}
+
+.seg-sliding-pill {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  border-radius: 6px;
+  background: var(--accent);
+  transition: transform 260ms var(--ease-out-expo), width 260ms var(--ease-out-expo), opacity 150ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Sleek Editorial Platform Directory (replaces heavy card grid) */
+.explore-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.explore-card {
+  border: none;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 16px 18px;
+  transition: background-color 180ms ease;
+}
+
+.explore-card:hover {
+  transform: none;
+  background: var(--accent-soft);
+  border-color: var(--border);
+}
+
+.explore-card:nth-child(3n) {
+  border-right: none;
+}
+
+/* Compact unobtrusive TAAL Sahayak launcher (zero overlap with KPIs/charts!) */
+.nikki-speech-callout {
+  display: none !important;
+}
+
+.nikki-fab-wrapper {
+  bottom: 16px;
+  right: 16px;
+  gap: 0;
+}
+
+.nikki-avatar-outer-ring {
+  width: 46px;
+  height: 46px;
+  padding: 2.5px;
+  box-shadow: 0 6px 18px rgba(11, 27, 51, 0.25), 0 0 0 2px var(--bg-surface);
+}
+
+.nikki-fab-online-dot {
+  width: 11px;
+  height: 11px;
+  bottom: 1px;
+  right: 1px;
+  border-width: 2px;
+}
+
+/* Sticky Scroll-Driven Problem Story */
+.scrolly-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.scrolly-sticky {
+  position: sticky;
+  top: 108px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.scrolly-sticky svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.scrolly-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scrolly-step {
+  padding: 14px 16px;
+  border-left: 3px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+  transition: border-color 220ms ease, background-color 220ms ease, transform 220ms var(--ease-out-expo);
+}
+
+.scrolly-step.active {
+  border-left-color: var(--accent-saffron);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  transform: translateX(3px);
+}
+
+.scrolly-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent-saffron);
+  letter-spacing: 0.04em;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.scrolly-step h3 {
+  font-size: 0.96rem;
+  color: var(--heading-top);
+  margin-bottom: 3px;
+}
+
+.scrolly-step p {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+/* Digital Twin Zoom Container & Rich Timeline Scrubber */
+.twin-map-shell {
+  position: relative;
+  min-width: 0;
+}
+
+.twin-zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 2px;
+  box-shadow: var(--shadow-xs);
+}
+
+.zoom-btn {
+  border: none;
+  background: transparent;
+  color: var(--heading-top);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.zoom-btn:hover {
+  background: var(--accent-soft);
+}
+
+#twinSvgViewport {
+  overflow: auto;
+  min-height: 310px;
+  padding: 8px;
+}
+
+#twinGraphSvg {
+  max-width: none;
+  max-height: 410px;
+  width: 100%;
+  transition: transform 220ms var(--ease-out-expo);
+  transform-origin: center center;
+}
+
+.timeline-scrubber-stack {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#timelineOverviewCanvas {
+  width: 100%;
+  height: 30px;
+  display: block;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.timeline-markers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.tl-marker-btn {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  transition: all 140ms ease;
+}
+
+.tl-marker-btn:hover {
+  border-color: var(--accent-saffron);
+  color: var(--heading-top);
+}
+
+/* Draggable Before / After Split Curtain */
+.compare-curtain-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.compare-curtain-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* Interactive Shade Slider in Places */
+.shade-slider-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shade-readout-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+/* Interactive Math Variable Chips */
+.math-var-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.math-var-chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--heading-top);
+  transition: all 150ms ease;
+}
+
+.math-var-chip:hover,
+.math-var-chip.active {
+  border-color: var(--accent-saffron);
+  background: var(--warning-soft);
+  color: var(--heading-top);
+}
+
+.math-var-tooltip {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent-saffron);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+}
+
+.hero-mode-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-mode-inline .btn-primary,
+.hero-mode-inline .btn-secondary {
+  padding: 9px 13px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Problem Spotter Callout — refined so it never covers the hero graph */
+.problem-spotter {
+  width: 228px;
+  padding: 9px 11px 10px;
+  border-width: 1px;
+  border-top-width: 3px;
+  background: var(--bg-surface);
+}
+
+.problem-spotter-desc {
+  font-size: 0.73rem;
+  margin-top: 3px;
+}
+
+.problem-spotter-cta {
+  margin-top: 8px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+}
+
+/* Responsive excellence: 1366, 1024, 768, 390, 360 */
+@media (max-width: 1080px) {
+  .hero-visual,
+  .scrolly-grid {
+    grid-template-columns: 1fr;
+  }
+  .scrolly-sticky {
+    position: relative;
+    top: 0;
+  }
+  .explore-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kpi-card {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 680px) {
+  /* Fix mobile 360/390px header overlap spotted in before screenshot! */
+  .gov-identity-inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .gov-header-right .gov-skip-link,
+  .gov-header-right .gov-acc-group,
+  .gov-header-right .theme-picker {
+    display: none;
+  }
+  .gov-brand-title {
+    font-size: 1.05rem;
+  }
+  .gov-brand-sub {
+    font-size: 0.68rem;
+    max-width: 210px;
+  }
+  .pulse-hover-hint {
+    display: none;
+  }
+  .hero-visual-body {
+    padding: 18px 16px;
+  }
+  .kpi-grid,
+  .explore-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .kpi-card,
+  .explore-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .problem-spotter {
+    display: none !important;
+  }
+  .pulse-stage-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pulse-stage-actions {
+    margin-left: 0;
+  }
+}

@@ -127,134 +127,100 @@
     }
 
     const svg = el('twinGraphSvg');
-    if (svg) {
-      const deratedKva = Math.max(1, p.taal.thermal.derated_kva);
-      const nodes = [
-        { id: 'venue_exit', x: 18, y: 82, w: 132, h: 78, title: 'Red Fort Exit', t: `${Math.round(tRow.gate_in)}/m`, b: `${Math.round(bRow.gate_in)}/m`, ratio: tRow.gate_in / Math.max(1, twinState.params.gate_capacity_per_min) },
-        { id: 'main_gate', x: 204, y: 82, w: 136, h: 78, title: 'Main Gate Queue', t: `${Math.round(tRow.gate_q)} ppl`, b: `${Math.round(bRow.gate_q)} ppl`, ratio: tRow.gate_q / 1000 },
-        { id: 'metro_station', x: 404, y: 20, w: 146, h: 76, title: 'Metro Platform', t: `${tRow.metro_density} p/m²`, b: `${bRow.metro_density} p/m²`, ratio: tRow.metro_density / 2.5 },
-        { id: 'rickshaw_stand', x: 404, y: 150, w: 146, h: 76, title: 'E-Rickshaw Stand', t: `${Math.round(tRow.rickshaw_q)} q · ${tRow.battery_soc}%`, b: `${Math.round(bRow.rickshaw_q)} q`, ratio: tRow.rickshaw_q / 600 },
-        { id: 'ev_charger_hub', x: 618, y: 150, w: 148, h: 76, title: 'EV Chargers', t: `${Math.round(tRow.charger_kw)} kW`, b: `${Math.round(bRow.charger_kw)} kW`, ratio: tRow.charger_kw / 450 },
-        { id: 'feeder_11kv', x: 618, y: 20, w: 148, h: 76, title: '11kV Feeder', t: `${Math.round(tRow.feeder_kva)} kVA`, b: `${Math.round(bRow.feeder_kva)} kVA`, ratio: tRow.feeder_kva / deratedKva },
-        { id: 'residential_lane', x: 204, y: 192, w: 136, h: 62, title: 'Mohalla Lanes', t: `${tRow.noise_db} dB`, b: `${bRow.noise_db} dB`, ratio: tRow.noise_db / 55.0 },
-      ];
-
-      const edges = [
-        { id: 'e_exit_gate', d: 'M150,121 C175,121 180,121 204,121', flow: tRow.gate_in, maxF: 400 },
-        { id: 'e_gate_metro', d: 'M340,108 C372,92 374,60 404,58', flow: tRow.metro_q + tRow.gate_in * 0.5, maxF: 600 },
-        { id: 'e_gate_rick', d: 'M340,134 C372,150 374,186 404,188', flow: tRow.rickshaw_q + tRow.gate_in * 0.4, maxF: 500 },
-        { id: 'e_rick_ev', d: 'M550,188 C582,188 588,188 618,188', flow: tRow.charger_kw, maxF: 400 },
-        { id: 'e_ev_feeder', d: 'M692,150 C692,126 692,118 692,96', flow: tRow.feeder_kva - 400, maxF: 500 },
-        { id: 'e_gate_res', d: 'M272,160 C272,172 272,180 272,192', flow: tRow.spill * 10, maxF: 100 },
-      ];
-
-      // Build persistent SVG DOM once so CSS flow animations never reset/stutter between ticks
-      if (!svg.dataset.initialized) {
-        let html = '';
-        for (const e of edges) {
-          html += `<path id="base_${e.id}" d="${e.d}" stroke="var(--border)" stroke-width="2" fill="none" />`;
-          html += `<path id="flow_${e.id}" d="${e.d}" class="twin-edge-flow" stroke="var(--success)" stroke-width="2" style="--flow-dur:1.8s; opacity:0;" />`;
-        }
-        for (const n of nodes) {
-          html += `
-            <g class="twin-node-g" data-node="${n.id}" id="node_${n.id}">
-              <rect id="ring_${n.id}" class="twin-alert-ring" x="${n.x - 3}" y="${n.y - 3}" width="${n.w + 6}" height="${n.h + 6}" rx="11" fill="none" stroke="var(--danger)" stroke-width="2" style="display:none;" />
-              <rect id="bg_${n.id}" class="twin-node-card-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.8" />
-              <circle id="dot_${n.id}" cx="${n.x + n.w - 13}" cy="${n.y + 14}" r="3.5" fill="var(--success)" />
-              <text x="${n.x + 10}" y="${n.y + 18}" font-size="10.5" font-weight="800" fill="var(--heading-top)">${n.title}</text>
-              <text id="taal_${n.id}" x="${n.x + 10}" y="${n.y + 34}" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--success)"></text>
-              <text id="bval_${n.id}" x="${n.x + 10}" y="${n.y + 47}" font-size="8.8" font-family="JetBrains Mono, monospace" fill="var(--text-muted)"></text>
-              <rect x="${n.x + 10}" y="${n.y + n.h - 14}" width="${n.w - 20}" height="5" rx="2.5" fill="var(--bg-subtle)" />
-              <rect id="bar_${n.id}" x="${n.x + 10}" y="${n.y + n.h - 14}" width="4" height="5" rx="2.5" fill="var(--success)" style="transition: width 0.22s ease, fill 0.25s ease;" />
-            </g>
-          `;
-        }
-        svg.innerHTML = html;
-        svg.dataset.initialized = '1';
-        svg.querySelectorAll('.twin-node-g').forEach((g) => {
-          g.addEventListener('click', () => {
-            twinState.selectedNode = g.dataset.node;
-            renderTwinTick();
-          });
-        });
-      }
-
-      // Smooth in-place updates preserve running dash/pulse animations at 60 FPS
-      for (const e of edges) {
-        const norm = Math.min(1, Math.max(0, e.flow / Math.max(1, e.maxF)));
-        const strokeW = (1.6 + norm * 3.0).toFixed(1);
-        const color = norm > 0.78 ? 'var(--danger)' : (norm > 0.4 ? 'var(--warning)' : 'var(--success)');
-        const dur = norm > 0.04 ? (2.6 - norm * 1.9).toFixed(2) + 's' : '3s';
-        const basePath = svg.querySelector(`#base_${e.id}`);
-        const flowPath = svg.querySelector(`#flow_${e.id}`);
-        if (basePath) basePath.setAttribute('stroke-width', strokeW);
-        if (flowPath) {
-          flowPath.setAttribute('stroke', color);
-          flowPath.setAttribute('stroke-width', strokeW);
-          flowPath.style.setProperty('--flow-dur', dur);
-          flowPath.style.opacity = norm > 0.03 ? '1' : '0';
-        }
-      }
-
-      for (const n of nodes) {
-        const clamped = Math.min(1, Math.max(0, n.ratio));
-        const isSel = twinState.selectedNode === n.id;
-        const statusCol = nodeColor(n.ratio);
-        const stroke = isSel ? 'var(--accent)' : statusCol;
-        const barW = Math.max(4, Math.round(clamped * (n.w - 20)));
-        const ring = svg.querySelector(`#ring_${n.id}`);
-        const bg = svg.querySelector(`#bg_${n.id}`);
-        const dot = svg.querySelector(`#dot_${n.id}`);
-        const tTxt = svg.querySelector(`#taal_${n.id}`);
-        const bTxt = svg.querySelector(`#bval_${n.id}`);
-        const bar = svg.querySelector(`#bar_${n.id}`);
-        if (ring) ring.style.display = n.ratio >= 1.0 ? 'inline' : 'none';
-        if (bg) {
-          bg.setAttribute('stroke', stroke);
-          bg.setAttribute('stroke-width', isSel ? '2.8' : '1.8');
-        }
-        if (dot) dot.setAttribute('fill', statusCol);
-        if (tTxt) {
-          tTxt.setAttribute('fill', statusCol);
-          tTxt.textContent = `TAAL: ${n.t}`;
-        }
-        if (bTxt) bTxt.textContent = `Base: ${n.b}`;
-        if (bar) {
-          bar.setAttribute('width', String(barW));
-          bar.setAttribute('fill', statusCol);
-        }
-      }
+    if (svg && window.TAAL_VISUALS?.renderIsometricTwin) {
+      window.TAAL_VISUALS.renderIsometricTwin(
+        svg,
+        p,
+        bRow,
+        tRow,
+        twinState.selectedNode,
+        (nid) => {
+          twinState.selectedNode = nid;
+          renderTwinTick();
+        },
+        '0 0 920 410'
+      );
     }
 
     const insp = el('twinNodeInspector');
     if (insp) {
       const derated = Math.round(p.taal.thermal.derated_kva);
-      const info = {
-        venue_exit: { label: 'Red Fort Exit', t: `${Math.round(tRow.gate_in)} / min`, b: `${Math.round(bRow.gate_in)} / min`, cap: `${twinState.params.gate_capacity_per_min} / min`, note: 'Exogenous visitor release entering gate queue.' },
-        main_gate: { label: 'Main Gate Queue', t: `${Math.round(tRow.gate_q)} ppl`, b: `${Math.round(bRow.gate_q)} ppl`, cap: '1,000 ppl threshold', note: 'Forced waiting queue when arrival rate exceeds gate throughput.' },
-        metro_station: { label: 'Metro Platform', t: `${tRow.metro_density} p/m²`, b: `${bRow.metro_density} p/m²`, cap: '< 2.5 p/m² safe', note: 'Lagged +8 min platform crowding proxy.' },
-        rickshaw_stand: { label: 'E-Rickshaw Stand', t: `${Math.round(tRow.rickshaw_q)} ppl`, b: `${Math.round(bRow.rickshaw_q)} ppl`, cap: `Fleet SoC ${tRow.battery_soc}%`, note: 'Lagged +20 min last-mile queue & fleet battery state.' },
-        ev_charger_hub: { label: 'EV Charger Hub', t: `${Math.round(tRow.charger_kw)} kW`, b: `${Math.round(bRow.charger_kw)} kW`, cap: '450 kW peak ref', note: 'Lagged +50 min fleet recharge surge.' },
-        feeder_11kv: { label: '11kV Feeder', t: `${Math.round(tRow.feeder_kva)} kVA`, b: `${Math.round(bRow.feeder_kva)} kVA`, cap: `${derated} kVA derated`, note: 'IEEE C57.91 safe limit adjusted for ambient heat.' },
-        residential_lane: { label: 'Mohalla Lanes', t: `${tRow.noise_db} dB`, b: `${bRow.noise_db} dB`, cap: '55 dB veto limit', note: `Spillover proxy: TAAL ${tRow.spill} vs Base ${bRow.spill}.` },
-      }[twinState.selectedNode] || { label: 'Node', t: '—', b: '—', cap: '—', note: '' };
+      const tLine = p.taal.timeline || [];
+      const bLine = p.baseline.timeline || [];
+      const nodeMap = {
+        venue_exit:       { key: 'gate_in', label: 'Red Fort Exit', t: `${Math.round(tRow.gate_in)} / min`, b: `${Math.round(bRow.gate_in)} / min`, delta: `${Math.round(tRow.gate_in - bRow.gate_in)} /m`, cap: `${twinState.params.gate_capacity_per_min} / min`, note: 'Exogenous visitor release entering gate queue.' },
+        main_gate:        { key: 'gate_q', label: 'Main Gate Queue', t: `${Math.round(tRow.gate_q)} ppl`, b: `${Math.round(bRow.gate_q)} ppl`, delta: `${Math.round(tRow.gate_q - bRow.gate_q)} ppl`, cap: '1,000 ppl threshold', note: 'Forced waiting queue when arrival rate exceeds gate throughput.' },
+        metro_station:    { key: 'metro_density', label: 'Metro Platform', t: `${tRow.metro_density} p/m²`, b: `${bRow.metro_density} p/m²`, delta: `${(tRow.metro_density - bRow.metro_density).toFixed(2)} p/m²`, cap: '< 2.5 p/m² safe', note: 'Lagged +8 min platform crowding proxy.' },
+        rickshaw_stand:   { key: 'rickshaw_q', label: 'E-Rickshaw Stand', t: `${Math.round(tRow.rickshaw_q)} ppl`, b: `${Math.round(bRow.rickshaw_q)} ppl`, delta: `${Math.round(tRow.rickshaw_q - bRow.rickshaw_q)} ppl`, cap: `Fleet SoC ${tRow.battery_soc}%`, note: 'Lagged +20 min last-mile queue & fleet battery state.' },
+        ev_charger_hub:   { key: 'charger_kw', label: 'EV Charger Hub', t: `${Math.round(tRow.charger_kw)} kW`, b: `${Math.round(bRow.charger_kw)} kW`, delta: `${Math.round(tRow.charger_kw - bRow.charger_kw)} kW`, cap: '450 kW peak ref', note: 'Lagged +50 min fleet recharge surge.' },
+        feeder_11kv:      { key: 'feeder_kva', label: '11kV Substation', t: `${Math.round(tRow.feeder_kva)} kVA`, b: `${Math.round(bRow.feeder_kva)} kVA`, delta: `${Math.round(tRow.feeder_kva - bRow.feeder_kva)} kVA`, cap: `${derated} kVA derated`, note: 'IEEE C57.91-inspired safe limit adjusted for ambient heat.' },
+        residential_lane: { key: 'noise_db', label: 'Protected Mohalla', t: `${tRow.noise_db} dB`, b: `${bRow.noise_db} dB`, delta: `${(tRow.noise_db - bRow.noise_db).toFixed(1)} dB`, cap: '55 dB veto limit', note: `Spillover proxy: TAAL ${tRow.spill} vs Base ${bRow.spill}.` },
+      };
+      const info = nodeMap[twinState.selectedNode] || nodeMap.main_gate;
+      const maxS = Math.max(1, ...bLine.map((r) => r[info.key]), ...tLine.map((r) => r[info.key]));
+      const pathS = (arr) => arr.map((r, i) => `${i === 0 ? 'M' : 'L'}${(i / Math.max(1, arr.length - 1) * 210).toFixed(1)},${(44 - (r[info.key] / maxS) * 38).toFixed(1)}`).join(' ');
+      const px = (twinState.tickIdx / Math.max(1, tLine.length - 1)) * 210;
       insp.innerHTML = `
         <span class="node-role">Live Node Inspector</span>
         <h3>${esc(info.label)}</h3>
         <div class="insp-row"><span>Clock</span><strong>T + ${tRow.t} min</strong></div>
         <div class="insp-row"><span>TAAL Policy</span><strong>${esc(info.t)}</strong></div>
         <div class="insp-row"><span>Baseline</span><strong>${esc(info.b)}</strong></div>
+        <div class="insp-row"><span>Difference</span><strong>${esc(info.delta)}</strong></div>
         <div class="insp-row"><span>Limit / Ref</span><strong>${esc(info.cap)}</strong></div>
-        <p style="font-size:0.78rem;color:var(--text-secondary);margin-top:4px;">${esc(info.note)}</p>
+        <svg viewBox="0 0 210 48" style="width:100%;height:48px;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;margin-top:4px;" aria-label="Node trend sparkline">
+          <path d="${pathS(bLine)}" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.8"/>
+          <path d="${pathS(tLine)}" fill="none" stroke="var(--success)" stroke-width="2"/>
+          <line x1="${px.toFixed(1)}" y1="2" x2="${px.toFixed(1)}" y2="46" stroke="var(--accent-saffron)" stroke-width="1.5"/>
+        </svg>
+        <p style="font-size:0.76rem;color:var(--text-secondary);margin-top:2px;">${esc(info.note)}</p>
       `;
     }
 
-    // Keep synchronized visualizations in step with Twin tick
-    renderCascadeFlowSvg(p, bRow, tRow);
-    renderMetroSchematic(p, bRow, tRow);
-    renderTransformerCutaway(p, bRow, tRow);
+    // Keep ALL synchronized visualizations in step with the single Twin clock
+    window.TAAL_VISUALS?.renderCascadeSwimlanes(el('cascadeFlowSvg'), p, twinState.tickIdx, (idx) => {
+      stopPlay();
+      twinState.tickIdx = idx;
+      renderTwinTick();
+    });
+    if (el('cascadeReadoutBar')) {
+      el('cascadeReadoutBar').innerHTML = `<strong>At T+${tRow.t} min:</strong> Gate Q <strong>${Math.round(tRow.gate_q)}</strong> (Base ${Math.round(bRow.gate_q)}) · Metro <strong>${tRow.metro_density} p/m²</strong> · EV chargers <strong>${Math.round(tRow.charger_kw)} kW</strong> · 11kV feeder <strong>${Math.round(tRow.feeder_kva)} / ${Math.round(p.taal.thermal.derated_kva)} kVA</strong>.`;
+    }
+    window.TAAL_VISUALS?.renderMetroCutaway(el('metroSchematicSvg'), p, bRow, tRow);
+    window.TAAL_VISUALS?.renderTransformerCutawayV4(el('transformerCutawaySvg'), p, bRow, tRow);
+    window.TAAL_VISUALS?.renderTimelineSparkline(el('timelineOverviewCanvas'), p, twinState.tickIdx);
+    renderTimelineMarkers(p);
+    const splitVal = Number(el('compareSplitRange')?.value || 50) / 100;
+    window.TAAL_VISUALS?.drawParallelCompareCanvas(el('parallelCompareCanvas'), p, twinState.tickIdx, splitVal);
     updateDepotVppBars(p, tRow);
     drawParallelTimeSeries(p);
+  }
+
+  function renderTimelineMarkers(p) {
+    const wrap = el('timelineMarkers');
+    if (!wrap || wrap.dataset.seed === `${p.seed}-${p.baseline.metrics.peak_queue}`) return;
+    wrap.dataset.seed = `${p.seed}-${p.baseline.metrics.peak_queue}`;
+    const bLine = p.baseline.timeline || [];
+    if (!bLine.length) return;
+    const idxOfMax = (k) => bLine.reduce((best, r, i) => (r[k] > bLine[best][k] ? i : best), 0);
+    const maxMetro = Math.max(...bLine.map((r) => r.metro_density));
+    const markers = [
+      { label: 'Release', idx: idxOfMax('gate_in') },
+      { label: 'Peak Gate Q', idx: idxOfMax('gate_q') },
+      ...(maxMetro > 0.01 ? [{ label: 'Metro Peak', idx: idxOfMax('metro_density') }] : []),
+      { label: 'EV Peak', idx: idxOfMax('charger_kw') },
+      { label: 'Feeder Peak', idx: idxOfMax('feeder_kva') },
+    ];
+    wrap.innerHTML = markers.map((m) =>
+      `<button type="button" class="tl-marker-btn" data-jump-tick="${m.idx}" title="Jump to ${m.label} (T+${bLine[m.idx].t}m)">${m.label} · T+${bLine[m.idx].t}m</button>`
+    ).join('');
+    wrap.querySelectorAll('[data-jump-tick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        stopPlay();
+        twinState.tickIdx = Number(b.dataset.jumpTick);
+        renderTwinTick();
+      });
+    });
   }
 
   // ---------------- Synchronized Cascade Flow SVG ----------------
@@ -860,7 +826,7 @@
     const tUnstable = ru.trace || [];
     const mapX = (i, n) => 38 + (i / Math.max(1, n - 1)) * 380;
     const mapY = (v) => 176 - Math.min(1, Math.max(0, v)) * 138;
-    const pathOf = (arr) => arr.map((pt, i) => `${i === 0 ? 'M' : 'L'}${mapX(i, arr.length).toFixed(1)},${mapY(pt.share_a).toFixed(1)}`).join(' ');
+    const pathOf = (arr) => arr.map((pt, i) => `${i === 0 ? 'M' : 'L'}${mapX(i, arr.length).toFixed(1)},${mapY(pt.p_a ?? pt.share_a ?? 0.5).toFixed(1)}`).join(' ');
     svg.innerHTML = `
       <line x1="38" y1="38" x2="38" y2="176" stroke="var(--border)" stroke-width="1.2" />
       <line x1="38" y1="176" x2="418" y2="176" stroke="var(--border)" stroke-width="1.2" />
@@ -936,18 +902,19 @@
     }
   }
 
-  // ---------------- 6-Act Orchestrated Jury Demo Stepper ----------------
+  // ---------------- 6-Act Orchestrated Jury Demo Stepper (with State Restore & Keys) ----------------
   const JURY_ACTS = [
-    { tab: 'problem', title: 'ACT 1 — THE PROBLEM', note: 'Same 6,000 people exiting Red Fort at 21:00 creates a synchronized cascade across Metro, e-rickshaws, chargers, and 11kV feeders.', action: () => {} },
-    { tab: 'dpi', title: 'ACT 2 — CONSEQUENCES & DPI', note: 'Decision-Phase Index R₁ spikes in Unison. Toggle Bimodal test to verify why R₂ catches dual-wave cancellation.', action: () => { window.TAAL_API?.setMode('unison'); } },
-    { tab: 'twin', title: 'ACT 3 — INTERVENTION INTELLIGENCE', note: 'Generating candidate interventions against hard Resident Shield & HHI ≤ 0.38 constraints (auto-vetoing unsafe alley routing).', action: async () => { await api('/api/interventions/generate', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor(), seed: 42, params: twinState.params }) }); await loadInterventions(); } },
-    { tab: 'twin', title: 'ACT 4 — TRANSFORMATION (PLAYING)', note: 'Running matched Parallel Realities (Seed 42). Watch Baseline vs. TAAL animated flows, stacked wait trade-offs, and mass conservation.', action: async () => { twinState.seed = 42; twinState.params = { ...twinState.params, crowd_size: 6000, spread_min: 5.0, compliance: 0.60, diversity: 0.88, ambient_temp_c: 46.0 }; syncLabInputs(); await runParallel(); twinState.tickIdx = 0; startPlay(); } },
-    { tab: 'validation', title: 'ACT 5 — RESEARCH EVIDENCE', note: 'Chronological 70/30 out-of-sample OLS scatter, reflexive convergence trace, and honest synthetic-experiment provenance labels.', action: () => { loadScienceDiagnostics().catch(() => {}); } },
-    { tab: 'twin', title: 'ACT 6 — HUMAN FEEDBACK LOOP', note: 'Simulating one ESP32 edge-counter packet and opening the QR/2-tab visitor loop so judges can accept/swap-back live via SSE.', action: async () => { await api('/api/sensors/simulate-tick', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor() }) }); await loadVisitorAndSensors(); openQrModal(); } },
+    { tab: 'problem', title: 'ACT 1 — THE PROBLEM', note: 'Same 6,000 people exiting Red Fort at 21:00 create a synchronized cascade across Metro, e-rickshaws, chargers, and 11kV feeders.', action: () => {} },
+    { tab: 'cascade', title: 'ACT 2 — THE CASCADE', note: 'Time-delay swimlanes show WHEN stress hits (+8m gate, +20m Metro, +50m EV chargers, +90m thermal feeder) and the early-warning window.', action: async () => { await runParallel(); } },
+    { tab: 'dpi', title: 'ACT 3 — THE DISCOVERY (DPI)', note: 'Decision-Phase Index R₁ spikes in Unison. Toggle Bimodal test to verify why R₂ catches dual-wave cancellation.', action: () => { window.TAAL_API?.setMode('unison'); } },
+    { tab: 'twin', title: 'ACT 4 — THE INTERVENTION', note: 'Miniature Digital Twin + candidate generation enforcing hard Resident Shield & HHI ≤ 0.38 vetoes (unsafe alleys auto-rejected).', action: async () => { twinState.seed = 42; twinState.params = { ...twinState.params, crowd_size: 6000, spread_min: 5.0, compliance: 0.60, diversity: 0.88, ambient_temp_c: 46.0 }; syncLabInputs(); await runParallel(); await api('/api/interventions/generate', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor(), seed: 42, params: twinState.params }) }); await loadInterventions(); twinState.tickIdx = 0; startPlay(); } },
+    { tab: 'twin', title: 'ACT 5 — THE DIFFERENCE', note: 'Drag the Parallel Realities split curtain to compare Baseline vs. TAAL honestly — including voluntary delay trade-offs.', action: () => { el('compareCurtainWrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
+    { tab: 'validation', title: 'ACT 6 — EVIDENCE & COMMUNITY', note: 'Inspect 70/30 OOS OLS scatter, reflexive convergence curve, and open the QR/HTTPS visitor loop for live SSE participation.', action: async () => { await loadScienceDiagnostics(); await api('/api/sensors/simulate-tick', { method: 'POST', body: JSON.stringify({ corridor_id: activeCorridor() }) }); await loadVisitorAndSensors(); } },
   ];
   let demoIdx = -1;
   let demoPlaying = false;
   let demoTimer = null;
+  let demoBackup = null;
 
   function renderDemoBar() {
     const bar = el('juryDemoBar');
@@ -985,6 +952,9 @@
   }
 
   function startDemo() {
+    if (!demoBackup) {
+      demoBackup = { seed: twinState.seed, params: { ...twinState.params }, tab: window.TAAL_STATE?.activeTab || 'overview' };
+    }
     demoPlaying = true;
     jumpDemoAct(0);
     if (demoTimer) clearInterval(demoTimer);
@@ -992,7 +962,21 @@
       if (!demoPlaying) return;
       if (demoIdx >= JURY_ACTS.length - 1) { stopDemoAuto(); return; }
       jumpDemoAct(demoIdx + 1);
-    }, 18000);
+    }, 15000);
+  }
+
+  function exitDemo() {
+    stopDemoAuto();
+    demoIdx = -1;
+    renderDemoBar();
+    if (demoBackup) {
+      twinState.seed = demoBackup.seed;
+      twinState.params = demoBackup.params;
+      syncLabInputs();
+      goTab(demoBackup.tab);
+      demoBackup = null;
+      runParallel().catch(() => {});
+    }
   }
 
   function connectSSE() {
@@ -1024,7 +1008,47 @@
     el('jdPlay')?.addEventListener('click', () => {
       if (demoPlaying) { stopDemoAuto(); } else { demoPlaying = true; renderDemoBar(); if (!demoTimer) demoTimer = setInterval(() => { if (demoIdx >= JURY_ACTS.length - 1) stopDemoAuto(); else jumpDemoAct(demoIdx + 1); }, 18000); }
     });
-    el('jdExit')?.addEventListener('click', () => { stopDemoAuto(); demoIdx = -1; renderDemoBar(); });
+    el('jdExit')?.addEventListener('click', exitDemo);
+
+    // Keyboard shortcuts during Jury Demo
+    window.addEventListener('keydown', (e) => {
+      if (demoIdx < 0) return;
+      if (e.key === 'ArrowRight') { stopDemoAuto(); jumpDemoAct(demoIdx + 1); }
+      else if (e.key === 'ArrowLeft') { stopDemoAuto(); jumpDemoAct(demoIdx - 1); }
+      else if (e.key === 'Escape') { exitDemo(); }
+    });
+
+    // Twin schematic zoom controls (+ / - / Fit)
+    let twinZoom = 1.0;
+    const applyTwinZoom = () => {
+      const svg = el('twinGraphSvg');
+      if (svg) svg.style.transform = `scale(${twinZoom.toFixed(2)})`;
+    };
+    el('twinZoomIn')?.addEventListener('click', () => { twinZoom = Math.min(1.8, twinZoom + 0.2); applyTwinZoom(); });
+    el('twinZoomOut')?.addEventListener('click', () => { twinZoom = Math.max(0.8, twinZoom - 0.2); applyTwinZoom(); });
+    el('twinZoomFit')?.addEventListener('click', () => { twinZoom = 1.0; applyTwinZoom(); });
+
+    // Draggable Parallel Realities split curtain (mouse, touch & keyboard)
+    const curtainWrap = el('compareCurtainWrap');
+    const splitInput = el('compareSplitRange');
+    const updateSplit = (pct) => {
+      const clamped = Math.max(10, Math.min(90, pct));
+      if (splitInput) splitInput.value = String(clamped);
+      if (twinState.parallel) {
+        window.TAAL_VISUALS?.drawParallelCompareCanvas(el('parallelCompareCanvas'), twinState.parallel, twinState.tickIdx, clamped / 100);
+      }
+    };
+    if (curtainWrap) {
+      let dragging = false;
+      const fromEv = (ev) => {
+        const rect = curtainWrap.getBoundingClientRect();
+        updateSplit(((ev.clientX - rect.left) / rect.width) * 100);
+      };
+      curtainWrap.addEventListener('pointerdown', (e) => { dragging = true; fromEv(e); });
+      window.addEventListener('pointermove', (e) => { if (dragging) fromEv(e); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    }
+    splitInput?.addEventListener('input', (e) => updateSplit(Number(e.target.value)));
 
     el('btnExportParallel')?.addEventListener('click', () => {
       if (!twinState.parallel) return;
