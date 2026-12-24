@@ -1719,9 +1719,9 @@
   };
 
   // ---------------- Guided "The Problem" Pop-Up & Smooth Flowchart Auto-Scroll ----------------
-  const PROBLEM_TIP_KEY = 'taal_problem_tip_dismissed';
   const problemSpotter = document.getElementById('problemSpotter');
   const problemNavBtn = document.querySelector('.nav-side-btn.problem-btn');
+  let problemSpotterDismissed = false;
   let problemScrollTimer = null;
   let problemScrollRaf = null;
   let problemHighlightTimer = null;
@@ -1810,12 +1810,13 @@
     problemSpotter.style.opacity = '1';
     problemSpotter.style.pointerEvents = 'auto';
 
-    const cardW = problemSpotter.offsetWidth || 288;
+    const cardW = problemSpotter.offsetWidth || 278;
     const margin = 12;
-    const desiredLeft = rect.right - cardW + 14;
+    const desiredLeft = rect.right - cardW + 8;
     const clampedLeft = Math.max(margin, Math.min(window.innerWidth - cardW - margin, desiredLeft));
-    const topPx = Math.round(rect.bottom + 11);
-    const arrowLeft = Math.max(22, Math.min(cardW - 22, rect.left + rect.width / 2 - clampedLeft));
+    // Leave 42px below the button so the upward SVG arrow visibly connects into "The Problem"
+    const topPx = Math.round(rect.bottom + 42);
+    const arrowLeft = Math.max(24, Math.min(cardW - 24, rect.left + rect.width / 2 - clampedLeft));
 
     problemSpotter.style.top = `${topPx}px`;
     problemSpotter.style.left = `${Math.round(clampedLeft)}px`;
@@ -1823,29 +1824,24 @@
     problemSpotter.style.setProperty('--arrow-left', `${Math.round(arrowLeft)}px`);
   }
 
-  function dismissProblemSpotter(persist = true) {
+  function dismissProblemSpotter() {
+    problemSpotterDismissed = true;
     if (problemSpotter) problemSpotter.hidden = true;
     problemNavBtn?.classList.remove('is-spotlighted');
-    if (persist) {
-      try { sessionStorage.setItem(PROBLEM_TIP_KEY, '1'); } catch (_) {}
-    }
   }
 
   function maybeShowProblemSpotter() {
     if (!problemSpotter || !problemNavBtn) return;
-    if (state.activeTab === 'problem') return;
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem(PROBLEM_TIP_KEY) === '1'; } catch (_) {}
-    if (dismissed) return;
+    if (state.activeTab === 'problem' || problemSpotterDismissed) return;
     setTimeout(() => {
-      if (state.activeTab === 'problem') return;
-      let nowDismissed = false;
-      try { nowDismissed = sessionStorage.getItem(PROBLEM_TIP_KEY) === '1'; } catch (_) {}
-      if (nowDismissed) return;
+      if (state.activeTab === 'problem' || problemSpotterDismissed) return;
       problemSpotter.hidden = false;
       problemNavBtn.classList.add('is-spotlighted');
       positionProblemSpotter();
-    }, 850);
+      // Re-align once fonts/layout settle
+      requestAnimationFrame(positionProblemSpotter);
+      setTimeout(positionProblemSpotter, 300);
+    }, 450);
   }
 
   document.getElementById('btnDismissProblemTip')?.addEventListener('click', (e) => {

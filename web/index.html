@@ -1590,14 +1590,17 @@
     </div>
   </div>
 
-  <!-- Professional Callout Pop-Up Pointing to "The Problem" Navbar Tab -->
+  <!-- Pointing Arrow + Callout Box Aimed Directly at "The Problem" Navbar Tab -->
   <aside class="problem-spotter" id="problemSpotter" role="region" aria-label="Guide to The Problem section" hidden>
-    <div class="problem-spotter-arrow" aria-hidden="true"></div>
+    <svg class="problem-spotter-svg-arrow" viewBox="0 0 36 42" width="36" height="42" fill="none" aria-hidden="true">
+      <path d="M18 40 L18 11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      <polygon points="18,1 8,15 28,15" fill="currentColor"/>
+    </svg>
     <button type="button" class="problem-spotter-close" id="btnDismissProblemTip" aria-label="Dismiss tip" title="Dismiss">×</button>
-    <div class="problem-spotter-eyebrow">Quick Guide</div>
-    <strong class="problem-spotter-title">See exactly what the problem is</strong>
-    <p class="problem-spotter-desc">Watch the 5-step cascade from Red Fort exit to Metro, e-rickshaws, EV charging &amp; power grid.</p>
-    <button type="button" class="problem-spotter-cta" id="btnGoProblemTip">Explore the cascade →</button>
+    <div class="problem-spotter-eyebrow">Start Here</div>
+    <strong class="problem-spotter-title">See what exactly the problem is</strong>
+    <p class="problem-spotter-desc">Red Fort exit → Metro → e-rickshaws → EV charging → grid cascade.</p>
+    <button type="button" class="problem-spotter-cta" id="btnGoProblemTip">Open The Problem →</button>
   </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

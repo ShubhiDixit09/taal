@@ -3449,6 +3449,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   .twin-alert-ring,
   .nikki-speech-callout,
   .problem-spotter,
+  .problem-spotter-svg-arrow,
   .nav-side-btn.problem-btn.is-spotlighted {
     animation: none !important;
   }
@@ -3459,18 +3460,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
    ========================================================================== */
 .problem-spotter {
   position: fixed;
-  top: 98px;
+  top: 132px;
   right: 24px;
-  width: 288px;
+  width: 278px;
   background: var(--bg-surface);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  border-top: 3px solid var(--danger);
+  border: 1.5px solid var(--danger);
+  border-top: 3.5px solid var(--danger);
   border-radius: 10px;
-  padding: 13px 15px 14px;
-  box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
-  z-index: 140;
-  animation: spotterEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  padding: 12px 14px 13px;
+  box-shadow: 0 16px 38px -8px rgba(15, 23, 42, 0.3), 0 3px 8px rgba(15, 23, 42, 0.1);
+  z-index: 300;
+  cursor: pointer;
+  animation: spotterEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .problem-spotter[hidden] {
@@ -3478,21 +3480,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 }
 
 @keyframes spotterEnter {
-  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.problem-spotter-arrow {
+.problem-spotter-svg-arrow {
   position: absolute;
-  top: -8px;
-  left: var(--arrow-left, 190px);
-  width: 14px;
-  height: 14px;
-  background: var(--danger);
-  border-top: 1px solid var(--danger);
-  border-left: 1px solid var(--danger);
-  transform: translateX(-50%) rotate(45deg);
-  border-radius: 2px 0 0 0;
+  top: -42px;
+  left: var(--arrow-left, 180px);
+  width: 36px;
+  height: 42px;
+  color: var(--danger);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.22));
+  pointer-events: none;
+  animation: arrowNudgeUp 1.4s ease-in-out infinite;
+}
+
+@keyframes arrowNudgeUp {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50%      { transform: translateX(-50%) translateY(-5px); }
 }
 
 .problem-spotter-close {
