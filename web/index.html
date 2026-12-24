@@ -1218,7 +1218,7 @@
       </div>
 
       <!-- Exact Visual Vertical Cascade Flowchart (From User Reference) -->
-      <article class="panel reveal">
+      <article class="panel reveal" id="problemFlowchartPanel">
         <div class="panel-head">
           <div>
             <h2>What problem did we identify?</h2>
@@ -1589,6 +1589,16 @@
       </div>
     </div>
   </div>
+
+  <!-- Professional Callout Pop-Up Pointing to "The Problem" Navbar Tab -->
+  <aside class="problem-spotter" id="problemSpotter" role="region" aria-label="Guide to The Problem section" hidden>
+    <div class="problem-spotter-arrow" aria-hidden="true"></div>
+    <button type="button" class="problem-spotter-close" id="btnDismissProblemTip" aria-label="Dismiss tip" title="Dismiss">×</button>
+    <div class="problem-spotter-eyebrow">Quick Guide</div>
+    <strong class="problem-spotter-title">See exactly what the problem is</strong>
+    <p class="problem-spotter-desc">Watch the 5-step cascade from Red Fort exit to Metro, e-rickshaws, EV charging &amp; power grid.</p>
+    <button type="button" class="problem-spotter-cta" id="btnGoProblemTip">Explore the cascade →</button>
+  </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -3447,7 +3447,134 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 @media (prefers-reduced-motion: reduce) {
   .twin-edge-flow,
   .twin-alert-ring,
-  .nikki-speech-callout {
+  .nikki-speech-callout,
+  .problem-spotter,
+  .nav-side-btn.problem-btn.is-spotlighted {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Guided Callout Pop-Up pointing to "The Problem" Navbar Button
+   ========================================================================== */
+.problem-spotter {
+  position: fixed;
+  top: 98px;
+  right: 24px;
+  width: 288px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--danger);
+  border-radius: 10px;
+  padding: 13px 15px 14px;
+  box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+  z-index: 140;
+  animation: spotterEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.problem-spotter[hidden] {
+  display: none;
+}
+
+@keyframes spotterEnter {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.problem-spotter-arrow {
+  position: absolute;
+  top: -8px;
+  left: var(--arrow-left, 190px);
+  width: 14px;
+  height: 14px;
+  background: var(--danger);
+  border-top: 1px solid var(--danger);
+  border-left: 1px solid var(--danger);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px 0 0 0;
+}
+
+.problem-spotter-close {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.problem-spotter-close:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.problem-spotter-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--danger);
+  margin-bottom: 3px;
+}
+
+.problem-spotter-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--heading-top);
+  line-height: 1.25;
+  padding-right: 18px;
+}
+
+.problem-spotter-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  margin-top: 5px;
+}
+
+.problem-spotter-cta {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--danger);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.problem-spotter-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+@keyframes problemBtnPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.45); }
+  50%      { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0); }
+}
+
+.nav-side-btn.problem-btn.is-spotlighted {
+  animation: problemBtnPulse 1.9s ease-in-out infinite;
+}
+
+/* Subtle highlight when auto-scroll lands on the 5-stage flowchart */
+#problemFlowchartPanel.is-focus-highlight {
+  box-shadow: 0 0 0 3px var(--accent-saffron), var(--shadow-md);
+  transition: box-shadow 0.35s ease;
 }

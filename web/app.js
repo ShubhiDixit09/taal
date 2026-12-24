@@ -205,7 +205,14 @@
     if (navLinks) navLinks.classList.remove('open');
     if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    cancelProblemAutoScroll();
+    if (target === 'problem') {
+      dismissProblemSpotter(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      scheduleProblemFlowchartScroll();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     updateScrollBar();
     if (activeSection) observeRevealsIn(activeSection);
     if (target === 'data') {
@@ -1711,11 +1718,158 @@
     getAnalysis: () => state.analysis,
   };
 
+  // ---------------- Guided "The Problem" Pop-Up & Smooth Flowchart Auto-Scroll ----------------
+  const PROBLEM_TIP_KEY = 'taal_problem_tip_dismissed';
+  const problemSpotter = document.getElementById('problemSpotter');
+  const problemNavBtn = document.querySelector('.nav-side-btn.problem-btn');
+  let problemScrollTimer = null;
+  let problemScrollRaf = null;
+  let problemHighlightTimer = null;
+
+  function cancelProblemAutoScroll() {
+    if (problemScrollTimer) { clearTimeout(problemScrollTimer); problemScrollTimer = null; }
+    if (problemScrollRaf) { cancelAnimationFrame(problemScrollRaf); problemScrollRaf = null; }
+  }
+
+  // Stop auto-scrolling immediately if the user takes over manually
+  ['wheel', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, cancelProblemAutoScroll, { passive: true });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+      cancelProblemAutoScroll();
+    }
+  });
+
+  function scheduleProblemFlowchartScroll() {
+    const panel = document.getElementById('problemFlowchartPanel');
+    if (!panel) return;
+    cancelProblemAutoScroll();
+    panel.classList.remove('is-focus-highlight');
+
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const computeTargetY = () => {
+      const header = document.querySelector('.gov-header-shell');
+      const headerH = header ? header.getBoundingClientRect().height : 96;
+      const rect = panel.getBoundingClientRect();
+      return Math.max(0, rect.top + window.scrollY - headerH - 14);
+    };
+
+    const flashPanel = () => {
+      panel.classList.add('is-focus-highlight');
+      clearTimeout(problemHighlightTimer);
+      problemHighlightTimer = setTimeout(() => panel.classList.remove('is-focus-highlight'), 1800);
+    };
+
+    if (reduced) {
+      problemScrollTimer = setTimeout(() => {
+        if (state.activeTab !== 'problem') return;
+        window.scrollTo({ top: computeTargetY(), behavior: 'auto' });
+        flashPanel();
+      }, 150);
+      return;
+    }
+
+    // Gentle pause so visitors register the story headline before gliding down
+    problemScrollTimer = setTimeout(() => {
+      problemScrollTimer = null;
+      if (state.activeTab !== 'problem') return;
+      const startY = window.scrollY;
+      const targetY = computeTargetY();
+      const distance = targetY - startY;
+      if (Math.abs(distance) < 24) { flashPanel(); return; }
+
+      const durationMs = 1350;
+      const t0 = performance.now();
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      const step = (now) => {
+        if (state.activeTab !== 'problem') { problemScrollRaf = null; return; }
+        const progress = Math.min(1, (now - t0) / durationMs);
+        window.scrollTo({ top: startY + distance * ease(progress), behavior: 'auto' });
+        if (progress < 1) {
+          problemScrollRaf = requestAnimationFrame(step);
+        } else {
+          problemScrollRaf = null;
+          flashPanel();
+        }
+      };
+      problemScrollRaf = requestAnimationFrame(step);
+    }, 650);
+  }
+
+  function positionProblemSpotter() {
+    if (!problemSpotter || !problemNavBtn || problemSpotter.hidden) return;
+    const rect = problemNavBtn.getBoundingClientRect();
+    // Hide gracefully if button is scrolled out of view or collapsed on narrow mobile
+    if (rect.width < 10 || rect.right < 20 || rect.left > window.innerWidth - 20) {
+      problemSpotter.style.opacity = '0';
+      problemSpotter.style.pointerEvents = 'none';
+      return;
+    }
+    problemSpotter.style.opacity = '1';
+    problemSpotter.style.pointerEvents = 'auto';
+
+    const cardW = problemSpotter.offsetWidth || 288;
+    const margin = 12;
+    const desiredLeft = rect.right - cardW + 14;
+    const clampedLeft = Math.max(margin, Math.min(window.innerWidth - cardW - margin, desiredLeft));
+    const topPx = Math.round(rect.bottom + 11);
+    const arrowLeft = Math.max(22, Math.min(cardW - 22, rect.left + rect.width / 2 - clampedLeft));
+
+    problemSpotter.style.top = `${topPx}px`;
+    problemSpotter.style.left = `${Math.round(clampedLeft)}px`;
+    problemSpotter.style.right = 'auto';
+    problemSpotter.style.setProperty('--arrow-left', `${Math.round(arrowLeft)}px`);
+  }
+
+  function dismissProblemSpotter(persist = true) {
+    if (problemSpotter) problemSpotter.hidden = true;
+    problemNavBtn?.classList.remove('is-spotlighted');
+    if (persist) {
+      try { sessionStorage.setItem(PROBLEM_TIP_KEY, '1'); } catch (_) {}
+    }
+  }
+
+  function maybeShowProblemSpotter() {
+    if (!problemSpotter || !problemNavBtn) return;
+    if (state.activeTab === 'problem') return;
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(PROBLEM_TIP_KEY) === '1'; } catch (_) {}
+    if (dismissed) return;
+    setTimeout(() => {
+      if (state.activeTab === 'problem') return;
+      let nowDismissed = false;
+      try { nowDismissed = sessionStorage.getItem(PROBLEM_TIP_KEY) === '1'; } catch (_) {}
+      if (nowDismissed) return;
+      problemSpotter.hidden = false;
+      problemNavBtn.classList.add('is-spotlighted');
+      positionProblemSpotter();
+    }, 850);
+  }
+
+  document.getElementById('btnDismissProblemTip')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismissProblemSpotter(true);
+  });
+  document.getElementById('btnGoProblemTip')?.addEventListener('click', () => {
+    dismissProblemSpotter(true);
+    activateTab('problem');
+  });
+  problemSpotter?.addEventListener('click', (e) => {
+    if (e.target.closest('.problem-spotter-close') || e.target.closest('.problem-spotter-cta')) return;
+    dismissProblemSpotter(true);
+    activateTab('problem');
+  });
+  window.addEventListener('resize', positionProblemSpotter, { passive: true });
+  window.addEventListener('scroll', positionProblemSpotter, { passive: true });
+
   // ---------------- Boot ----------------
   const initialHash = window.location.hash.replace('#', '');
   activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
   kickOverviewPulseLoop();
   kickKuramotoLoop();
+  maybeShowProblemSpotter();
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       kickOverviewPulseLoop();
