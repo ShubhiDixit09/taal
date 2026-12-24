@@ -1,0 +1,317 @@
+/* ==========================================================================
+   TAAL v4 Design System — Tokens, Themes, Editorial Typography & Motion
+   Rhythm · Time · Movement · Synchronization · Urban Systems
+   ========================================================================== */
+
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-devanagari: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  --font-gurmukhi: 'Noto Sans Gurmukhi', 'Noto Sans', sans-serif;
+  --page-font-scale: 1;
+
+  /* Spacing rhythm (4px base grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* Radii (restrained, architectural — not bubbly) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Motion Curves & Durations */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.22, 1.08, 0.36, 1);
+  --dur-tap: 110ms;
+  --dur-hover: 180ms;
+  --dur-comp: 320ms;
+  --dur-section: 460ms;
+}
+
+/* Theme 1: Warm Civic Ink (Default — Alabaster · Ink Navy · Saffron · Teal) */
+:root,
+[data-theme="nic-classic"] {
+  --bg-page: #f6f4ef;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eeebe4;
+  --bg-inset: #e7e3da;
+  --bg-elevated: #ffffff;
+  --bg-nav: rgba(246, 244, 239, 0.94);
+  --bg-topbar: #0b1b33;
+  --bg-footer: #0b1b33;
+
+  --border: #ddd9cf;
+  --border-strong: #bab4a6;
+  --bevel-top: transparent;
+
+  --text-primary: #101d2e;
+  --text-secondary: #3f4d60;
+  --text-muted: #667385;
+
+  --heading-top: #0b1b33;
+  --heading-bottom: #0b1b33;
+
+  --accent: #0b1b33;
+  --accent-hover: #173054;
+  --accent-saffron: #cf671a;
+  --accent-green: #0e7a64;
+  --accent-gradient: linear-gradient(90deg, #cf671a 0%, #0b1b33 65%, #0e7a64 100%);
+  --accent-soft: rgba(11, 27, 51, 0.06);
+  --accent-contrast: #ffffff;
+  --cta-bg: #0b1b33;
+  --cta-text: #f9f8f5;
+  --cta-hover-text: #ffffff;
+
+  --secondary: #1e5078;
+  --secondary-soft: #eef4f8;
+
+  --success: #0e7a64;
+  --success-soft: #e6f4f0;
+
+  --warning: #b86614;
+  --warning-soft: #fbf3e6;
+
+  --danger: #b83a2d;
+  --danger-soft: #fbeceb;
+
+  --wave-1: #b83a2d;
+  --wave-2: #0e7a64;
+  --wave-3: #1e5078;
+  --wave-4: #cf671a;
+
+  --sandstone: #b6533e;
+  --sandstone-light: #d4836e;
+  --map-ground: #ede9df;
+  --map-road: #dfd9cc;
+  --map-park: #d7e6dc;
+
+  --shadow-xs: 0 1px 2px rgba(11, 27, 51, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(11, 27, 51, 0.06);
+  --shadow-md: 0 10px 28px -10px rgba(11, 27, 51, 0.12);
+  --canvas-ring: #cec8ba;
+  --canvas-tick: #526072;
+  --canvas-pivot: #0b1b33;
+  color-scheme: light;
+}
+
+/* Theme 2: Botanical Delhi (Forest Civic — Light) */
+[data-theme="forest-civic"] {
+  --bg-page: #f2f5f1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e7ede5;
+  --bg-inset: #dce5da;
+  --bg-elevated: #ffffff;
+  --bg-nav: rgba(242, 245, 241, 0.94);
+  --bg-topbar: #103224;
+  --bg-footer: #103224;
+
+  --border: #cfd9cc;
+  --border-strong: #94a991;
+  --bevel-top: transparent;
+
+  --text-primary: #12231b;
+  --text-secondary: #344d40;
+  --text-muted: #587164;
+
+  --heading-top: #103224;
+  --heading-bottom: #103224;
+
+  --accent: #144d37;
+  --accent-hover: #1b6347;
+  --accent-saffron: #c07818;
+  --accent-green: #147a4f;
+  --accent-gradient: linear-gradient(90deg, #c07818 0%, #144d37 70%, #147a4f 100%);
+  --accent-soft: rgba(20, 77, 55, 0.08);
+  --accent-contrast: #ffffff;
+  --cta-bg: #144d37;
+  --cta-text: #f7faf6;
+  --cta-hover-text: #ffffff;
+
+  --secondary: #1e606e;
+  --secondary-soft: #eaf3f4;
+
+  --success: #147a4f;
+  --success-soft: #e7f5ee;
+  --warning: #b36a12;
+  --warning-soft: #faf2e3;
+  --danger: #b5382f;
+  --danger-soft: #fcebEA;
+
+  --wave-1: #b5382f;
+  --wave-2: #147a4f;
+  --wave-3: #1e606e;
+  --wave-4: #c07818;
+
+  --sandstone: #a95642;
+  --sandstone-light: #cb8470;
+  --map-ground: #e5ece3;
+  --map-road: #d4dfd2;
+  --map-park: #cfe3d1;
+
+  --shadow-xs: 0 1px 2px rgba(16, 50, 36, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(16, 50, 36, 0.07);
+  --shadow-md: 0 10px 28px -10px rgba(16, 50, 36, 0.13);
+  --canvas-ring: #b9c9bc;
+  --canvas-tick: #445f50;
+  --canvas-pivot: #103224;
+  color-scheme: light;
+}
+
+/* Theme 3: Mughal Heritage (Royal Plum & Sandstone — Light) */
+[data-theme="royal-plum"] {
+  --bg-page: #f6f2f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ece6ec;
+  --bg-inset: #e2d9e2;
+  --bg-elevated: #ffffff;
+  --bg-nav: rgba(246, 242, 245, 0.94);
+  --bg-topbar: #2c1438;
+  --bg-footer: #2c1438;
+
+  --border: #d8ced8;
+  --border-strong: #a796a8;
+  --bevel-top: transparent;
+
+  --text-primary: #1e1324;
+  --text-secondary: #483951;
+  --text-muted: #6c5d75;
+
+  --heading-top: #311640;
+  --heading-bottom: #311640;
+
+  --accent: #441d5a;
+  --accent-hover: #582874;
+  --accent-saffron: #c06e18;
+  --accent-green: #0f766e;
+  --accent-gradient: linear-gradient(90deg, #c06e18 0%, #441d5a 68%, #0f766e 100%);
+  --accent-soft: rgba(68, 29, 90, 0.08);
+  --accent-contrast: #ffffff;
+  --cta-bg: #441d5a;
+  --cta-text: #faf7fa;
+  --cta-hover-text: #ffffff;
+
+  --secondary: #5a3a82;
+  --secondary-soft: #f2eef7;
+
+  --success: #0f766e;
+  --success-soft: #e6f4f2;
+  --warning: #b36614;
+  --warning-soft: #faf1e4;
+  --danger: #b52c44;
+  --danger-soft: #fbedf0;
+
+  --wave-1: #b52c44;
+  --wave-2: #0f766e;
+  --wave-3: #5a3a82;
+  --wave-4: #c06e18;
+
+  --sandstone: #ae4f4c;
+  --sandstone-light: #d07e7b;
+  --map-ground: #ede6ed;
+  --map-road: #dfd4df;
+  --map-park: #d7e5df;
+
+  --shadow-xs: 0 1px 2px rgba(44, 20, 56, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(44, 20, 56, 0.07);
+  --shadow-md: 0 10px 28px -10px rgba(44, 20, 56, 0.13);
+  --canvas-ring: #cbbdcf;
+  --canvas-tick: #594466;
+  --canvas-pivot: #311640;
+  color-scheme: light;
+}
+
+/* Theme 4: Evening Civic Slate (Calm Architectural Dark) */
+[data-theme="midnight-gov"] {
+  --bg-page: #12161d;
+  --bg-surface: #1a202a;
+  --bg-subtle: #222a36;
+  --bg-inset: #2a3342;
+  --bg-elevated: #252e3b;
+  --bg-nav: rgba(18, 22, 29, 0.94);
+  --bg-topbar: #0e1217;
+  --bg-footer: #0e1217;
+
+  --border: #2c3645;
+  --border-strong: #435065;
+  --bevel-top: rgba(255, 255, 255, 0.05);
+
+  --text-primary: #eceff4;
+  --text-secondary: #b7c2d0;
+  --text-muted: #8895a7;
+
+  --heading-top: #f4f6f9;
+  --heading-bottom: #e2e8f0;
+
+  --accent: #6c8db5;
+  --accent-hover: #7ea0c9;
+  --accent-saffron: #d39b5c;
+  --accent-green: #4fb08a;
+  --accent-gradient: linear-gradient(90deg, #d39b5c 0%, #6c8db5 65%, #4fb08a 100%);
+  --accent-soft: rgba(108, 141, 181, 0.14);
+  --accent-contrast: #0e1217;
+  --cta-bg: #eceff4;
+  --cta-text: #10151c;
+  --cta-hover-text: #10151c;
+
+  --secondary: #89afd6;
+  --secondary-soft: rgba(137, 175, 214, 0.12);
+
+  --success: #4fb08a;
+  --success-soft: rgba(79, 176, 138, 0.13);
+  --warning: #d9a156;
+  --warning-soft: rgba(217, 161, 86, 0.13);
+  --danger: #dd776b;
+  --danger-soft: rgba(221, 119, 107, 0.14);
+
+  --wave-1: #dd776b;
+  --wave-2: #4fb08a;
+  --wave-3: #89afd6;
+  --wave-4: #d9a156;
+
+  --sandstone: #b86c57;
+  --sandstone-light: #d08c78;
+  --map-ground: #1e2530;
+  --map-road: #2b3545;
+  --map-park: #1f332c;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 3px 10px -2px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 14px 32px -10px rgba(0, 0, 0, 0.48);
+  --canvas-ring: #384457;
+  --canvas-tick: #9aa7b8;
+  --canvas-pivot: #eceff4;
+  color-scheme: dark;
+}
+
+/* Tabular numerals globally for numeric readouts */
+.kpi-value,
+.dpi-stat-val,
+.pk-chip strong,
+.mini-stat-value,
+.reg-metric,
+.insp-row strong,
+.data-table td,
+.tag,
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle value-change emphasis pulse */
+@keyframes numFlash {
+  0%   { background-color: rgba(207, 103, 26, 0.18); }
+  100% { background-color: transparent; }
+}
+.is-num-updated {
+  border-radius: 4px;
+  animation: numFlash 520ms var(--ease-out-expo);
+}
