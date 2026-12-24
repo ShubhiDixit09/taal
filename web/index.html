@@ -465,6 +465,7 @@
           <span class="tag" id="twinClockLbl">T + 0 min</span>
           <span class="source-pill real-data" id="twinConservation">Conservation check…</span>
         </div>
+        <div class="journey-live-caption" id="journeyLiveCaption" hidden aria-live="polite"></div>
 
         <div class="twin-workspace-grid">
           <div class="twin-map-shell">
@@ -1599,7 +1600,10 @@
       </div>
       <div class="gov-footer-bottom">
         <span>Team ShriHarivansh · Delhi Technological University · Pilot Corridor: Chandni Chowk – Red Fort</span>
-        <span>Note: Research prototype — not an officially deployed government portal.</span>
+        <span>
+          <button type="button" class="footer-tour-link" id="btnRestartTour">Guided tour</button>
+          · Research prototype — not an officially deployed government portal.
+        </span>
       </div>
     </div>
   </footer>
@@ -1667,12 +1671,36 @@
     <button type="button" class="problem-spotter-cta" id="btnGoProblemTip">Open The Problem →</button>
   </aside>
 
+  <!-- Unified Guided Journey Callout (Strictly ONE visible at a time) -->
+  <aside class="journey-callout" id="journeyCallout" role="region" aria-label="Guided storytelling prompt" hidden>
+    <svg class="jc-svg-arrow" viewBox="0 0 36 40" width="36" height="40" fill="none" aria-hidden="true">
+      <path class="jc-arrow-stroke" d="M18 38 L18 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="18,2 9,15 27,15" fill="currentColor"/>
+    </svg>
+    <button type="button" class="jc-close" aria-label="Dismiss guide" title="Dismiss">×</button>
+    <div class="jc-eyebrow">Chapter 1 → 2</div>
+    <strong class="jc-title">Every journey begins with a problem.</strong>
+    <p class="jc-body"></p>
+    <div class="jc-actions"></div>
+  </aside>
+
+  <!-- Discreet Journey Progress Pill (Bottom-left, never obscures charts/controls) -->
+  <div class="journey-progress" id="journeyProgress" hidden aria-label="Guided tour progress">
+    <span class="jp-dot" aria-hidden="true"></span>
+    <span class="jp-label">Exploring TAAL · 1 of 10</span>
+    <button type="button" class="jp-btn" data-jp="pause" title="Pause or resume guide" aria-label="Pause guide">⏸</button>
+    <button type="button" class="jp-btn" data-jp="next" title="Next chapter" aria-label="Next chapter">Next →</button>
+    <button type="button" class="jp-btn" data-jp="restart" title="Restart from Overview" aria-label="Restart journey">↺</button>
+    <button type="button" class="jp-btn" data-jp="end" title="End guided tour" aria-label="End guide">×</button>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="motion.js"></script>
   <script src="visuals.js"></script>
   <script src="app.js"></script>
   <script src="twin.js"></script>
+  <script src="journey.js"></script>
   <script src="assistant.js"></script>
 </body>
 </html>

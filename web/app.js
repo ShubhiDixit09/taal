@@ -208,13 +208,13 @@
     cancelProblemAutoScroll();
     if (target === 'problem') {
       dismissProblemSpotter(true);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      scheduleProblemFlowchartScroll();
+      if (!window.TAAL_JOURNEY?.isActive?.()) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        scheduleProblemFlowchartScroll();
+      }
     } else {
-      // Keep the introductory pointer callout on Overview only so inner tabs stay unobstructed
-      if (problemSpotter) problemSpotter.hidden = (target !== 'overview' || problemSpotterDismissed);
-      problemNavBtn?.classList.toggle('is-spotlighted', target === 'overview' && !problemSpotterDismissed);
-      if (target === 'overview' && !problemSpotterDismissed) requestAnimationFrame(positionProblemSpotter);
+      // Legacy #problemSpotter stays permanently hidden; journey.js owns all callouts.
+      if (problemSpotter) problemSpotter.hidden = true;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     updateScrollBar();
@@ -382,7 +382,7 @@
     setText('twinBannerTitle', `${c.name} — live Baseline vs. TAAL comparison on identical seed and demand.`);
     const badge = document.getElementById('dataSourceBadge');
     if (badge) {
-      badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} rows)` : 'Model Baseline';
+      badge.textContent = isReal ? `${formatSourceLabel(d.data_source)} (${d.event_count_records} ${d.event_count_records === 1 ? 'row' : 'rows'})` : 'Model Baseline';
       badge.classList.toggle('real-data', isReal);
     }
     const hdrChip = document.getElementById('headerSourceChip');
@@ -1744,7 +1744,7 @@
   renderHerdBars(false);
 
   // ---------------- Local Assistant Bridge ----------------
-  window.TAAL_API = {
+    window.TAAL_API = {
     goToTab: (tab) => activateTab(tab),
     setTheme: (theme) => applyTheme(theme),
     setMode: (mode) => {
@@ -1755,9 +1755,31 @@
       document.getElementById('btnPolyrhythm')?.classList.toggle('active', target === 'polyrhythm');
       document.getElementById('btnUnison')?.setAttribute('aria-pressed', String(target === 'unison'));
       document.getElementById('btnPolyrhythm')?.setAttribute('aria-pressed', String(target === 'polyrhythm'));
+      window.TAAL_MOTION?.refreshAllSegmentedIndicators();
       loadAnalysis().catch((e) => showToast(e.message));
     },
+    setOverviewAutoPlay: (on) => setOverviewAutoPlay(on),
+    setStoryChapter: (ch) => setStoryChapter(ch),
+    setCompliancePreview: (val) => {
+      const sl = document.getElementById('sliderCompliance');
+      const v = Math.max(0.2, Math.min(1.0, Number(val)));
+      state.compliance = v;
+      if (sl) sl.value = String(Math.round(v * 100));
+      setText('lblCompliance', `${Math.round(v * 100)}%`);
+      loadAnalysis().catch(() => {});
+    },
+    setMiniDpiPreview: (pct) => {
+      const sl = document.getElementById('miniDpiSlider');
+      if (sl) sl.value = String(pct);
+      updateMiniDpi(Number(pct));
+    },
+    setShadePreview: (pct) => {
+      const sl = document.getElementById('shadeCompareSlider');
+      if (sl) sl.value = String(pct);
+      updateShadeComparison();
+    },
     getAnalysis: () => state.analysis,
+    getState: () => state,
   };
 
   // ---------------- Guided "The Problem" Pop-Up & Smooth Flowchart Auto-Scroll ----------------
@@ -1873,17 +1895,8 @@
   }
 
   function maybeShowProblemSpotter() {
-    if (!problemSpotter || !problemNavBtn) return;
-    if (state.activeTab !== 'overview' || problemSpotterDismissed) return;
-    setTimeout(() => {
-      if (state.activeTab !== 'overview' || problemSpotterDismissed) return;
-      problemSpotter.hidden = false;
-      problemNavBtn.classList.add('is-spotlighted');
-      positionProblemSpotter();
-      // Re-align once fonts/layout settle
-      requestAnimationFrame(positionProblemSpotter);
-      setTimeout(positionProblemSpotter, 300);
-    }, 450);
+    // Unified TAAL Guided Journey (journey.js) owns all contextual callouts.
+    return;
   }
 
   document.getElementById('btnDismissProblemTip')?.addEventListener('click', (e) => {
