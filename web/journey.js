@@ -138,6 +138,7 @@
     prefs: loadPrefs(),
     active: false,        // True once visitor accepts welcome or restarts tour
     paused: false,        // True when visitor pauses progress
+    welcomeHandled: false, // Suppresses re-showing Overview pointer within the same page open
     chapterIdx: 0,
     currentCalloutKey: null,
     userInteractingAt: 0,
@@ -471,14 +472,15 @@
     updateProgressPill();
     if (window.TAAL_TWIN_API?.isDemoActive?.()) return;
 
-    // Overview welcome invitation for first-time visitors (never interrupts returning dismissed users)
+    // Overview welcome pointer: show once per page open/refresh (never nags again after clicking or closing during this visit)
     if (tabId === 'overview') {
-      if (!state.prefs.dismissed && !state.prefs.seen.overview_to_problem) {
+      if (!state.welcomeHandled) {
         addTimer(() => {
-          if (state.currentTab === 'overview' && !state.prefs.dismissed) {
-            showCallout('overview_to_problem', { force: false });
+          if (state.currentTab === 'overview' && !state.welcomeHandled) {
+            state.welcomeHandled = true;
+            showCallout('overview_to_problem', { force: true });
           }
-        }, 2200);
+        }, 1800);
       }
       return;
     }
@@ -702,6 +704,7 @@
   function startJourney(fromBeginning = true) {
     state.active = true;
     state.paused = false;
+    state.welcomeHandled = true;
     state.prefs.dismissed = false;
     state.prefs.seen = {};
     savePrefs(state.prefs);
@@ -719,6 +722,7 @@
     hideCallout();
     state.active = false;
     state.paused = false;
+    state.welcomeHandled = true;
     state.prefs.dismissed = true;
     savePrefs(state.prefs);
     if (restore && state.previewOwned) {
@@ -738,8 +742,9 @@
     const c = calloutEl();
     c?.querySelector('.jc-close')?.addEventListener('click', () => {
       if (state.currentCalloutKey) state.prefs.seen[state.currentCalloutKey] = true;
-      if (state.currentCalloutKey === 'overview_to_problem' && !state.active) {
-        state.prefs.dismissed = true;
+      if (state.currentCalloutKey === 'overview_to_problem') {
+        state.welcomeHandled = true;
+        if (!state.active) state.prefs.dismissed = true;
       }
       savePrefs(state.prefs);
       hideCallout();
