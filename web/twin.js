@@ -1002,7 +1002,6 @@
     el('btnShowQrModal')?.addEventListener('click', () => openQrModal());
     el('btnOpenQrFromCard')?.addEventListener('click', () => openQrModal());
     el('btnCloseQrModal')?.addEventListener('click', () => { if (el('qrModal')) el('qrModal').hidden = true; });
-    el('btnLaunchDemoOverview')?.addEventListener('click', () => startDemo());
     el('jdPrev')?.addEventListener('click', () => { stopDemoAuto(); jumpDemoAct(demoIdx - 1); });
     el('jdNext')?.addEventListener('click', () => { stopDemoAuto(); jumpDemoAct(demoIdx + 1); });
     el('jdPlay')?.addEventListener('click', () => {
