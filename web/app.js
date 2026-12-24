@@ -211,6 +211,10 @@
       window.scrollTo({ top: 0, behavior: 'auto' });
       scheduleProblemFlowchartScroll();
     } else {
+      // Keep the introductory pointer callout on Overview only so inner tabs stay unobstructed
+      if (problemSpotter) problemSpotter.hidden = (target !== 'overview' || problemSpotterDismissed);
+      problemNavBtn?.classList.toggle('is-spotlighted', target === 'overview' && !problemSpotterDismissed);
+      if (target === 'overview' && !problemSpotterDismissed) requestAnimationFrame(positionProblemSpotter);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     updateScrollBar();
@@ -225,6 +229,10 @@
     if (target === 'overview') {
       kickOverviewPulseLoop();
     }
+    const navEl = document.getElementById('navLinks');
+    const actBtn = navEl?.querySelector(`.nav-tab[data-tab="${target}"]`);
+    window.TAAL_MOTION?.syncNavIndicator(navEl, actBtn);
+    requestAnimationFrame(() => window.TAAL_MOTION?.refreshAllSegmentedIndicators());
     window.dispatchEvent(new CustomEvent('taal:tabchange', { detail: { tab: target } }));
   }
 
@@ -388,6 +396,10 @@
         ? `Lockstep exit pulse (${d.total_visitors.toLocaleString()} visitors, ${c.event_time}).`
         : `${c.num_waves} staggered waves, ${c.wave_gap_min}m apart (${Math.round(d.compliance * 100)}% compliance).`;
     }
+    const heroLead = document.getElementById('heroLeadDesc');
+    if (heroLead) {
+      heroLead.innerHTML = `Destinations choke when <strong>${d.total_visitors.toLocaleString()} visitors</strong> act at the exact same minute. Watch the same modeled crowd shift from one synchronized spike into staggered calm waves.`;
+    }
 
     // Curl snippet reflects active corridor
     const curl = document.getElementById('curlSnippet');
@@ -399,16 +411,23 @@
     const dlBtn = document.getElementById('downloadReportBtn');
     if (dlBtn) dlBtn.href = `/api/corridors/${encodeURIComponent(c.id)}/report`;
 
-    // KPI Cards
-    setText('valDpi', kw.r.toFixed(2));
+    // KPI Cards (smooth spring counter transitions with tabular numerals!)
+    const anim = window.TAAL_MOTION?.animateNumber;
+    if (anim) {
+      anim(document.getElementById('valDpi'), kw.r, (v) => v.toFixed(2));
+      anim(document.getElementById('valGate'), q.peak_wait_min, (v) => `${v.toFixed(1)} min`);
+      anim(document.getElementById('valFeeder'), th.loading_pct_derated, (v) => `${v.toFixed(1)}%`);
+    } else {
+      setText('valDpi', kw.r.toFixed(2));
+      setText('valGate', `${q.peak_wait_min.toFixed(1)} min`);
+      setText('valFeeder', `${th.loading_pct_derated.toFixed(1)}%`);
+    }
     setText('capDpi', kw.r > 0.65 ? 'High phase synchrony' : (kw.r > 0.4 ? 'Moderate spread' : 'Low synchrony (calm)'));
     setBar('barDpi', Math.round(kw.r * 100), kw.r > 0.65 ? 'alert' : (kw.r > 0.4 ? 'warning' : 'success'));
 
-    setText('valGate', `${q.peak_wait_min.toFixed(1)} min`);
     setText('capGate', `Peak queue: ${Math.round(q.peak_queue).toLocaleString()} people`);
     setBar('barGate', Math.min(100, Math.round((q.peak_wait_min / 25) * 100)), q.peak_wait_min > 10 ? 'alert' : (q.peak_wait_min > 3 ? 'warning' : 'success'));
 
-    setText('valFeeder', `${th.loading_pct_derated.toFixed(1)}%`);
     setText('capFeeder', `${Math.round(th.load_kva)} / ${Math.round(th.derated_kva)} kVA (derated)`);
     setBar('barFeeder', Math.min(100, Math.round(th.loading_pct_derated)), th.is_overload ? 'alert' : (th.loading_pct_derated > 80 ? 'warning' : 'success'));
 
@@ -561,7 +580,7 @@
     // View 5: OLS Regression & Scorecard
     setText('scorecardPlaceTag', c.name);
     // Live formula pills inside "How Math Works"
-    setText('mathDataBadge', isReal ? `Live ${formatSourceLabel(d.data_source)}` : 'Model Baseline');
+    setText('mathDataBadge', isReal ? formatSourceLabel(d.data_source) : 'Model Baseline');
     setText('mLiveDpi', `Live R(t): ${kw.r.toFixed(3)} (${d.mode})`);
     setText('mLivePsi', `Live Ψ: ${k24.mean_time}  |  1−R: ${kw.circular_variance.toFixed(3)}`);
     setText('mLiveQueue', `Live Peak Q: ${Math.round(q.peak_queue)}  |  Wait: ${q.peak_wait_min} min`);
@@ -642,6 +661,7 @@
     document.getElementById('btnPolyrhythm').classList.remove('active');
     document.getElementById('btnUnison').setAttribute('aria-pressed', 'true');
     document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'false');
+    window.TAAL_MOTION?.refreshAllSegmentedIndicators();
     setText('modeNote', 'Loading Unison baseline…');
     loadAnalysis().catch((e) => showToast(e.message));
   });
@@ -653,6 +673,7 @@
     document.getElementById('btnUnison').classList.remove('active');
     document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'true');
     document.getElementById('btnUnison').setAttribute('aria-pressed', 'false');
+    window.TAAL_MOTION?.refreshAllSegmentedIndicators();
     setText('modeNote', 'Loading Polyrhythm wave schedule…');
     loadAnalysis().catch((e) => showToast(e.message));
   });
@@ -1373,27 +1394,27 @@
         opMorph = 0;
         arrowAlpha = 0.25 + (opCycleSec / 1.15) * 0.45;
         arrowProgress = 0.35 + (opCycleSec / 1.15) * 0.65;
-        if (pBadge) pBadge.textContent = 'AUTO · UNISON SPIKE';
+        if (pBadge) pBadge.textContent = 'PREVIEW · UNISON SPIKE';
       } else if (opCycleSec < 3.45) {
         // Smooth Unison -> Polyrhythm conversion with full animated arrows
         const k = (opCycleSec - 1.15) / 2.3;
         opMorph = easeInOutCubic(k);
         arrowAlpha = 0.96;
         arrowProgress = Math.min(1, 0.25 + k * 0.95);
-        if (pBadge) pBadge.textContent = 'AUTO · UNISON → POLYRHYTHM';
+        if (pBadge) pBadge.textContent = 'PREVIEW · UNISON → POLYRHYTHM';
       } else if (opCycleSec < 5.35) {
         // Hold Polyrhythm with clear ghost spike + conversion arrow
         opMorph = 1;
         arrowAlpha = 0.85;
         arrowProgress = 1;
-        if (pBadge) pBadge.textContent = 'AUTO · POLYRHYTHM (4 WAVES)';
+        if (pBadge) pBadge.textContent = 'PREVIEW · POLYRHYTHM (4 WAVES)';
       } else {
         // Smooth reset back to Unison to replay conversion
         const k = (opCycleSec - 5.35) / 1.25;
         opMorph = 1 - easeInOutCubic(k);
         arrowAlpha = 0.85 * (1 - k);
         arrowProgress = 1;
-        if (pBadge) pBadge.textContent = 'AUTO · REPLAYING…';
+        if (pBadge) pBadge.textContent = 'PREVIEW · REPLAYING…';
       }
     } else {
       const targetMorph = state.mode === 'polyrhythm' ? 1 : 0;
@@ -1550,11 +1571,11 @@
         );
       });
 
-      // Clear primary label badge pointing right: UNISON -> POLYRHYTHM
+      // Clear primary label badge placed on left clear sky (avoids navbar pointer overlap!)
       opCtx.save();
       opCtx.globalAlpha = Math.min(1, arrowAlpha + 0.05);
-      const pillX = padX + 0.49 * plotW;
-      const pillY = 14;
+      const pillX = padX + 8;
+      const pillY = 12;
       const pillW = 196;
       const pillH = 22;
       opCtx.fillStyle = cssVar('--bg-surface') || '#ffffff';
@@ -1584,9 +1605,30 @@
       opCtx.restore();
     }
 
+    // Interactive hover tooltip inspection line
+    if (opHoverT !== null) {
+      const hx = padX + opHoverT * plotW;
+      const uVal = unisonAt(opHoverT);
+      const pVal = polyAt(opHoverT);
+      opCtx.save();
+      opCtx.strokeStyle = heading;
+      opCtx.lineWidth = 1.2;
+      opCtx.setLineDash([3, 3]);
+      opCtx.beginPath(); opCtx.moveTo(hx, 38); opCtx.lineTo(hx, baseY); opCtx.stroke();
+      opCtx.setLineDash([]);
+      const tipTxt = `T+${Math.round(opHoverT * 60)}m · Unison ${Math.round(uVal * 100)}% vs Poly ${Math.round(pVal * 100)}%`;
+      const tx = Math.min(w - 220, Math.max(padX, hx - 90));
+      opCtx.fillStyle = heading;
+      opCtx.fillRect(tx, baseY - plotH - 6, 206, 18);
+      opCtx.fillStyle = cssVar('--bg-surface') || '#ffffff';
+      opCtx.font = '700 9px "IBM Plex Mono", monospace';
+      opCtx.fillText(tipTxt, tx + 7, baseY - plotH + 6);
+      opCtx.restore();
+    }
+
     // Axis ticks
     opCtx.fillStyle = muted;
-    opCtx.font = '600 10px "JetBrains Mono", monospace';
+    opCtx.font = '600 10px "IBM Plex Mono", monospace';
     ['T+0m', 'T+15m', 'T+30m', 'T+45m', 'T+60m'].forEach((lbl, idx) => {
       opCtx.fillText(lbl, padX + (idx / 4) * (plotW - 34), h - 10);
     });
@@ -1832,9 +1874,9 @@
 
   function maybeShowProblemSpotter() {
     if (!problemSpotter || !problemNavBtn) return;
-    if (state.activeTab === 'problem' || problemSpotterDismissed) return;
+    if (state.activeTab !== 'overview' || problemSpotterDismissed) return;
     setTimeout(() => {
-      if (state.activeTab === 'problem' || problemSpotterDismissed) return;
+      if (state.activeTab !== 'overview' || problemSpotterDismissed) return;
       problemSpotter.hidden = false;
       problemNavBtn.classList.add('is-spotlighted');
       positionProblemSpotter();
@@ -1860,9 +1902,65 @@
   window.addEventListener('resize', positionProblemSpotter, { passive: true });
   window.addEventListener('scroll', positionProblemSpotter, { passive: true });
 
+  let opHoverT = null;
+  if (opCanvas) {
+    opCanvas.addEventListener('pointermove', (e) => {
+      const rect = opCanvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * opCanvas.width;
+      opHoverT = Math.max(0, Math.min(1, (x - 28) / (opCanvas.width - 56)));
+      kickOverviewPulseLoop();
+    });
+    opCanvas.addEventListener('pointerleave', () => { opHoverT = null; kickOverviewPulseLoop(); });
+  }
+
+  // ---------------- Interactive Shade Slider (Places & Gallery) ----------------
+  function updateShadeComparison() {
+    const sl = document.getElementById('shadeCompareSlider');
+    if (!sl) return;
+    const pct = Number(sl.value);
+    const amb = Number(state.ambientTemp || 46);
+    const openTemp = amb + 3.5;
+    const coolTemp = amb - 6.2;
+    const blend = openTemp - (pct / 100) * (openTemp - coolTemp);
+    const diff = blend - openTemp;
+    setText('shadePctLbl', `${pct}% shade`);
+    setText('shadeBlendTemp', `${blend.toFixed(1)}°C`);
+    setText('shadeReliefLbl', `${diff.toFixed(1)}°C vs exposed`);
+  }
+  document.getElementById('shadeCompareSlider')?.addEventListener('input', updateShadeComparison);
+  updateShadeComparison();
+
+  // ---------------- Sticky Scroll-Driven Problem Story ----------------
+  const storySvg = document.getElementById('problemStorySvg');
+  const storySteps = Array.from(document.querySelectorAll('#problemScrollyChapters .scrolly-step'));
+  let activeStoryCh = 0;
+  function setStoryChapter(ch) {
+    activeStoryCh = Math.max(0, Math.min(5, Number(ch) || 0));
+    storySteps.forEach((el) => el.classList.toggle('active', Number(el.dataset.chapter) === activeStoryCh));
+    window.TAAL_VISUALS?.renderProblemStorySvg(storySvg, activeStoryCh);
+  }
+  storySteps.forEach((st) => st.addEventListener('click', () => setStoryChapter(st.dataset.chapter)));
+  if (storySteps.length && 'IntersectionObserver' in window) {
+    const scrollyObs = new IntersectionObserver((entries) => {
+      entries.forEach((ent) => {
+        if (ent.isIntersecting) setStoryChapter(ent.target.dataset.chapter);
+      });
+    }, { rootMargin: '-32% 0px -48% 0px', threshold: 0.1 });
+    storySteps.forEach((st) => scrollyObs.observe(st));
+  }
+  setStoryChapter(0);
+
+  // ---------------- Math Variable Inspector ----------------
+  window.TAAL_VISUALS?.initMathVariableInspector();
+
   // ---------------- Boot ----------------
   const initialHash = window.location.hash.replace('#', '');
   activateTab(VALID_TABS.includes(initialHash) ? initialHash : 'overview', false);
+  requestAnimationFrame(() => {
+    window.TAAL_MOTION?.refreshAllSegmentedIndicators();
+    const navEl = document.getElementById('navLinks');
+    window.TAAL_MOTION?.syncNavIndicator(navEl, navEl?.querySelector('.nav-tab.active'));
+  });
   kickOverviewPulseLoop();
   kickKuramotoLoop();
   maybeShowProblemSpotter();
