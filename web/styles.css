@@ -4113,3 +4113,252 @@ body {
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   TAAL Unified Guided Storytelling System (Callouts, Live Caption & Progress)
+   Strictly one callout at a time, stroke-drawn SVG arrow, responsive bottom dock.
+   ========================================================================== */
+.journey-callout {
+  position: fixed;
+  width: 296px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent-saffron);
+  border-radius: 10px;
+  padding: 13px 15px 14px;
+  box-shadow: 0 16px 38px -12px rgba(11, 27, 51, 0.28);
+  z-index: 340;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 280ms var(--ease-out-expo), transform 280ms var(--ease-out-expo);
+}
+
+.journey-callout[hidden] { display: none; }
+.journey-callout.is-visible { opacity: 1; transform: translateY(0); }
+
+.journey-callout.is-bottom-dock {
+  top: auto !important;
+  left: 16px !important;
+  right: auto !important;
+  bottom: 58px;
+  width: min(380px, calc(100vw - 84px));
+  transform: translateY(10px);
+}
+.journey-callout.is-bottom-dock.is-visible { transform: translateY(0); }
+
+.jc-svg-arrow {
+  position: absolute;
+  top: -39px;
+  left: var(--jc-arrow-left, 148px);
+  transform: translateX(-50%);
+  color: var(--accent-saffron);
+  filter: drop-shadow(0 2px 4px rgba(11, 27, 51, 0.18));
+  pointer-events: none;
+}
+
+.jc-arrow-stroke {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: jcStrokeDraw 520ms var(--ease-out-expo) forwards;
+}
+
+@keyframes jcStrokeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.jc-close {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.jc-close:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+.jc-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-saffron);
+  margin-bottom: 3px;
+}
+
+.jc-title {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--heading-top);
+  line-height: 1.25;
+  padding-right: 18px;
+}
+
+.jc-body {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 5px;
+}
+
+.jc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.jc-cta {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+.jc-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.jc-sec {
+  background: var(--bg-subtle);
+  color: var(--heading-top);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.jc-sec:hover { border-color: var(--accent-saffron); }
+
+/* Subtle emphasis ring on the next navbar item & focused panel */
+.nav-tab.is-journey-next,
+.nav-side-btn.is-journey-next {
+  box-shadow: 0 0 0 2px var(--accent-saffron);
+  border-radius: 6px;
+}
+
+.journey-focus-ring {
+  box-shadow: 0 0 0 2.5px var(--accent-saffron), var(--shadow-md) !important;
+  border-radius: var(--radius-md);
+  transition: box-shadow 300ms ease;
+}
+
+/* Single lightweight cinematic caption bar inside Corridor Twin */
+.journey-live-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent-saffron);
+  border-radius: 0 6px 6px 0;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  color: var(--heading-top);
+  font-weight: 600;
+}
+.journey-live-caption[hidden] { display: none; }
+
+.jlc-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--accent-saffron);
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* Discreet bottom-left Journey Progress Pill */
+.journey-progress {
+  position: fixed;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-topbar);
+  color: #f4f6f9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 5px 10px 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px -6px rgba(11, 27, 51, 0.35);
+  z-index: 320;
+}
+.journey-progress[hidden] { display: none; }
+
+.jp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9933;
+  flex-shrink: 0;
+}
+
+.jp-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f6f9;
+  border: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.jp-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+.jp-btn:disabled { opacity: 0.4; cursor: default; }
+
+.footer-tour-link {
+  border: none;
+  background: transparent;
+  color: #ffbe73;
+  font-weight: 700;
+  font-size: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
+@media (max-width: 680px) {
+  .journey-progress {
+    left: 10px;
+    bottom: 12px;
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 0.6rem;
+    max-width: calc(100vw - 84px);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .journey-progress .jp-btn {
+    padding: 2px 5px;
+    font-size: 0.62rem;
+  }
+  .journey-callout.is-bottom-dock {
+    left: 10px !important;
+    bottom: 62px;
+    width: calc(100vw - 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-arrow-stroke {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .journey-callout {
+    transition: none;
+  }
+}

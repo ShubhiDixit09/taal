@@ -1104,6 +1104,116 @@
     });
   }
 
+  // ---------------- Clean Read/Control Bridge for Guided Journey ----------------
+  let journeyBackup = null;
+  window.TAAL_TWIN_API = {
+    getState: () => ({
+      corridorId: twinState.corridorId,
+      seed: twinState.seed,
+      params: { ...twinState.params },
+      tickIdx: twinState.tickIdx,
+      speed: twinState.speed,
+      playing: twinState.playing,
+      parallel: twinState.parallel,
+      selectedNode: twinState.selectedNode,
+    }),
+    isDemoActive: () => demoIdx >= 0,
+    startJuryDemo: () => startDemo(),
+    stop: () => stopPlay(),
+    setTick: (idx) => {
+      if (!twinState.parallel) return;
+      const maxIdx = Math.max(0, twinState.parallel.baseline.timeline.length - 1);
+      twinState.tickIdx = Math.max(0, Math.min(maxIdx, Number(idx) || 0));
+      renderTwinTick();
+    },
+    focusNode: (nid) => {
+      twinState.selectedNode = nid;
+      renderTwinTick();
+    },
+    setCompareSplit: (pct) => {
+      const clamped = Math.max(10, Math.min(90, Number(pct)));
+      const sl = el('compareSplitRange');
+      if (sl) sl.value = String(clamped);
+      if (twinState.parallel) {
+        window.TAAL_VISUALS?.drawParallelCompareCanvas(el('parallelCompareCanvas'), twinState.parallel, twinState.tickIdx, clamped / 100);
+      }
+    },
+    getEventsSummary: () => {
+      const p = twinState.parallel;
+      if (!p || !p.baseline?.timeline?.length) return null;
+      const b = p.baseline.timeline;
+      const maxIdx = (k) => b.reduce((best, r, i) => (r[k] > b[best][k] ? i : best), 0);
+      return {
+        len: b.length,
+        releaseIdx: maxIdx('gate_in'),
+        peakGateIdx: maxIdx('gate_q'),
+        metroIdx: Math.max(...b.map((r) => r.metro_density)) > 0.01 ? maxIdx('metro_density') : Math.min(b.length - 1, maxIdx('gate_q') + 4),
+        rickshawIdx: maxIdx('rickshaw_q'),
+        evPeakIdx: maxIdx('charger_kw'),
+        feederPeakIdx: maxIdx('feeder_kva'),
+        tOf: (idx) => (b[Math.min(idx, b.length - 1)] || b[0]).t,
+      };
+    },
+    prepareIsolatedDemo: async () => {
+      if (!journeyBackup) {
+        journeyBackup = { seed: twinState.seed, params: { ...twinState.params }, tickIdx: twinState.tickIdx, speed: twinState.speed };
+      }
+      stopPlay();
+      twinState.seed = 42;
+      twinState.params = {
+        ...twinState.params,
+        crowd_size: 6000,
+        spread_min: 5.0,
+        sync_strength: 0.90,
+        compliance: 0.60,
+        diversity: 0.88,
+        ambient_temp_c: 46.0,
+      };
+      twinState.tickIdx = 0;
+      syncLabInputs();
+      await runParallel();
+      return twinState.parallel;
+    },
+    restoreUserState: async () => {
+      if (!journeyBackup) return;
+      const b = journeyBackup;
+      journeyBackup = null;
+      stopPlay();
+      twinState.seed = b.seed;
+      twinState.params = b.params;
+      twinState.tickIdx = b.tickIdx;
+      twinState.speed = b.speed;
+      syncLabInputs();
+      await runParallel().catch(() => {});
+    },
+    playGuided: (intervalMs = 520, onTick = null, onComplete = null, maxTick = null) => {
+      if (!twinState.parallel) return;
+      stopPlay();
+      twinState.playing = true;
+      if (el('twinPlayBtn')) el('twinPlayBtn').textContent = '⏸ Pause';
+      if (el('cascadePlayBtn')) el('cascadePlayBtn').textContent = '⏸ Pause';
+      const limit = maxTick !== null ? Math.min(maxTick, twinState.parallel.baseline.timeline.length - 1) : (twinState.parallel.baseline.timeline.length - 1);
+      twinState.timer = setInterval(() => {
+        if (!twinState.playing) return;
+        if (twinState.tickIdx >= limit) {
+          stopPlay();
+          if (onComplete) onComplete();
+          return;
+        }
+        twinState.tickIdx += 1;
+        renderTwinTick();
+        if (onTick) onTick(twinState.tickIdx);
+      }, Math.max(80, intervalMs));
+    },
+    ensureParallelLoaded: async () => {
+      if (!twinState.parallel) await runParallel();
+      return twinState.parallel;
+    },
+    generateInterventionsPreview: async () => {
+      await loadInterventions();
+    },
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
     loadPresetsAndScenarios().catch(() => {});
