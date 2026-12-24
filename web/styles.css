@@ -2980,6 +2980,40 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pulse-stage-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pulse-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--heading-top);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pulse-ctrl-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pulse-ctrl-btn.paused {
+  border-color: var(--accent-saffron);
+  color: var(--accent);
 }
 
 .pulse-stage-badge {

@@ -439,10 +439,12 @@
     if (openBar) openBar.style.width = `${Math.min(100, Math.max(20, (openT / 55) * 100))}%`;
     if (shadeBar) shadeBar.style.width = `${Math.min(100, Math.max(15, (shadeT / 55) * 100))}%`;
 
-    // Overview pulse badge update
+    // Overview pulse badge update (don't clobber live auto-cycle badge while auto-playing)
     const pBadge = document.getElementById('pulseStageBadge');
     const pMeta = document.getElementById('pulseStageMeta');
-    if (pBadge) pBadge.textContent = d.mode === 'unison' ? `UNISON · R=${kw.r.toFixed(2)}` : `POLYRHYTHM · R=${kw.r.toFixed(2)}`;
+    if (pBadge && !opAutoPlay) {
+      pBadge.textContent = d.mode === 'unison' ? `UNISON · R=${kw.r.toFixed(2)}` : `POLYRHYTHM · R=${kw.r.toFixed(2)}`;
+    }
     if (pMeta) pMeta.textContent = `${d.total_visitors.toLocaleString()} visitors · Peak Q ${Math.round(q.peak_queue).toLocaleString()}`;
 
     if (!state.bimodalDemo) {
@@ -628,19 +630,23 @@
   // ---------------- Controls Wiring ----------------
   document.getElementById('btnUnison')?.addEventListener('click', () => {
     state.mode = 'unison';
+    setOverviewAutoPlay(false);
     document.getElementById('btnUnison').classList.add('active');
     document.getElementById('btnPolyrhythm').classList.remove('active');
     document.getElementById('btnUnison').setAttribute('aria-pressed', 'true');
     document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'false');
+    setText('modeNote', 'Loading Unison baseline…');
     loadAnalysis().catch((e) => showToast(e.message));
   });
 
   document.getElementById('btnPolyrhythm')?.addEventListener('click', () => {
     state.mode = 'polyrhythm';
+    setOverviewAutoPlay(false);
     document.getElementById('btnPolyrhythm').classList.add('active');
     document.getElementById('btnUnison').classList.remove('active');
     document.getElementById('btnPolyrhythm').setAttribute('aria-pressed', 'true');
     document.getElementById('btnUnison').setAttribute('aria-pressed', 'false');
+    setText('modeNote', 'Loading Polyrhythm wave schedule…');
     loadAnalysis().catch((e) => showToast(e.message));
   });
 
@@ -1238,21 +1244,157 @@
   // ---------------- Signature Overview UNISON -> POLYRHYTHM Morph Canvas ----------------
   const opCanvas = document.getElementById('overviewPulseCanvas');
   const opCtx = opCanvas ? opCanvas.getContext('2d') : null;
-  let opMorph = 0; // 0 = unison, 1 = polyrhythm
+  const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let opMorph = prefersReducedMotion ? 1 : 0; // 0 = unison, 1 = polyrhythm
   let opRafRunning = false;
   let opTime = 0;
+  let opAutoPlay = !prefersReducedMotion;
+  let opCycleSec = 0;
+  let opLastTs = 0;
+  const OP_CYCLE_LEN = 6.6; // seconds per full Unison -> Polyrhythm -> Unison showcase
+
+  function easeInOutCubic(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function hashUnit(seed) {
+    const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+    return v - Math.floor(v);
+  }
+
+  // Natural deterministic scatter inside each wave (avoids spiral patterns)
   const opDots = Array.from({ length: 120 }, (_, i) => ({
-    uOffset: Math.sin(i * 19.3) * 0.075,
+    uOffset: (hashUnit(i + 1) - 0.5) * 0.145,
     wave: i % 4,
-    pOffset: (Math.sin(i * 7.1) * 0.045),
-    ySeed: ((i * 37) % 100) / 100,
+    pOffset: (hashUnit(i + 201) - 0.5) * 0.11,
+    ySeed: 0.12 + hashUnit(i + 503) * 0.78,
   }));
 
-  function drawOverviewPulse() {
+  function syncPulseToggleUI() {
+    const btn = document.getElementById('btnPulseToggle');
+    if (!btn) return;
+    btn.textContent = opAutoPlay ? '⏸ Pause' : '▶ Play';
+    btn.setAttribute('aria-pressed', String(opAutoPlay));
+    btn.setAttribute('title', opAutoPlay ? 'Pause automatic Unison to Polyrhythm conversion' : 'Resume automatic Unison to Polyrhythm conversion');
+    btn.classList.toggle('paused', !opAutoPlay);
+  }
+
+  function setOverviewAutoPlay(enabled) {
+    opAutoPlay = Boolean(enabled);
+    opLastTs = 0;
+    syncPulseToggleUI();
+    if (opAutoPlay) {
+      opCycleSec = opMorph * 2.2;
+      kickOverviewPulseLoop();
+    } else if (state.analysis) {
+      const pBadge = document.getElementById('pulseStageBadge');
+      if (pBadge) {
+        pBadge.textContent = state.mode === 'unison'
+          ? `UNISON · R=${state.analysis.kuramoto_window.r.toFixed(2)}`
+          : `POLYRHYTHM · R=${state.analysis.kuramoto_window.r.toFixed(2)}`;
+      }
+      kickOverviewPulseLoop();
+    }
+  }
+
+  document.getElementById('btnPulseToggle')?.addEventListener('click', () => {
+    setOverviewAutoPlay(!opAutoPlay);
+  });
+  syncPulseToggleUI();
+
+  function drawCurvedArrow(ctx, x0, y0, cx, cy, x1, y1, color, alpha, width, progress, dashOffset) {
+    if (alpha <= 0.01 || progress <= 0.02) return;
+    const steps = 24;
+    const maxStep = Math.max(1, Math.round(steps * Math.min(1, progress)));
+    const pt = (t) => {
+      const u = 1 - t;
+      return {
+        x: u * u * x0 + 2 * u * t * cx + t * t * x1,
+        y: u * u * y0 + 2 * u * t * cy + t * t * y1,
+      };
+    };
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([5, 4]);
+    ctx.lineDashOffset = dashOffset;
+    ctx.beginPath();
+    const start = pt(0);
+    ctx.moveTo(start.x, start.y);
+    for (let s = 1; s <= maxStep; s++) {
+      const p = pt(s / steps);
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Crisp triangular arrowhead at current tip
+    const tTip = maxStep / steps;
+    const tip = pt(tTip);
+    const prev = pt(Math.max(0, tTip - 0.08));
+    const ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+    const headLen = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    ctx.lineTo(tip.x - headLen * Math.cos(ang - 0.52), tip.y - headLen * Math.sin(ang - 0.52));
+    ctx.lineTo(tip.x - headLen * Math.cos(ang + 0.52), tip.y - headLen * Math.sin(ang + 0.52));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOverviewPulse(ts) {
     if (!opCtx || !opCanvas) { opRafRunning = false; return; }
-    opTime += 0.03;
-    const targetMorph = state.mode === 'polyrhythm' ? 1 : 0;
-    opMorph += (targetMorph - opMorph) * 0.08;
+    const now = typeof ts === 'number' ? ts : performance.now();
+    const dt = opLastTs ? Math.min(0.06, Math.max(0.001, (now - opLastTs) / 1000)) : 0.016;
+    opLastTs = now;
+    opTime += dt * 1.9;
+
+    const pBadge = document.getElementById('pulseStageBadge');
+    let arrowAlpha = 0;
+    let arrowProgress = 1;
+
+    if (opAutoPlay) {
+      opCycleSec = (opCycleSec + dt) % OP_CYCLE_LEN;
+      if (opCycleSec < 1.15) {
+        // Hold Unison spike briefly
+        opMorph = 0;
+        arrowAlpha = 0.25 + (opCycleSec / 1.15) * 0.45;
+        arrowProgress = 0.35 + (opCycleSec / 1.15) * 0.65;
+        if (pBadge) pBadge.textContent = 'AUTO · UNISON SPIKE';
+      } else if (opCycleSec < 3.45) {
+        // Smooth Unison -> Polyrhythm conversion with full animated arrows
+        const k = (opCycleSec - 1.15) / 2.3;
+        opMorph = easeInOutCubic(k);
+        arrowAlpha = 0.96;
+        arrowProgress = Math.min(1, 0.25 + k * 0.95);
+        if (pBadge) pBadge.textContent = 'AUTO · UNISON → POLYRHYTHM';
+      } else if (opCycleSec < 5.35) {
+        // Hold Polyrhythm with clear ghost spike + conversion arrow
+        opMorph = 1;
+        arrowAlpha = 0.85;
+        arrowProgress = 1;
+        if (pBadge) pBadge.textContent = 'AUTO · POLYRHYTHM (4 WAVES)';
+      } else {
+        // Smooth reset back to Unison to replay conversion
+        const k = (opCycleSec - 5.35) / 1.25;
+        opMorph = 1 - easeInOutCubic(k);
+        arrowAlpha = 0.85 * (1 - k);
+        arrowProgress = 1;
+        if (pBadge) pBadge.textContent = 'AUTO · REPLAYING…';
+      }
+    } else {
+      const targetMorph = state.mode === 'polyrhythm' ? 1 : 0;
+      opMorph += (targetMorph - opMorph) * 0.1;
+      // Keep the helpful conversion arrow visible when inspecting Polyrhythm
+      arrowAlpha = opMorph > 0.15 ? Math.min(0.85, opMorph) : 0;
+      arrowProgress = 1;
+    }
 
     const w = opCanvas.width;
     const h = opCanvas.height;
@@ -1264,8 +1406,11 @@
     const plotH = h - 62;
     const danger = cssVar('--danger');
     const success = cssVar('--success');
+    const warning = cssVar('--warning');
     const muted = cssVar('--text-muted');
     const border = cssVar('--border');
+    const accent = cssVar('--accent-saffron') || warning;
+    const heading = cssVar('--heading-top');
     const waveCols = [cssVar('--wave-1'), cssVar('--wave-2'), cssVar('--wave-3'), cssVar('--wave-4')];
 
     // Grid lines
@@ -1283,18 +1428,17 @@
     const capY = baseY - plotH * 0.42;
     opCtx.save();
     opCtx.setLineDash([5, 4]);
-    opCtx.strokeStyle = cssVar('--warning');
+    opCtx.strokeStyle = warning;
     opCtx.lineWidth = 1.6;
     opCtx.beginPath();
     opCtx.moveTo(padX, capY);
     opCtx.lineTo(w - padX, capY);
     opCtx.stroke();
     opCtx.restore();
-    opCtx.fillStyle = cssVar('--warning');
+    opCtx.fillStyle = warning;
     opCtx.font = '700 9.5px "JetBrains Mono", monospace';
     opCtx.fillText('GATE CAPACITY', w - padX - 82, capY - 5);
 
-    // Density wave curve (interpolates smoothly Unison spike <-> 4 Polyrhythm waves)
     const unisonAt = (t) => Math.exp(-0.5 * Math.pow((t - 0.36) / 0.065, 2));
     const polyAt = (t) =>
       0.32 * Math.exp(-0.5 * Math.pow((t - 0.22) / 0.065, 2)) +
@@ -1302,6 +1446,29 @@
       0.34 * Math.exp(-0.5 * Math.pow((t - 0.60) / 0.065, 2)) +
       0.30 * Math.exp(-0.5 * Math.pow((t - 0.79) / 0.065, 2));
 
+    const peakX = padX + 0.36 * plotW;
+    const peakY = baseY - 0.92 * plotH;
+
+    // Ghost outline of original Unison spike so conversion drop is unmistakable
+    if (opMorph > 0.04) {
+      opCtx.save();
+      opCtx.setLineDash([4, 4]);
+      opCtx.strokeStyle = danger;
+      opCtx.globalAlpha = Math.min(0.42, opMorph * 0.45);
+      opCtx.lineWidth = 1.5;
+      opCtx.beginPath();
+      for (let i = 0; i <= 70; i++) {
+        const t = i / 70;
+        const px = padX + t * plotW;
+        const py = baseY - unisonAt(t) * plotH * 0.92;
+        if (i === 0) opCtx.moveTo(px, py);
+        else opCtx.lineTo(px, py);
+      }
+      opCtx.stroke();
+      opCtx.restore();
+    }
+
+    // Main morphing density curve
     opCtx.beginPath();
     opCtx.moveTo(padX, baseY);
     for (let i = 0; i <= 90; i++) {
@@ -1337,16 +1504,78 @@
       const pT = [0.22, 0.41, 0.60, 0.79][pt.wave] + pt.pOffset;
       const t = uT * (1 - opMorph) + pT * opMorph;
       const curveVal = unisonAt(t) * (1 - opMorph) + polyAt(t) * opMorph;
-      const drift = Math.sin(opTime * 2 + idx * 0.7) * 2.2;
+      const drift = Math.sin(opTime * 1.4 + idx * 0.9) * 1.6;
       const px = padX + Math.min(0.98, Math.max(0.02, t)) * plotW;
-      const py = baseY - pt.ySeed * curveVal * plotH * 0.85 - 4 + drift;
+      const py = baseY - pt.ySeed * curveVal * plotH * 0.86 - 3 + drift;
       opCtx.beginPath();
-      opCtx.arc(px, py, 2.7, 0, Math.PI * 2);
-      opCtx.fillStyle = opMorph < 0.45 ? danger : waveCols[pt.wave];
-      opCtx.globalAlpha = 0.85;
+      opCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+      opCtx.fillStyle = opMorph < 0.42 ? danger : waveCols[pt.wave];
+      opCtx.globalAlpha = 0.84;
       opCtx.fill();
     });
     opCtx.globalAlpha = 1;
+
+    // Animated conversion arrows showing Unison peak splitting into 4 staggered waves
+    if (arrowAlpha > 0.02) {
+      const dashOff = -opTime * 14;
+      const waveTargets = [
+        { t: 0.22, yOff: 0.36, cxOff: -48, cyOff: 12 },
+        { t: 0.41, yOff: 0.38, cxOff: 18, cyOff: 20 },
+        { t: 0.60, yOff: 0.38, cxOff: 56, cyOff: -6 },
+        { t: 0.79, yOff: 0.35, cxOff: 112, cyOff: -24 },
+      ];
+      waveTargets.forEach((wt) => {
+        const tx = padX + wt.t * plotW;
+        const ty = baseY - wt.yOff * plotH * 0.92 - 8;
+        drawCurvedArrow(
+          opCtx,
+          peakX,
+          peakY + 4,
+          peakX + wt.cxOff,
+          peakY + wt.cyOff,
+          tx,
+          ty,
+          accent,
+          arrowAlpha * 0.9,
+          1.9,
+          arrowProgress,
+          dashOff
+        );
+      });
+
+      // Clear primary label badge pointing right: UNISON -> POLYRHYTHM
+      opCtx.save();
+      opCtx.globalAlpha = Math.min(1, arrowAlpha + 0.05);
+      const pillX = padX + 0.49 * plotW;
+      const pillY = 14;
+      const pillW = 196;
+      const pillH = 22;
+      opCtx.fillStyle = cssVar('--bg-surface') || '#ffffff';
+      opCtx.strokeStyle = accent;
+      opCtx.lineWidth = 1.4;
+      opCtx.beginPath();
+      if (opCtx.roundRect) opCtx.roundRect(pillX, pillY, pillW, pillH, 999);
+      else opCtx.rect(pillX, pillY, pillW, pillH);
+      opCtx.fill();
+      opCtx.stroke();
+
+      opCtx.font = '800 9.5px "JetBrains Mono", monospace';
+      opCtx.fillStyle = danger;
+      opCtx.fillText('UNISON', pillX + 12, pillY + 14.5);
+      opCtx.fillStyle = accent;
+      opCtx.fillText('──►', pillX + 58, pillY + 14.5);
+      opCtx.fillStyle = success;
+      opCtx.fillText('POLYRHYTHM', pillX + 94, pillY + 14.5);
+
+      // Compute peak drop directly from drawn curves (honest, never hardcoded)
+      let polyPeakVal = 0;
+      for (let i = 0; i <= 100; i++) polyPeakVal = Math.max(polyPeakVal, polyAt(i / 100));
+      const peakDropPct = Math.round((1 - polyPeakVal) * 100);
+      opCtx.fillStyle = heading;
+      opCtx.font = '700 8.5px "JetBrains Mono", monospace';
+      opCtx.fillText(`−${peakDropPct}% PEAK`, peakX - 24, Math.max(12, peakY - 7));
+      opCtx.restore();
+    }
 
     // Axis ticks
     opCtx.fillStyle = muted;
@@ -1472,6 +1701,7 @@
     setMode: (mode) => {
       const target = mode === 'polyrhythm' ? 'polyrhythm' : 'unison';
       state.mode = target;
+      setOverviewAutoPlay(false);
       document.getElementById('btnUnison')?.classList.toggle('active', target === 'unison');
       document.getElementById('btnPolyrhythm')?.classList.toggle('active', target === 'polyrhythm');
       document.getElementById('btnUnison')?.setAttribute('aria-pressed', String(target === 'unison'));

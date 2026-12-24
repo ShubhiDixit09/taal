@@ -121,7 +121,10 @@
         <div class="hero-pulse-stage">
           <div class="pulse-stage-head">
             <span class="pulse-stage-badge" id="pulseStageBadge">UNISON → POLYRHYTHM</span>
-            <span class="pulse-stage-meta" id="pulseStageMeta">Seed 42 · Identical 6,000 visitors</span>
+            <div class="pulse-stage-actions">
+              <span class="pulse-stage-meta" id="pulseStageMeta">Seed 42 · Identical 6,000 visitors</span>
+              <button type="button" class="pulse-ctrl-btn" id="btnPulseToggle" aria-pressed="true" title="Pause automatic Unison to Polyrhythm conversion">⏸ Pause</button>
+            </div>
           </div>
           <canvas id="overviewPulseCanvas" width="540" height="220" aria-label="Interactive Unison to Polyrhythm visitor wave morph"></canvas>
           <div class="pulse-stage-foot">
